@@ -270,3 +270,9 @@
 .video-genre-groups .music-library-group>h2 {padding:1rem 0 .5rem;border-bottom:1px solid #ffffff22;margin:1rem 0;}
 
 .music-playlist-page .library-view-tabs button[aria-pressed=true] {background:#ac8ad548;color:#fff;}
+
+.playlist-manager {display:grid;gap:1rem;}
+.playlist-manager-row {display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;border-bottom:1px solid #ffffff22;padding:.75rem 0;}
+.playlist-manager-row>.music-playlist-cover {width:64px;flex-shrink:0;}
+.playlist-manager-row label {display:grid;gap:.3rem;}
+.playlist-manager-row input {font:inherit;color:inherit;background:#24222e;border:1px solid #635c77;padding:.6rem;border-radius:.4rem;min-width:0;}

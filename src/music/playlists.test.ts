@@ -20,3 +20,7 @@ it('builds four cover cells from different artists, repeating available art for 
  const {playlistArt}=await import('./playlists');expect(playlistArt([track(1,'A','a.jpg'),track(2,'A','a2.jpg'),track(3,'B','b.jpg'),track(4,'C','c.jpg'),track(5,'D','d.jpg')])).toEqual(['a.jpg','b.jpg','c.jpg','d.jpg']);expect(playlistArt([track(1,'A','a.jpg')])).toEqual(['a.jpg','a.jpg','a.jpg','a.jpg']);expect(playlistArt([])).toEqual([null,null,null,null]);
 });
 it('rejects empty names and empty queues without writing',async()=>{const p=await import('./playlists');await expect(p.saveMusicPlaylist(' ',[track(1)])).rejects.toThrow();await expect(p.saveMusicPlaylist('Empty',[])).rejects.toThrow();expect(state.raw).toBeNull();});
+
+it('updates and renames in place while retaining identity and creation date',async()=>{
+ const p=await import('./playlists');const original=await p.saveMusicPlaylist('Original',[track(1)]);const copy=await p.saveMusicPlaylist('Copy',[track(2)]);await p.updateMusicPlaylist(original.id,[track(2),track(1),track(2)]);await p.renameMusicPlaylist(original.id,'Renamed');const lists=p.parseMusicPlaylists(state.raw);expect(lists).toHaveLength(2);expect(lists[0]).toEqual({...original,name:'Renamed',paths:['C:/Music/2.mp3','C:/Music/1.mp3','C:/Music/2.mp3']});expect(lists[1]).toEqual(copy);await p.deleteMusicPlaylist(original.id);await expect(p.updateMusicPlaylist(original.id,[track(1)])).rejects.toThrow('no longer exists');expect(p.parseMusicPlaylists(state.raw)).toEqual([copy]);
+});

@@ -30,6 +30,13 @@ export function saveMusicPlaylist(name:string,tracks:MusicTrack[]){
  const playlist:MusicPlaylist={id:crypto.randomUUID(),name:trimmed.slice(0,120),createdAt:Date.now(),paths:tracks.map((track)=>track.path)};
  return change((current)=>[...current,playlist]).then(()=>playlist);
 }
+export function updateMusicPlaylist(id:string,tracks:MusicTrack[]){
+ return change((current)=>{if(!current.some((item)=>item.id===id))throw new Error('This playlist no longer exists. Use Save as to create a new one.');return current.map((item)=>item.id===id?{...item,paths:tracks.map((track)=>track.path)}:item);});
+}
+export function renameMusicPlaylist(id:string,name:string){
+ const trimmed=name.trim();if(!trimmed)return Promise.reject(new Error('Enter a playlist name.'));
+ return change((current)=>{if(!current.some((item)=>item.id===id))throw new Error('This playlist no longer exists.');return current.map((item)=>item.id===id?{...item,name:trimmed.slice(0,120)}:item);});
+}
 export const deleteMusicPlaylist=(id:string)=>change((current)=>current.filter((item)=>item.id!==id));
 export function playlistTracks(playlist:MusicPlaylist,tracks:MusicTrack[]){const byPath=new Map(tracks.filter((track)=>!track.missing).map((track)=>[musicPathKey(track.path),track]));return playlist.paths.flatMap((path)=>{const track=byPath.get(musicPathKey(path));return track?[track]:[];});}
 export function playlistArt(tracks:MusicTrack[]):(string|null)[]{

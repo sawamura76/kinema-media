@@ -5,8 +5,8 @@ import { getMusicLibrary, MUSIC_LIBRARY_CHANGED } from './api';
 import { nextIndex, shuffled, type Repeat } from './model';
 import { sameMusicPath } from './path';
 
-interface State { queue: MusicTrack[]; index: number; active: boolean; paused: boolean; muted: boolean; loading: boolean; position: number; duration: number; repeat: Repeat; error: string | null }
-const EMPTY: State = { queue: [], index: 0, active: false, paused: false, muted: false, loading: false, position: 0, duration: 0, repeat: 'off', error: null };
+interface State { playlistId: string | null; queue: MusicTrack[]; index: number; active: boolean; paused: boolean; muted: boolean; loading: boolean; position: number; duration: number; repeat: Repeat; error: string | null }
+const EMPTY: State = { playlistId: null, queue: [], index: 0, active: false, paused: false, muted: false, loading: false, position: 0, duration: 0, repeat: 'off', error: null };
 
 /** Lives in Browse, above its route pages, so changing pages never unmounts audio. */
 export function useMusicPlayer(videoActive: boolean) {
@@ -128,11 +128,11 @@ export function useMusicPlayer(videoActive: boolean) {
   }, [patch]);
   return {
     ...state, track: state.queue[state.index] ?? null,
-    play: (tracks: MusicTrack[], index = 0, shuffle = false) => {
+    play: (tracks: MusicTrack[], index = 0, shuffle = false, playlistId: string | null = null) => {
       const playable = tracks.filter((t) => !t.missing);
       const target = tracks[index];
       const queue = shuffle ? shuffled(playable) : playable;
-      if (queue.length) load(queue, shuffle ? 0 : Math.max(0, queue.findIndex((t) => t.id === target?.id)));
+      if (queue.length) { patch({ playlistId }); load(queue, shuffle ? 0 : Math.max(0, queue.findIndex((t) => t.id === target?.id))); }
     },
     add: (tracks: MusicTrack[]) => patch({ queue: [...current.current.queue, ...tracks.filter((t) => !t.missing)] }),
     remove: (index: number) => {
@@ -142,6 +142,7 @@ export function useMusicPlayer(videoActive: boolean) {
       else if (index === s.index && s.active) load(queue, Math.min(index, queue.length - 1));
       else patch({ queue, index: index < s.index ? s.index - 1 : Math.min(s.index, queue.length - 1) });
     },
+    setQueuePlaylist: (playlistId: string | null) => patch({ playlistId }),
     jump: (index: number) => load(current.current.queue, index),
     next: () => step(1), previous: () => step(-1), stop,
     pause: togglePause,
