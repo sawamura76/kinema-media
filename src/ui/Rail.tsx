@@ -28,20 +28,21 @@ interface Props {
   onSeeAll?: (heading: string, titles: Title[]) => void;
   /** A kept collection's: its page is always one press away, short or not. */
   openLabel?: string;
+  limit?: number;
 }
 
-export default memo(function Rail({ heading, titles, onSelect, onSeeAll, openLabel }: Props) {
+export default memo(function Rail({ heading, titles, onSelect, onSeeAll, openLabel, limit = RAIL_LIMIT }: Props) {
   // Not a place to move to while empty — see ContinueRail.tsx. A row that
   // comes back to the card last on (NAV-MAP, agreed 2026-10-11).
   const { ref, focusKey } = useNavGroup(
-    { kind: 'row', remember: true, disabled: titles.length === 0 },
-    { focusable: titles.length > 0 }
+    { kind: 'row', remember: true, disabled: titles.length === 0 && !openLabel },
+    { focusable: titles.length > 0 || Boolean(openLabel) }
   );
 
   // Empty, still its element, unseen: the focus area measures it once, at
   // mount ("Component added without a node reference" otherwise). Same shape
   // as below, so React keeps the one element when there is something to show.
-  if (titles.length === 0) {
+  if (titles.length === 0 && !openLabel) {
     return (
       <FocusProvider value={focusKey}>
         <section className="rail" ref={ref} style={{ display: 'none' }} />
@@ -49,7 +50,7 @@ export default memo(function Rail({ heading, titles, onSelect, onSeeAll, openLab
     );
   }
 
-  const shown = titles.slice(0, RAIL_LIMIT);
+  const shown = titles.slice(0, limit);
   const hasMore = Boolean(onSeeAll) && (titles.length > shown.length || Boolean(openLabel));
 
   return (
@@ -72,7 +73,7 @@ export default memo(function Rail({ heading, titles, onSelect, onSeeAll, openLab
           ) : (
             heading
           )}
-          {hasMore && titles.length > shown.length && <span className="rail-count">{titles.length}</span>}
+          {hasMore && limit === RAIL_LIMIT && titles.length > shown.length && <span className="rail-count">{titles.length}</span>}
         </h2>
         <RailTrack>
           {shown.map((title) => (
@@ -91,6 +92,7 @@ export default memo(function Rail({ heading, titles, onSelect, onSeeAll, openLab
             <FocusButton
               focusKey={`rail:${heading}:see-all`}
               className="see-all-card"
+              label={openLabel}
               onSelect={() => onSeeAll?.(heading, titles)}
             >
               <span className="see-all-arrow">→</span>

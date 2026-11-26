@@ -10,11 +10,9 @@ import Art from './Art';
 import { drawnStyle } from './drawnColour';
 import Rail from './Rail';
 import ContinueRail from './ContinueRail';
-import { PlaylistsRail } from './PlaylistsPages';
 import FocusButton from './FocusButton';
 import FirstRun from './FirstRun';
 import SetupPages from './SetupPages';
-import HomeNotices from './HomeNotices';
 import type { ScanTrouble } from './scanTrouble';
 import type { Upgrade } from './qualityNotice';
 import { FocusScreen } from './focusEngine';
@@ -27,17 +25,13 @@ import { parseGenres, type Title } from './api';
 import { chosenHero, pickHero } from './hero';
 import { useScanStatus } from '../library/pipeline';
 import { scanWords } from '../library/scanWords';
-import { useMyList } from '../library/myList';
-import {
-  fits,
-  readyMadeRails,
-  ruleName,
-  useSavedCollections,
-  useTitleTraits,
-} from '../library/collections';
+import HomeRecentMedia from './HomeRecentMedia';
 
 interface Props {
   titles: Title[];
+  onOpenMusic?: () => void;
+  onOpenMusicAlbum?: (trackId: number) => void;
+  onOpenGames?: () => void;
   /** False until the library has been read once — see `loaded` in Browse. */
   loaded: boolean;
   resumable: ContinueItem[];
@@ -80,15 +74,6 @@ interface Props {
   onFfmpeg: () => void;
   onDismissFfmpeg: () => void;
 }
-
-/**
- * Genre rails only where they add something. On a small library every genre
- * rail repeated titles already on screen three times over — the same poster
- * in Recently added, Movies and Drama — so they wait for a library big enough
- * to browse by genre, and a genre has to hold enough to be a shelf.
- */
-const GENRE_MIN_LIBRARY = 12;
-const MIN_PER_GENRE = 4;
 
 /**
  * Where focus starts. A remote has no way to bootstrap focus the way a mouse
@@ -254,32 +239,7 @@ function NothingNamed({
   );
 }
 
-function HomeRows({
-  titles,
-  resumable,
-  onSelect,
-  onPlay,
-  onResume,
-  onRemoveResumable,
-  onSeeAll,
-  onPlaySomething,
-  onOpenPlaylist,
-  onOpenCollection,
-  setupOpen,
-  reviewCount,
-  onReview,
-  keyRejected,
-  onAddKey,
-  upgrades,
-  onApplyUpgrades,
-  onChooseUpgrades,
-  onDismissUpgrades,
-  ffmpegMissing,
-  scanTrouble,
-  onDismissScanTrouble,
-  onFfmpeg,
-  onDismissFfmpeg,
-}: Props) {
+function HomeRows({ titles, resumable, onSelect, onPlay, onResume, onRemoveResumable, onSeeAll, onPlaySomething, setupOpen, onOpenMusic, onOpenMusicAlbum, onOpenGames }: Props) {
   // The page: the hero, the notices and the rails one above the other.
   const { ref, focusKey } = useNavGroup(
     { kind: 'column' }
@@ -309,49 +269,6 @@ function HomeRows({
     [titles]
   );
 
-  // In the order they were put there, newest first; a title not in the
-  // library just now (its folder offline) is simply not shown.
-  const listIds = useMyList();
-  const myList = useMemo(() => {
-    const byId = new Map(titles.map((t) => [t.id, t]));
-    return listIds.flatMap((id) => byId.get(id) ?? []);
-  }, [titles, listIds]);
-
-  const series = useMemo(() => titles.filter((t) => t.kind === 'series'), [titles]);
-  const movies = useMemo(() => titles.filter((t) => t.kind === 'movie'), [titles]);
-
-  // Smart collections (library/collections.ts): the user's own, and the
-  // ready-made ones the library has titles for.
-  const traits = useTitleTraits(titles);
-  const savedCollections = useSavedCollections();
-  const ownRails = useMemo(
-    () =>
-      savedCollections.map((c) => ({
-        id: c.id,
-        name: ruleName(c.rule),
-        titles: titles.filter((t) => fits(t, traits, c.rule)),
-      })),
-    [savedCollections, titles, traits]
-  );
-  const readyRails = useMemo(() => readyMadeRails(titles, traits), [titles, traits]);
-
-  const genreRails = useMemo(() => {
-    if (titles.length < GENRE_MIN_LIBRARY) return [];
-    const byGenre = new Map<string, Title[]>();
-    for (const title of titles) {
-      for (const genre of parseGenres(title.genres)) {
-        const list = byGenre.get(genre) ?? [];
-        list.push(title);
-        byGenre.set(genre, list);
-      }
-    }
-    return [...byGenre.entries()]
-      // A genre that is the whole library is just the library again.
-      .filter(([, list]) => list.length >= MIN_PER_GENRE && list.length < titles.length)
-      .sort((a, b) => b[1].length - a[1].length)
-      .slice(0, 8);
-  }, [titles]);
-
   // Where Home lands: Play, until the person does something.
   useLanding(hero && !setupOpen ? HERO_PLAY_FOCUS_KEY : null);
 
@@ -362,71 +279,10 @@ function HomeRows({
           <Hero title={hero} onPlay={onPlay} onSelect={onSelect} onPlaySomething={onPlaySomething} />
         )}
 
-        <HomeNotices
-          scanTrouble={scanTrouble}
-          onDismissScanTrouble={onDismissScanTrouble}
-          reviewCount={reviewCount}
-          onReview={onReview}
-          keyRejected={keyRejected}
-          onAddKey={onAddKey}
-          upgrades={upgrades}
-          onApply={onApplyUpgrades}
-          onChoose={onChooseUpgrades}
-          onDismiss={onDismissUpgrades}
-          ffmpegMissing={ffmpegMissing}
-          onFfmpeg={onFfmpeg}
-          onDismissFfmpeg={onDismissFfmpeg}
-        />
-
-        {/* First rail, as on any streaming service: the thing you were most
-            recently in the middle of is what you probably want. */}
         <ContinueRail items={resumable} onResume={onResume} onRemove={onRemoveResumable} />
-        {/* Hidden while empty, as every rail is (Rail.tsx). */}
-        <Rail heading="My list" titles={myList} onSelect={onSelect} onSeeAll={onSeeAll} />
-        <PlaylistsRail onOpen={onOpenPlaylist} />
-        {ownRails.map((c) => (
-          <Rail
-            key={c.id}
-            heading={c.name}
-            titles={c.titles}
-            onSelect={onSelect}
-            onSeeAll={() => onOpenCollection(c.id)}
-            openLabel="Open collection"
-          />
-        ))}
-
-        <Rail
-          heading="Recently added"
-          titles={recentlyAdded}
-          onSelect={onSelect}
-          onSeeAll={onSeeAll}
-        />
-        {/* Only when the library holds both: with one kind, either rail is
-            Recently added again in another order. */}
-        {series.length > 0 && movies.length > 0 && (
-          <>
-            <Rail heading="TV shows" titles={series} onSelect={onSelect} onSeeAll={onSeeAll} />
-            <Rail heading="Movies" titles={movies} onSelect={onSelect} onSeeAll={onSeeAll} />
-          </>
-        )}
-        {readyRails.map((c) => (
-          <Rail
-            key={c.name}
-            heading={c.name}
-            titles={c.titles}
-            onSelect={onSelect}
-            onSeeAll={onSeeAll}
-          />
-        ))}
-        {genreRails.map(([genre, list]) => (
-          <Rail
-            key={genre}
-            heading={genre}
-            titles={list}
-            onSelect={onSelect}
-            onSeeAll={onSeeAll}
-          />
-        ))}
+        <Rail heading="Recently added movies" titles={recentlyAdded.filter((title) => title.kind === 'movie')} limit={5} openLabel="See more" onSelect={onSelect} onSeeAll={onSeeAll} />
+        <Rail heading="Recently added TV" titles={recentlyAdded.filter((title) => title.kind === 'series')} limit={5} openLabel="See more" onSelect={onSelect} onSeeAll={onSeeAll} />
+        <HomeRecentMedia onOpenMusic={onOpenMusic} onOpenAlbum={onOpenMusicAlbum} onOpenGames={onOpenGames} />
       </div>
     </FocusProvider>
   );

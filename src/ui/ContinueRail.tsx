@@ -48,7 +48,7 @@ export default function ContinueRail({ items, onResume, onRemove }: Props) {
   if (items.length === 0) {
     return (
       <FocusProvider value={focusKey}>
-        <section className="rail" ref={ref} style={{ display: 'none' }} />
+        <section className="rail" ref={ref}><h2 className="rail-heading">Continue watching</h2><p className="muted rail-empty">Nothing in progress yet.</p></section>
       </FocusProvider>
     );
   }

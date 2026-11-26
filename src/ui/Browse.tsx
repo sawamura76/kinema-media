@@ -1,6 +1,5 @@
 import CollectionLayout, { type CollectionItem } from './CollectionLayout';
 import LibraryIcon from './LibraryIcon';
-import FocusSelect from './FocusSelect';
 import { useOutsideDismiss } from './useOutsideDismiss';
 import { VIDEO_COLLECTIONS_CHANGED, useVideoCollections, selectedVideoCollection, filterCollectionTitles, type VideoKind, type VideoCollections } from '../library/videoCollections';
 /**
@@ -830,6 +829,9 @@ export default function Browse() {
         {view.name === 'home' && (
           <Home
             titles={titles}
+            onOpenMusic={() => openView({ name: 'music' })}
+            onOpenMusicAlbum={(albumTrackId) => openView({ name: 'music', albumTrackId })}
+            onOpenGames={() => openView({ name: 'games' })}
             loaded={loaded}
             resumable={resumable}
             onSelect={openDetail}
@@ -1225,17 +1227,18 @@ function GridView({ heading, collection, titles, showBack, onSelect, onBack, onP
   titles: Title[]; showBack: boolean; onSelect: (title: Title) => void; onBack: () => void;
   onPlaySomething: () => void; onNewCollection?: () => void;
 }) {
+  const settingKey = gridSettingKey(collection ? `${collection.scope}:${collection.selected}` : heading);
   const [arrangement, setArrangement] = useState<GridArrangement>({ sort: 'added', unwatched: false, reversed: false });
   const [filters, setFilters] = useState(false);
   const [dense, setDense] = useState(() => localStorage.getItem('kinema.media.compactPosters') === 'yes');
   useEffect(() => {
     let live = true;
-    void getSetting(gridSettingKey(heading)).then((raw) => { if (live) setArrangement(parseGridSetting(raw)); }).catch(() => undefined);
+    void getSetting(settingKey).then((raw) => { if (live) setArrangement(parseGridSetting(raw)); }).catch(() => undefined);
     return () => { live = false; };
-  }, [heading]);
+  }, [settingKey]);
   const arrange = (next: GridArrangement) => {
     setArrangement(next);
-    void setSetting(gridSettingKey(heading), formatGridSetting(next)).catch((error) => console.warn('grid: could not save order',error));
+    void setSetting(settingKey, formatGridSetting(next)).catch((error) => console.warn('grid: could not save order',error));
   };
   const shown = useMemo(() => arrangeGrid(titles, arrangement.sort, arrangement.unwatched, arrangement.reversed), [titles, arrangement]);
   const entries = useMemo(() => shown.map((title) => ({ title })), [shown]);
@@ -1256,7 +1259,9 @@ function GridView({ heading, collection, titles, showBack, onSelect, onBack, onP
         {toggle}
         {showBack && <FocusButton className="back-button" onSelect={onBack}>← Back</FocusButton>}
         <div className="library-title"><h2 className="grid-heading">{collection?.title ?? heading}</h2><span className="muted">{shown.length} {collection?.scope === 'tv' ? 'shows' : collection?.scope === 'movies' ? 'movies' : 'titles'}</span></div>
-        <label className="library-sort-label">Sort <FocusSelect label={collection?.scope === 'movies' ? 'Sort movies by' : collection?.scope === 'tv' ? 'Sort TV by' : 'Sort library by'} value={arrangement.sort} choices={GRID_SORTS.map((item) => ({ value: item.value, label: item.label }))} onChange={(sort) => arrange({ ...arrangement, sort: sort as GridArrangement['sort'], reversed: false })} /></label>
+        <FocusGroup kind="row" className="library-view-tabs video-sort-buttons" aria-label="Sort library">
+          {GRID_SORTS.filter((item) => item.value !== 'rating').map((item) => <FocusButton key={item.value} pressed={arrangement.sort === item.value} onSelect={() => arrange({ ...arrangement, sort: item.value, reversed: false })}>{item.label}</FocusButton>)}
+        </FocusGroup>
         <div className="library-filters">
           <FocusButton focusKey="grid-filter-toggle" className="library-icon-button" label="Filters" expanded={filters} pressed={arrangement.unwatched} controls="library-filter-menu" onSelect={() => { setFilters(!filters); if (!filters) requestAnimationFrame(() => focusTo('grid-unwatched')); }}><LibraryIcon name="filter" /></FocusButton>
           {filters && <FocusGroup kind="menu" className="library-filter-menu" role="menu" aria-label="Library filters">

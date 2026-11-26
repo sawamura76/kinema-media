@@ -66,7 +66,7 @@ test('movie and TV collections use poster sidebars, with settings and filters tu
   await sidebar(page).getByRole('button',{name:'Christmas movies (1)',exact:true}).click();
   await expect(page.locator('.search-grid .card-title')).toHaveText(['Example Film']);
   await expect(page.getByRole('heading',{name:'Christmas movies',exact:true})).toBeVisible();
-  await page.getByRole('combobox',{name:'Sort movies by',exact:true}).selectOption('year');
+  await page.getByRole('button',{name:'Year released',exact:true}).click();
   await page.getByRole('button',{name:'Filters',exact:true}).click();
   await expect(page.getByRole('menu',{name:'Library filters',exact:true})).toBeVisible();
   await page.getByRole('heading',{name:'Christmas movies',exact:true}).click();

@@ -5076,3 +5076,21 @@ kbd {
 
 /* Slightly larger primary navigation without scaling the rest of the interface. */
 .top-nav button, :root[data-tv=on] .top-nav button {font-size:max(var(--fs-floor),.95rem);padding:.5rem 1rem;}
+
+/* Home keeps five recent covers per media type, followed by a matching full-library tile. */
+.home-media-card {flex:0 0 9.5rem;width:9.5rem;padding:0;border:0;background:transparent;color:inherit;text-align:left;display:flex;flex-direction:column;gap:.3rem;cursor:pointer;min-width:0;}
+.home-media-art {width:100%;aspect-ratio:2/3;overflow:hidden;border-radius:.5rem;background:linear-gradient(145deg,#34314d,#1a1924);display:grid;place-items:center;}
+.home-media-art img {width:100%;height:100%;object-fit:cover;}
+.home-media-card strong,.home-media-card>span:last-child {max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:max(var(--fs-floor),.85rem);}
+.home-media-card>span:last-child {color:#b9b5c4;font-size:max(var(--fs-floor),.75rem);}
+.home-media-card.focused .home-media-art,.home-media-card:hover .home-media-art {outline:var(--focus-ring) solid white;outline-offset:2px;}
+.home-music-rail .home-media-art {aspect-ratio:1;}
+.home-music-rail .see-all-card {height:9.5rem;}
+.home-cover-placeholder {font-size:2rem;color:#bfb4df;}
+.video-sort-buttons {display:flex;gap:.25rem;flex-wrap:wrap;}
+.video-sort-buttons button {font:inherit;font-size:.85rem;padding:.55rem .8rem;border:1px solid transparent;border-radius:.45rem;background:transparent;color:inherit;cursor:pointer;}
+.video-sort-buttons button[aria-pressed=true] {background:#aa8cff44;border-color:#aa8cff;}
+.video-sort-buttons button.focused {outline:var(--focus-ring) solid #c3a4ff;}
+.library-toolbar:has(.video-sort-buttons) {flex-wrap:wrap;}
+
+.rail-empty {padding-inline:var(--gutter);}

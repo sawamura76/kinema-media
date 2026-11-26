@@ -4,14 +4,15 @@
  * A grid used to be the rail it came from in the rail's order and nothing
  * else — fine for twelve titles, no way to find anything in three hundred.
  */
-import type { Title } from './api';
+import { parseGenres, type Title } from './api';
 
-export type GridSort = 'added' | 'az' | 'year' | 'rating';
+export type GridSort = 'added' | 'az' | 'year' | 'genre' | 'rating';
 
 export const GRID_SORTS: { value: GridSort; label: string }[] = [
-  { value: 'added', label: 'Recently added' },
   { value: 'az', label: 'A–Z' },
-  { value: 'year', label: 'Year' },
+  { value: 'added', label: 'Date added' },
+  { value: 'genre', label: 'Genre' },
+  { value: 'year', label: 'Year released' },
   { value: 'rating', label: 'Rating' },
 ];
 
@@ -36,6 +37,9 @@ export function arrangeGrid(
       break;
     case 'year':
       list.sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || byName(a, b));
+      break;
+    case 'genre':
+      list.sort((a, b) => (parseGenres(a.genres).sort()[0] ?? '\uffff').localeCompare(parseGenres(b.genres).sort()[0] ?? '\uffff') || byName(a, b));
       break;
     case 'rating':
       list.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0) || byName(a, b));

@@ -76,3 +76,8 @@ describe('a reversed order', () => {
     expect(formatGridSetting({ sort: 'az', unwatched: false, reversed: false })).toBe('az:all');
   });
 });
+
+it('sorts genres alphabetically and keeps untagged titles last',()=>{
+ const items=[title(1,'Zulu',{genres:'["Drama"]'}),title(2,'Unknown'),title(3,'Alpha',{genres:'["Comedy"]'}),title(4,'Beta',{genres:'["Drama"]'})];
+ expect(names(arrangeGrid(items,'genre',false))).toEqual(['Alpha','Beta','Zulu','Unknown']);
+});
