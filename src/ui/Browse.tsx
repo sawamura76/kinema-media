@@ -73,6 +73,7 @@ import {
   arrangeGrid,
   formatGridSetting,
   GRID_SORTS,
+  gridGenreName,
   gridSettingKey,
   parseGridSetting,
   type GridArrangement,
@@ -119,7 +120,7 @@ type View =
   // `section` opens Settings on the review queue, or on the TMDB key field,
   // from the notices on Home.
   | { name: 'home' | 'games' | 'library' | 'search' | 'settings'; section?: SettingsTarget }
-  | { name: 'music'; musicTab?: 'Queue'; albumTrackId?: number }
+  | { name: 'music'; musicTab?: 'Queue'; albumTrackId?: number; playlistId?: string }
   | { name: 'music-player' }
   // One Videos folder, from a tile on the Library page.
   | { name: 'videos'; root: LibraryRoot }
@@ -829,6 +830,7 @@ export default function Browse() {
         {view.name === 'home' && (
           <Home
             titles={titles}
+            onOpenMusicPlaylist={(playlistId)=>openView({name:'music',playlistId})}
             onOpenMusic={() => openView({ name: 'music' })}
             onOpenMusicAlbum={(albumTrackId) => openView({ name: 'music', albumTrackId })}
             onOpenGames={() => openView({ name: 'games' })}
@@ -913,7 +915,7 @@ export default function Browse() {
           </FocusScreen>
         )}
 
-        {view.name === 'music' && <FocusScreen key={`music:${view.musicTab ?? 'Artists'}:${musicHomeVisit}:${view.albumTrackId ?? ''}`}><MusicPage player={music} initialTab={view.musicTab} initialAlbumTrackId={view.albumTrackId} onManage={() => openView({ name: 'settings', section: 'music' })} /></FocusScreen>}
+        {view.name === 'music' && <FocusScreen key={`music:${view.musicTab ?? 'Artists'}:${musicHomeVisit}:${view.albumTrackId ?? ''}:${view.playlistId ?? ''}`}><MusicPage player={music} initialTab={view.musicTab} initialAlbumTrackId={view.albumTrackId} initialPlaylistId={view.playlistId} onManage={() => openView({ name: 'settings', section: 'music' })} /></FocusScreen>}
 
         {view.name === 'folders' && (
           <FocusScreen>
@@ -1172,7 +1174,7 @@ function TopNav({
             title={label}
             onHighlight={() => {
               if (!autoSwitch || !['home','movies','tv','music','games'].includes(name)) return;
-              if (active === name && !document.querySelector('.music-detail-page')) return;
+              if (active === name && !document.querySelector('.music-detail-page,.music-playlist-page')) return;
               returnFocusTo(navKey(name), 0);
               onNavigate(name);
             }}
@@ -1275,7 +1277,7 @@ function GridView({ heading, collection, titles, showBack, onSelect, onBack, onP
       </FocusGroup>
       {titles.length === 0 && <p className="muted">Nothing here yet. Add folders in Manage collections.</p>}
       {titles.length > 0 && shown.length === 0 && <p className="muted">Everything here has been watched. Switch off “Unwatched only” in Filters to see it all.</p>}
-      <CardGrid name="grid" entries={entries} onSelect={onSelect} fromAboveFirst />
+      {arrangement.sort === 'genre' ? <FocusGroup kind="list" focusKey="grid-cards" className="video-genre-groups">{[...new Set(shown.map(gridGenreName))].map((genre)=><section className="music-library-group" key={genre}><h2>{genre}</h2><CardGrid name="grid" groupKey={genre} entries={entries.filter(({title})=>gridGenreName(title)===genre)} onSelect={onSelect} fromAboveFirst /></section>)}</FocusGroup> : <CardGrid name="grid" entries={entries} onSelect={onSelect} fromAboveFirst />}
     </div>
   }</LibraryGridArea>;
   return collection ? <CollectionLayout scope={collection.scope} items={collection.items} selected={collection.selected} onSelect={collection.onSelect} onManage={collection.onManage} mainFocus={GRID_FOCUS_KEY}>{content}</CollectionLayout> : content(null);

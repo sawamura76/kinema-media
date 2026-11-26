@@ -255,3 +255,18 @@
 .music-viz-item button:last-child {min-height:var(--viz-check-size);min-width:0;}
 
 .music-player-video-style button.music-now-art {padding:0;border:0;box-sizing:border-box;}
+
+.music-playlist-cover {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));width:100%;aspect-ratio:1;overflow:hidden;border-radius:.5rem;background:#302344;}
+.music-playlist-cover>span {min-width:0;min-height:0;overflow:hidden;display:grid;place-items:center;}
+.music-playlist-cover img {width:100%;height:100%;object-fit:cover;}
+.music-playlist-cover .music-placeholder {font-size:1.5rem;}
+.music-playlist-hero {display:flex;gap:1.5rem;align-items:center;margin:1rem 0 2rem;}
+.music-playlist-hero>.music-playlist-cover {width:min(30vw,220px);flex-shrink:0;}
+.collection-section-heading {font-size:.85rem;color:#b9b2c8;margin:1.5rem .7rem .5rem;}
+.music-save-playlist {width:min(90vw,30rem);text-align:left;}
+.music-save-playlist label {display:grid;gap:.5rem;margin:1rem 0;}
+.music-save-playlist input {font:inherit;color:inherit;background:#24222e;border:1px solid #635c77;padding:.7rem;border-radius:.4rem;min-width:0;}
+.music-save-playlist .music-actions {justify-content:flex-end;}
+.video-genre-groups .music-library-group>h2 {padding:1rem 0 .5rem;border-bottom:1px solid #ffffff22;margin:1rem 0;}
+
+.music-playlist-page .library-view-tabs button[aria-pressed=true] {background:#ac8ad548;color:#fff;}

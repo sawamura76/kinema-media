@@ -20,10 +20,15 @@ import { MUSIC_SORTS, sortTracks, sortAlbums, groupAlbums } from './sorting';
 import { setMusicCollection, useMusicCollection } from './collectionSelection';
 import { saveCollectionSort, useCollectionSort } from './collectionSort';
 import './music.css';
+import {useMusicPlaylists} from './playlists';
+import SavePlaylistButton from './SavePlaylistButton';
+import PlaylistLibrary from './PlaylistLibrary';
 
 type Tab = 'Artists' | 'Albums' | 'Songs' | 'Queue';
-export default function MusicPage({ player, initialTab = 'Artists', initialAlbumTrackId, onManage }: { player: MusicPlayer; initialTab?: Tab; initialAlbumTrackId?: number; onManage: () => void }) {
+export default function MusicPage({ player, initialTab = 'Artists', initialAlbumTrackId, initialPlaylistId, onManage }: { player: MusicPlayer; initialTab?: Tab; initialAlbumTrackId?: number; initialPlaylistId?: string; onManage: () => void }) {
   const { language, t } = useMusicLanguage();
+  const playlists=useMusicPlaylists();
+  const [playlistView,setPlaylistView]=useState<string|null>(initialPlaylistId??null);
   const [library, setLibrary] = useState<MusicLibrary>({ roots: [], tracks: [] });
   const collectionId = useMusicCollection();
   const collections = useMemo(() => library.collections ?? [{ id: 1, name: 'Music' }], [library.collections]);
@@ -49,6 +54,7 @@ export default function MusicPage({ player, initialTab = 'Artists', initialAlbum
   useEffect(() => { local.current.current = { tab, album, artist }; }, [tab, album, artist]);
   const visit = (next: { tab: Tab; album: Album | null; artist: string | null }) => {
     if (tab === next.tab && album?.key === next.album?.key && artist === next.artist) return;
+    setPlaylistView(null);
     setSavedTrackId(null);
     setTagNotice('');
     local.current.past.push({ tab, album, artist }); local.current.future = [];
@@ -97,6 +103,7 @@ export default function MusicPage({ player, initialTab = 'Artists', initialAlbum
   const [query, setQuery] = useState('');
   const [error, setError] = useState('');
   const chooseCollection = (id: number) => {
+    setPlaylistView(null);
     setMusicCollection(id);
     setTab('Artists');
     setAlbum(null);
@@ -133,7 +140,7 @@ export default function MusicPage({ player, initialTab = 'Artists', initialAlbum
       : null;
     return library.tracks.filter((track) => !track.missing && (ids ? ids.has(track.id) : selectedCollection === 0 || selectedCollection === 1));
   }, [library.tracks, library.collection_tracks, selectedCollection]);
-  useLanding(album ? 'music-album-play' : artist ? 'music-detail-back' : available.length || tab === 'Queue' ? 'music-results' : 'music:sort:artist');
+  useLanding(playlistView!==null ? 'music-results' : album ? 'music-album-play' : artist ? 'music-detail-back' : available.length || tab === 'Queue' ? 'music-results' : 'music:sort:artist');
   const filtered = useMemo(() => {
     const needle = musicSearchText(query.trim());
     return sortTracks(available.filter((track) => artist ? track.album_artist.normalize('NFC').toLowerCase()===artist.normalize('NFC').toLowerCase() : !needle || musicSearchText(`${track.title} ${track.artist} ${track.album} ${track.album_artist}`).includes(needle)), sort);
@@ -169,6 +176,8 @@ export default function MusicPage({ player, initialTab = 'Artists', initialAlbum
   })], [library.tracks, library.collection_tracks, collections, language]);
 
   const albumTiles=(items: Album[],detail=false) => <TileGrid className="music-album-grid" count={items.length}>{items.map((a)=><FocusButton key={a.key} focusKey={`music:album:${a.key}`} className="music-album-tile" label={`${a.title} ${a.artist}`} onSelect={()=>visit({tab,album:a,artist})}><div className="music-album-art"><Cover key={a.artwork} path={a.artwork} label={a.title}/></div><strong>{a.title}</strong><span>{detail ? t('albumTracks',{n:a.tracks.length}) : a.artist}</span></FocusButton>)}</TileGrid>;
+  const playlistSection=(close:()=>void)=><><h2 className="collection-section-heading">Playlists</h2><FocusButton focusKey="music-playlists-all" className="collection-sidebar-item" pressed={playlistView==='all'} onSelect={()=>{setAlbum(null);setArtist(null);setPlaylistView('all');close();}}>All playlists ({playlists.length})</FocusButton>{playlists.map((item)=><FocusButton key={item.id} className="collection-sidebar-item" pressed={playlistView===item.id} label={`Playlist: ${item.name}`} onSelect={()=>{setAlbum(null);setArtist(null);setPlaylistView(item.id);close();}}>{item.name}</FocusButton>)}</>;
+  if(playlistView!==null)return <CollectionLayout scope="music" items={sidebarItems} selected={-1} initialSidebarFocus="music-playlists-all" onSelect={chooseCollection} onManage={onManage} mainFocus="music-results" extraSection={playlistSection}>{(toggle)=><PlaylistLibrary selected={playlistView} onSelect={setPlaylistView} onClose={()=>setPlaylistView(null)} toggle={toggle} tracks={library.tracks} player={player} renderTracks={(tracks)=><SongList tracks={tracks} player={player}/>} />}</CollectionLayout>;
   if(shownAlbum) {
     const mp3s = shownAlbum.tracks.filter(isMp3);
     const folderTracks = tagEditor ? folderMp3s(mp3s, available) : [];
@@ -253,7 +262,7 @@ export default function MusicPage({ player, initialTab = 'Artists', initialAlbum
   })}</TileGrid>;
   const artistGroups = groupMusicItems(artists, sort, (name) => firstTrackByArtist.get(name), language === 'ja');
   const songGroups = groupMusicItems(filtered, sort, (track) => track, language === 'ja');
-  return <CollectionLayout scope="music" items={sidebarItems} selected={selectedCollection} onSelect={chooseCollection} onManage={onManage} mainFocus="music-results">{(toggle) => <main className="music-page sidebar-music" lang={language}>
+  return <CollectionLayout scope="music" items={sidebarItems} selected={selectedCollection} onSelect={chooseCollection} onManage={onManage} mainFocus="music-results" extraSection={playlistSection}>{(toggle) => <main className="music-page sidebar-music" lang={language}>
     <FocusGroup kind="row" className="library-toolbar">
       {toggle}
       <div className="library-title"><h1>{view === 'Queue' ? t('Queue') : selectedName}</h1><span className="muted">{summary}</span></div>
@@ -271,7 +280,7 @@ export default function MusicPage({ player, initialTab = 'Artists', initialAlbum
     {error && <p role="alert" className="music-error">{error}</p>}
     {!hasRoots && view !== 'Queue' && <section className="music-empty"><h2>{t('emptyTitle')}</h2><p>{t('empty')}</p></section>}
     <FocusGroup kind="list" focusKey="music-results" focusable={view === 'Queue' || filtered.length > 0} className="library-results">
-      {view === 'Queue' ? <section><FocusGroup kind="row" className="music-actions"><FocusButton onSelect={player.shuffleQueue}>{t('shuffleQueue')}</FocusButton><FocusButton onSelect={player.cycleRepeat}>{t('repeat')}: {t(player.repeat)}</FocusButton></FocusGroup>{!player.queue.length && <p>{t('emptyQueue')}</p>}<SongList tracks={player.queue} player={player} queue /></section>
+      {view === 'Queue' ? <section><FocusGroup kind="row" className="music-actions"><SavePlaylistButton tracks={player.queue}/><FocusButton onSelect={player.shuffleQueue}>{t('shuffleQueue')}</FocusButton><FocusButton onSelect={player.cycleRepeat}>{t('repeat')}: {t(player.repeat)}</FocusButton></FocusGroup>{!player.queue.length && <p>{t('emptyQueue')}</p>}<SongList tracks={player.queue} player={player} queue /></section>
         : view === 'Songs' ? <section><PlayActions tracks={filtered} player={player} />{songGroups.map((group) => <section className="music-library-group" key={group.label + group.start}>{group.label && <h2>{group.label}</h2>}<SongList tracks={group.items} player={player} playbackTracks={filtered} startIndex={group.start} /></section>)}</section>
         : view === 'Artists' ? <>{artistGroups.map((group) => <section className="music-library-group" key={group.label + group.start}>{group.label && <h2>{group.label}</h2>}{artistTiles(group.items)}</section>)}</>
         : <section>{albumGroups.map((group) => <section className="music-library-group" key={group.label || 'all'}>{group.label && <h2>{group.label}</h2>}{albumTiles(group.albums)}</section>)}</section>}

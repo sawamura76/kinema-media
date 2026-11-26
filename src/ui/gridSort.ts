@@ -16,6 +16,8 @@ export const GRID_SORTS: { value: GridSort; label: string }[] = [
   { value: 'rating', label: 'Rating' },
 ];
 
+export const gridGenreName = (title: Title) => parseGenres(title.genres).sort()[0] ?? 'Unknown genre';
+
 /** "The Matrix" files under M, as on any shelf. */
 function sortName(title: string): string {
   return title.replace(/^(the|a|an)\s+/i, '');

@@ -25,11 +25,14 @@ import { parseGenres, type Title } from './api';
 import { chosenHero, pickHero } from './hero';
 import { useScanStatus } from '../library/pipeline';
 import { scanWords } from '../library/scanWords';
+import HomePlaylists from './HomePlaylists';
+import HomeGameContinue from './HomeGameContinue';
 import HomeRecentMedia from './HomeRecentMedia';
 
 interface Props {
   titles: Title[];
   onOpenMusic?: () => void;
+  onOpenMusicPlaylist?: (id:string) => void;
   onOpenMusicAlbum?: (trackId: number) => void;
   onOpenGames?: () => void;
   /** False until the library has been read once — see `loaded` in Browse. */
@@ -239,7 +242,7 @@ function NothingNamed({
   );
 }
 
-function HomeRows({ titles, resumable, onSelect, onPlay, onResume, onRemoveResumable, onSeeAll, onPlaySomething, setupOpen, onOpenMusic, onOpenMusicAlbum, onOpenGames }: Props) {
+function HomeRows({ titles, resumable, onSelect, onPlay, onResume, onRemoveResumable, onSeeAll, onPlaySomething, setupOpen, onOpenMusic, onOpenMusicAlbum, onOpenGames, onOpenMusicPlaylist }: Props) {
   // The page: the hero, the notices and the rails one above the other.
   const { ref, focusKey } = useNavGroup(
     { kind: 'column' }
@@ -280,6 +283,7 @@ function HomeRows({ titles, resumable, onSelect, onPlay, onResume, onRemoveResum
         )}
 
         <ContinueRail items={resumable} onResume={onResume} onRemove={onRemoveResumable} />
+        <HomeGameContinue onMore={onOpenGames}/><HomePlaylists onOpen={onOpenMusicPlaylist} onMore={()=>onOpenMusicPlaylist?.('all')}/>
         <Rail heading="Recently added movies" titles={recentlyAdded.filter((title) => title.kind === 'movie')} limit={5} openLabel="See more" onSelect={onSelect} onSeeAll={onSeeAll} />
         <Rail heading="Recently added TV" titles={recentlyAdded.filter((title) => title.kind === 'series')} limit={5} openLabel="See more" onSelect={onSelect} onSeeAll={onSeeAll} />
         <HomeRecentMedia onOpenMusic={onOpenMusic} onOpenAlbum={onOpenMusicAlbum} onOpenGames={onOpenGames} />

@@ -16,6 +16,7 @@ import { useLanding } from '../ui/focusStore';
 import { previewMusicCover } from '../music/api';
 import BoxArtCropper from './BoxArtCropper';
 import './games.css';
+import {launchGame} from './history';
 
 const blank: Shortcut = { id: null, title: '', target: '', arguments: [], working_directory: '', artwork: null, platform: '', kind: 'game' };
 
@@ -50,7 +51,7 @@ export default function GamesPage() {
   async function launch(game: Shortcut) {
     if(game.id===null||launching!==null)return;
     setSelected(game.id);setLaunching(game.id);setError('');
-    try { await invoke('game_launch',{id:game.id}); }
+    try { await launchGame(game.id,game.target); }
     catch(reason){setError(String(reason));}finally{setLaunching(null);}
   }
   return <>

@@ -8,7 +8,7 @@ test.beforeEach(async({page})=>{
 });
 test('Home has only the requested rows, caps recent covers at five and opens full libraries',async({page})=>{
  await expect(page.locator('.hero')).toBeVisible();
- await expect(page.locator('.home .rail-heading')).toHaveText(['Continue watching','Recently added movies','Recently added TV','Recently added music','Recently added Games']);
+ await expect(page.locator('.home .rail-heading')).toHaveText(['Continue watching','Continue playing','Recent playlists','Recently added movies','Recently added TV','Recently added music','Recently added Games']);
  const movies=page.getByRole('region',{name:'Recently added movies',exact:true});
  await expect(movies.locator('.card')).toHaveCount(5);await expect(movies.locator('.card-title')).toHaveText(['Extra Film 10','Extra Film 9','Extra Film 8','Extra Film 7','Extra Film 6']);
  await expect(movies.getByRole('button',{name:'See more',exact:true})).toBeVisible();

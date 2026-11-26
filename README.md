@@ -12,8 +12,9 @@ Requires Windows 11 x64 and WebView2. Data lives in `%APPDATA%/local.brian.kinem
 
 ## Features
 
-- Home keeps the title preview, Continue watching, and five recent movies, TV shows, music albums and games/apps per row, followed by See more.
-- Movies and TV use A–Z, Date added, Genre and Year released sorting buttons, remembered per collection.
+- Home keeps the title preview, Continue watching, Continue playing, Recent playlists, then five recent movies, TV shows, music albums and games/apps per row with See more. Continue playing ranks successful game/app launches by frequency and recency.
+- Movies and TV use A–Z, Date added, Genre and Year released sorting buttons, remembered per collection. Genre sorting separates titles under genre headings.
+- Save the music queue as a playlist; browse playlists in the music sidebar, sort A–Z or by creation date, and play, shuffle or queue them. Playlist artwork is a four-cover mosaic. Playlists and launch history are saved in library settings.
 
 - Local movie/TV libraries, subtitles, watched/resume history, HDR and audio support inherited from Skrin.
 - Music collections, artist/album pages, Artist / Album / Year / Genre / Song title browsing and shared collection defaults, queue and repeat.
