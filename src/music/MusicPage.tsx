@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { convertFileSrc } from '@tauri-apps/api/core';
 import { useArtistArt } from './artistArt';
 import FocusButton from '../ui/FocusButton';
@@ -29,7 +29,11 @@ import PlaylistLibrary from './PlaylistLibrary';
 
 type Tab = 'Artists' | 'Albums' | 'Songs' | 'Queue';
 type MusicPageProps={ player: MusicPlayer; initialTab?: Tab; initialAlbumTrackId?: number; initialPlaylistId?: string; onManage: () => void };
-export default function MusicPage(props:MusicPageProps){const queueOpen=useMusicQueueOpen();return <><MusicPageContent {...props}/>{queueOpen&&<MusicQueuePanel player={props.player}/>}</>;}
+export default function MusicPage(props:MusicPageProps){
+ const queueOpen=useMusicQueueOpen(),[navHeight,setNavHeight]=useState(()=>document.querySelector('.top-nav')?.getBoundingClientRect().height??64);
+ useLayoutEffect(()=>{const nav=document.querySelector('.top-nav');if(!nav)return;const observer=new ResizeObserver(()=>setNavHeight(nav.getBoundingClientRect().height));observer.observe(nav);return()=>observer.disconnect();},[]);
+ return <div className="music-page-shell" style={{'--music-nav-height':`${navHeight}px`} as CSSProperties}><MusicPageContent {...props}/>{queueOpen&&<MusicQueuePanel player={props.player}/>}</div>;
+}
 function MusicPageContent({ player, initialTab = 'Artists', initialAlbumTrackId, initialPlaylistId, onManage }: MusicPageProps) {
   const { language, t } = useMusicLanguage();
   const queueOpen=useMusicQueueOpen();
@@ -184,6 +188,42 @@ function MusicPageContent({ player, initialTab = 'Artists', initialAlbumTrackId,
 
   const albumTiles=(items: Album[],detail=false) => <TileGrid className="music-album-grid" count={items.length}>{items.map((a)=><FocusButton key={a.key} focusKey={`music:album:${a.key}`} className="music-album-tile" label={`${a.title} ${a.artist}`} onSelect={()=>visit({tab,album:a,artist})}><div className="music-album-art"><Cover key={a.artwork} path={a.artwork} label={a.title}/></div><strong>{a.title}</strong><span>{detail ? t('albumTracks',{n:a.tracks.length}) : a.artist}</span></FocusButton>)}</TileGrid>;
   const playlistSection=(close:()=>void)=><><h2 className="collection-section-heading">Playlists</h2><FocusButton focusKey="music-playlists-all" className="collection-sidebar-item" pressed={playlistView==='all'} onSelect={()=>{setAlbum(null);setArtist(null);setPlaylistView('all');close();}}>All playlists ({playlists.length})</FocusButton>{playlists.map((item)=><FocusButton key={item.id} className="collection-sidebar-item" pressed={playlistView===item.id} label={`Playlist: ${item.name}`} onSelect={()=>{setAlbum(null);setArtist(null);setPlaylistView(item.id);close();}}>{item.name}</FocusButton>)}</>;
+  const hasRoots = library.roots.some((root) => selectedCollection === 0 || (root.collection_id ?? 1) === selectedCollection);
+  const collectionName = collections.find((item) => item.id === selectedCollection)?.name;
+  const selectedName = selectedCollection === 0 || selectedCollection === 1 && collectionName === 'Music' ? t('music') : collectionName ?? t('music');
+  const summary = view === 'Artists' ? `${artists.length} ${t('Artists').toLowerCase()}` : view === 'Albums' ? `${albums.length} ${t('Albums').toLowerCase()}` : `${view === 'Queue' ? player.queue.length : filtered.length} ${t('Songs').toLowerCase()}`;
+  const chooseSort = async (value: MusicSort) => {
+    if (sorting) return;
+    setSorting(true); setError('');
+    try {
+      if (selectedCollection === 0) saveCollectionSort(0, value);
+      else {
+        const collection = collections.find((item) => item.id === selectedCollection);
+        if (!collection) return;
+        await saveCollectionPreferences({ ...collection, default_sort: value });
+        setLibrary((current) => ({ ...current, collections: current.collections?.map((item) => item.id === selectedCollection ? { ...item, default_sort: value } : item) }));
+        window.dispatchEvent(new Event(MUSIC_LIBRARY_CHANGED));
+      }
+      visit({tab:'Artists',album:null,artist:null});setPlaylistView(null);
+    } catch (reason) { setError(String(reason)); }
+    finally { setSorting(false); }
+  };
+  const musicToolbar=(toggle?:React.ReactNode)=><div className="music-top-toolbar" data-sticky-top=""><FocusGroup kind="row" className="library-toolbar">
+      {(shownAlbum||artist)&&<FocusButton focusKey="music-detail-back" className="music-detail-back" stickyTop onSelect={back}>{t('back')}</FocusButton>}
+      {toggle}
+      <div className="library-title">{shownAlbum||artist?<strong className="music-toolbar-title">{selectedName}</strong>:<h1>{view==='Queue'?t('Queue'):selectedName}</h1>}<span className="muted">{summary}</span></div>
+      {collectionRandom&&view!=='Queue'&&<FocusButton disabled={!available.length} onSelect={()=>player.play(available,0,true)}>{language==='ja'?'コレクションをシャッフル':'Shuffle collection'}</FocusButton>}
+      <FocusGroup kind="row" className="library-view-tabs" aria-label={language === 'ja' ? '音楽の表示' : 'Browse music by'} current={'music:sort:' + sort}>
+        {MUSIC_SORTS.map((item) => <FocusButton key={item.value} focusKey={'music:sort:' + item.value} disabled={sorting} pressed={view !== 'Queue' && sort === item.value} className={view !== 'Queue' && sort === item.value ? 'active' : ''} onSelect={() => void chooseSort(item.value)}>{language === 'ja' ? item.ja : item.label}</FocusButton>)}
+      </FocusGroup>
+      <FocusButton className="library-icon-button" label={t('search')} expanded={searchOpen} onSelect={() => {
+        if(shownAlbum||artist)visit({tab:'Artists',album:null,artist:null});
+        setSearchOpen(!searchOpen);
+        if (searchOpen) setQuery('');
+        else requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.sidebar-music .library-search input')?.focus());
+      }}><LibraryIcon name={searchOpen ? 'close' : 'search'} /></FocusButton>
+      <FocusButton focusKey="music:tab:Queue" className="library-queue music-queue-trigger" expanded={queueOpen} controls="music-queue-panel" onSelect={toggleMusicQueue}>{t('Queue')} ({player.queue.length}) <LibraryIcon name="menu" /></FocusButton>
+    </FocusGroup></div>;
   if(playlistView!==null)return <CollectionLayout scope="music" items={sidebarItems} selected={-1} initialSidebarFocus="music-playlists-all" onSelect={chooseCollection} onManage={onManage} mainFocus="music-results" extraSection={playlistSection}>{(toggle)=><PlaylistLibrary selected={playlistView} onSelect={setPlaylistView} onClose={()=>setPlaylistView(null)} toggle={toggle} tracks={library.tracks} player={player} renderTracks={(tracks,playlistId)=><SongList tracks={tracks} player={player} playlistId={playlistId}/>} />}</CollectionLayout>;
   if(shownAlbum) {
     const mp3s = shownAlbum.tracks.filter(isMp3);
@@ -194,7 +234,7 @@ function MusicPageContent({ player, initialTab = 'Artists', initialAlbumTrackId,
     const metadata=[years.length===1 ? String(years[0]) : null,genres.slice(0,2).join(' / '),t('albumTracks',{n:shownAlbum.tracks.length}),t('albumDuration',{minutes:Math.floor(total/60),seconds:total%60})].filter(Boolean);
     return <main className="music-page music-detail-page music-album-detail" lang={language}>
       <DetailBackdrop path={shownAlbum.artwork}/>
-      <FocusGroup kind="row"><FocusButton focusKey="music-detail-back" className="music-detail-back" onSelect={back}>{t('back')}</FocusButton></FocusGroup>
+      {musicToolbar()}
       {error && <p role="alert" className="music-error">{error}</p>}
       <section className="music-detail-hero music-album-heading">
         <div className="music-detail-image music-album-art"><Cover key={shownAlbum.artwork} path={shownAlbum.artwork} label={shownAlbum.title}/></div>
@@ -234,7 +274,7 @@ function MusicPageContent({ player, initialTab = 'Artists', initialAlbumTrackId,
     const biography=language==='ja' ? art?.biography_ja || art?.biography_en : art?.biography_en;
     return <main className="music-page music-detail-page music-artist-detail" lang={language}>
       <DetailBackdrop path={art?.background || art?.thumb || albums[0]?.artwork || null}/>
-      <FocusGroup kind="row"><FocusButton focusKey="music-detail-back" className="music-detail-back" onSelect={back}>{t('back')}</FocusButton></FocusGroup>
+      {musicToolbar()}
       {error && <p role="alert" className="music-error">{error}</p>}
       <section className="music-detail-hero">
         <div className="music-detail-image"><Cover key={image} path={image} label={artist}/></div>
@@ -243,26 +283,6 @@ function MusicPageContent({ player, initialTab = 'Artists', initialAlbumTrackId,
       <section className="music-detail-albums"><h2>{t('Albums')}</h2>{albumTiles(albums,true)}</section>
     </main>;
   }
-  const hasRoots = library.roots.some((root) => selectedCollection === 0 || (root.collection_id ?? 1) === selectedCollection);
-  const collectionName = collections.find((item) => item.id === selectedCollection)?.name;
-  const selectedName = selectedCollection === 0 || selectedCollection === 1 && collectionName === 'Music' ? t('music') : collectionName ?? t('music');
-  const summary = view === 'Artists' ? `${artists.length} ${t('Artists').toLowerCase()}` : view === 'Albums' ? `${albums.length} ${t('Albums').toLowerCase()}` : `${view === 'Queue' ? player.queue.length : filtered.length} ${t('Songs').toLowerCase()}`;
-  const chooseSort = async (value: MusicSort) => {
-    if (sorting) return;
-    setSorting(true); setError('');
-    try {
-      if (selectedCollection === 0) saveCollectionSort(0, value);
-      else {
-        const collection = collections.find((item) => item.id === selectedCollection);
-        if (!collection) return;
-        await saveCollectionPreferences({ ...collection, default_sort: value });
-        setLibrary((current) => ({ ...current, collections: current.collections?.map((item) => item.id === selectedCollection ? { ...item, default_sort: value } : item) }));
-        window.dispatchEvent(new Event(MUSIC_LIBRARY_CHANGED));
-      }
-      setTab('Artists');
-    } catch (reason) { setError(String(reason)); }
-    finally { setSorting(false); }
-  };
   const artistTiles = (names: string[]) => <TileGrid className="music-artist-list music-album-grid" count={names.length}>{names.map((name) => {
     const artistAlbums = albumsByArtist.get(name.normalize('NFC').toLocaleLowerCase()) ?? [];
     return <FocusButton key={name} focusKey={`music:artist:${name}`} className="music-album-tile" onSelect={() => visit({ tab, album: null, artist: name })}><div className="music-album-art"><Cover path={artistAlbums[0]?.artwork ?? null} label={name} /></div><strong>{name}</strong><span>{t('artistAlbums', { n: artistAlbums.length })}</span></FocusButton>;
@@ -270,20 +290,7 @@ function MusicPageContent({ player, initialTab = 'Artists', initialAlbumTrackId,
   const artistGroups = groupMusicItems(artists, sort, (name) => firstTrackByArtist.get(name), language === 'ja');
   const songGroups = groupMusicItems(filtered, sort, (track) => track, language === 'ja');
   return <CollectionLayout scope="music" items={sidebarItems} selected={selectedCollection} onSelect={chooseCollection} onManage={onManage} mainFocus="music-results" extraSection={playlistSection}>{(toggle) => <main className="music-page sidebar-music" lang={language}>
-    <FocusGroup kind="row" className="library-toolbar">
-      {toggle}
-      <div className="library-title"><h1>{view === 'Queue' ? t('Queue') : selectedName}</h1><span className="muted">{summary}</span></div>
-      {collectionRandom&&view!=='Queue'&&<FocusButton disabled={!available.length} onSelect={()=>player.play(available,0,true)}>{language==='ja'?'コレクションをシャッフル':'Shuffle collection'}</FocusButton>}
-      <FocusGroup kind="row" className="library-view-tabs" aria-label={language === 'ja' ? '音楽の表示' : 'Browse music by'} current={'music:sort:' + sort}>
-        {MUSIC_SORTS.map((item) => <FocusButton key={item.value} focusKey={'music:sort:' + item.value} disabled={sorting} pressed={view !== 'Queue' && sort === item.value} className={view !== 'Queue' && sort === item.value ? 'active' : ''} onSelect={() => void chooseSort(item.value)}>{language === 'ja' ? item.ja : item.label}</FocusButton>)}
-      </FocusGroup>
-      <FocusButton className="library-icon-button" label={t('search')} expanded={searchOpen} onSelect={() => {
-        setSearchOpen(!searchOpen);
-        if (searchOpen) setQuery('');
-        else requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.sidebar-music .library-search input')?.focus());
-      }}><LibraryIcon name={searchOpen ? 'close' : 'search'} /></FocusButton>
-      <FocusButton focusKey="music:tab:Queue" className="library-queue music-queue-trigger" expanded={queueOpen} controls="music-queue-panel" onSelect={toggleMusicQueue}>{t('Queue')} ({player.queue.length}) <LibraryIcon name="menu" /></FocusButton>
-    </FocusGroup>
+    {musicToolbar(toggle)}
     {(searchOpen || query) && view !== 'Queue' && <label className="library-search music-search">{t('search')}<FocusInput type="search" value={query} placeholder={t('searchHint')} onChange={setQuery} /></label>}
     {error && <p role="alert" className="music-error">{error}</p>}
     {!hasRoots && view !== 'Queue' && <section className="music-empty"><h2>{t('emptyTitle')}</h2><p>{t('empty')}</p></section>}

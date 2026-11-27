@@ -1086,7 +1086,7 @@ export default function Browse() {
         )}
 
         {leaving && <LeaveDialog onClose={() => setLeaving(false)} />}
-        <MusicBar player={music} onAlbum={() => openView({ name: 'music', albumTrackId: music.track?.id })} onQueue={toggleMusicQueue} onFullscreen={() => openView({ name: 'music-player' })} />
+        <MusicBar player={music} onAlbum={() => openView({ name: 'music', albumTrackId: music.track?.id })} onFullscreen={() => openView({ name: 'music-player' })} />
         {queueOpen&&view.name!=='music'&&<MusicQueuePanel player={music}/>}
         {/* The menu on cards (cardMenuStore.ts), over whichever screen the card is on. */}
         <CardMenuHost

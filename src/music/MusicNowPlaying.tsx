@@ -160,6 +160,6 @@ export default function MusicNowPlaying({ player, onClose, onQueue, onAlbum, sus
         <h1 className="music-now-track">{track.title}</h1>
       </div>
     </section> : <section className="music-now-content"><h1>{t('music')}</h1><p>{t('noSongs')}</p></section>)}
-    <div inert={!controlsVisible} aria-hidden={!controlsVisible}><MusicBar player={player} onQueue={()=>{setPanel(false);onQueue();}} onAlbum={onAlbum} onFullscreen={onClose} fullscreen /></div>
+    <div inert={!controlsVisible} aria-hidden={!controlsVisible}><MusicBar player={player} onAlbum={onAlbum} onFullscreen={onClose} fullscreen /></div>
   </main></FocusScreen>;
 }

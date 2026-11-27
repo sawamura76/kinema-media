@@ -10,7 +10,7 @@ import Cover from './Cover';
 import type { MusicPlayer } from './useMusicPlayer';
 
 /** Video's seek row and round transport, with track stepping instead of ±10s. */
-export default function MusicBar({ player, onQueue, onFullscreen, onAlbum, fullscreen = false }: { player: MusicPlayer; onQueue: () => void; onFullscreen: () => void; onAlbum: () => void; fullscreen?: boolean }) {
+export default function MusicBar({ player, onFullscreen, onAlbum, fullscreen = false }: { player: MusicPlayer; onFullscreen: () => void; onAlbum: () => void; fullscreen?: boolean }) {
   const { language, t } = useMusicLanguage();
   const [volume, setVolume] = useState(80);
   const [draft, setDraft] = useState<{ path: string; seconds: number } | null>(null);
@@ -61,7 +61,6 @@ export default function MusicBar({ player, onQueue, onFullscreen, onAlbum, fulls
         </div>
         <div className="player-group player-group-right">
           <FocusButton className={`labelled-button ${player.repeat !== 'off' ? 'active' : ''}`} label={`${t('repeat')}: ${t(player.repeat)}`} onSelect={player.cycleRepeat}>{t('repeat')}: {t(player.repeat)}</FocusButton>
-          <FocusButton focusKey="music-bar-queue" className="labelled-button music-queue-trigger" onSelect={onQueue}>{t('Queue')}</FocusButton>
           <FocusButton focusKey="music-fullscreen" className={`icon-button ${fullscreen ? 'active' : ''}`} label={t(fullscreen ? 'exitNowPlaying' : 'openNowPlaying')} title={t(fullscreen ? 'exitNowPlaying' : 'openNowPlaying')} onSelect={onFullscreen}><FullscreenIcon /></FocusButton>
           <div className="music-volume-control"><span role="img" aria-label={player.muted || volume === 0 ? 'Muted' : 'Sound on'}><VolumeIcon muted={player.muted || volume === 0} /></span><input aria-label={t('volume')} title={t('volume')} type="range" min="0" max="100" value={player.muted ? 0 : volume} onChange={(e) => setLevel(Number(e.target.value))} /></div>
           <FocusButton focusKey="music-close" className="icon-button music-close" label={language === 'ja' ? '音楽プレーヤーを閉じる' : 'Close music player'} title={language === 'ja' ? '音楽プレーヤーを閉じる' : 'Close music player'} onSelect={() => {
