@@ -12,8 +12,27 @@ export const DOT_PALETTES=[
  {value:'warm',label:'Warm family',ja:'暖色系',hex:['#c76855','#dc9864','#e5bf83']},
  {value:'album',label:'Album art sampler',ja:'アルバムアートから',hex:['#36b8ad','#319bb2','#367cc2']},
 ] as const;
-export type DotPalette=typeof DOT_PALETTES[number]['value'];
-export const paletteRGB=(palette:DotPalette):RGB[]=>DOT_PALETTES.find(p=>p.value===palette)!.hex.map(h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);
+export type DotPalette=typeof DOT_PALETTES[number]['value']|`custom:${string}`;
+export interface CustomDotPalette{id:`custom:${string}`;name:string;colors:string[]}
+export const paletteRGB=(palette:DotPalette,custom:readonly CustomDotPalette[]=[]):RGB[]=>{
+ const hex=custom.find(p=>p.id===palette)?.colors??(DOT_PALETTES.find(p=>p.value===palette)??DOT_PALETTES[0]).hex;
+ return hex.map(h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);
+};
+export function paletteDraft(name:string,colors:readonly string[],existing:readonly CustomDotPalette[],id?:string){
+ if(!id&&existing.length>=100)throw new Error('Delete a saved palette before adding another.');
+ const title=name.trim();if(!title)throw new Error('Enter a palette name.');if(title.length>60)throw new Error('Use 60 characters or fewer for the name.');
+ if(existing.some(p=>p.id!==id&&p.name.toLocaleLowerCase()===title.toLocaleLowerCase()))throw new Error('A palette with that name already exists.');
+ if(![2,3,4].includes(colors.length))throw new Error('Choose 2, 3 or 4 colors.');
+ const hex=colors.map(c=>c.trim().toLowerCase());if(hex.some(c=>!/^#[0-9a-f]{6}$/.test(c)))throw new Error('Use a six-digit color such as #36b8ad.');
+ if(new Set(hex).size!==hex.length)throw new Error('Choose a different color for each slot.');return {name:title,colors:hex};
+}
+export function normalizeCustomPalettes(raw:unknown):CustomDotPalette[]{
+ if(!Array.isArray(raw))return [];const result:CustomDotPalette[]=[];
+ for(const entry of raw.slice(0,100)){if(!entry||typeof entry!=='object')continue;const p=entry as Record<string,unknown>;if(typeof p.id!=='string'||!p.id.startsWith('custom:')||p.id.length>100||typeof p.name!=='string'||!Array.isArray(p.colors)||!p.colors.every(c=>typeof c==='string')||result.some(item=>item.id===p.id))continue;
+ try{const value=paletteDraft(p.name,p.colors,result);result.push({id:p.id as CustomDotPalette['id'],...value});}catch{/* Invalid entries do not prevent built-in palettes from loading. */}}
+ return result;
+}
+
 export function dotPaint(from:number,to:number,fade:number,colors:readonly RGB[],light=62){const a=colors[from%colors.length],b=colors[to%colors.length],t=fade*fade*(3-2*fade),gain=light/62;return `rgb(${a.map((v,i)=>Math.min(255,Math.max(0,(v+(b[i]-v)*t)*gain)).toFixed(2)).join(' ')})`;}
 /** Quantized, population-weighted clusters; ignores transparent pixels and tiny accents. */
 export function sampleAlbumColors(pixels:Uint8ClampedArray):RGB[]{

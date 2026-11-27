@@ -26,7 +26,7 @@ it('pills extend only the head, hold, then retract the head or bring the tail fo
  expect(pillMotion(1,0)).toEqual({head:0,tail:0,length:0});expect(pillMotion(1,1)).toEqual({head:1,tail:1,length:0});
 });
 
-it('Pulse circles lifts quiet frequency bands while keeping digital silence dark',()=>{const bins=new Float64Array(512);bins[7]=10**(-78/20);const old=circleBands(bins,45),boosted=circleBands(bins,45,-90);expect(Math.max(...old.map(b=>b.level))).toBe(0);expect(Math.max(...boosted.map(b=>pulsePower(b.level,4)))).toBeGreaterThan(.85);expect(circleBands(new Float64Array(512),45,-90).every(b=>pulsePower(b.level,4)===0)).toBe(true);});
+it('Pulse Dots lifts quiet frequency bands while keeping digital silence dark',()=>{const bins=new Float64Array(512);bins[7]=10**(-78/20);const old=circleBands(bins,45),boosted=circleBands(bins,45,-90);expect(Math.max(...old.map(b=>b.level))).toBe(0);expect(Math.max(...boosted.map(b=>pulsePower(b.level,4)))).toBeGreaterThan(.85);expect(circleBands(new Float64Array(512),45,-90).every(b=>pulsePower(b.level,4)===0)).toBe(true);});
 
 it('Pulse retains changing brightness above its boosted response instead of hard clipping',()=>{expect(pulsePower(.2,4)).toBeLessThan(pulsePower(.4,4));expect(pulsePower(.4,4)).toBeLessThan(pulsePower(.7,4));expect(pulsePower(0,16)).toBe(0);});
 

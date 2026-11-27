@@ -4,7 +4,7 @@ import {mergeLightness} from './patternMath';
 export type MergePalette=DotPalette;
 /** One connected shape has exactly one paint, including every underlying circle. */
 export function territoryColors(state:Territory,levels:readonly number[],palette:MergePalette,albumColors?:readonly RGB[]|null){
- const colors=palette==='album'&&albumColors?.length?albumColors:paletteRGB(palette);
+ const colors=albumColors?.length?albumColors:paletteRGB(palette);
  const paint=(from:number,to:number,fade:number,light:number)=>dotPaint(from,to,fade,colors,light);
  const parent=state.cells.map((_,i)=>i),find=(i:number):number=>parent[i]===i?i:(parent[i]=find(parent[i]));
  const live=state.edges.map(edge=>{const m=territoryMotion(edge);return Math.abs(m.head-m.tail)>.0001;});

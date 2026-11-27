@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import DotPaletteSettings from '../music/DotPaletteSettings';
 import VisualizerDetailSettings from '../music/VisualizerDetailSettings';
 import VisualizerPlaybackSettings from '../music/VisualizerPlaybackSettings';
 import FocusSelect from './FocusSelect';
@@ -14,7 +15,7 @@ export default function VisualizationSettings() {
   return <section className="settings-section">
     <h2>Visualizations</h2>
     <p className="settings-intro">Music backgrounds, Butterchurn, spectrum analyzers and oscilloscopes. Changes save automatically. Pausing music or hiding the window pauses the slideshow and rendering; reduced motion remains respected.</p>
-    <ChoiceRow label="Default music background" value={value.background} onChange={(background) => setVisualizationSettings({ background })} choices={[{ value: 'plain', label: 'Plain image' }, { value: 'blurred', label: 'Blurred image' }, { value: 'butterchurn', label: 'Butterchurn' }, { value: 'radial', label: 'Radial spectrum' }, { value: 'led', label: 'Retro LED' }, { value: 'spectrum', label: 'Color spectrum' }, { value: 'waveform', label: 'Horizontal waveform' }, { value: 'xy', label: 'Stereo X–Y' }, { value: 'orbit', label: 'Orbit' },{value:'spiral',label:'Spiral'},{value:'helix',label:'3D helix'},{value:'rosette',label:'Rosette'},{value:'torus',label:'Donut helix'},{value:'balls',label:'Bouncing balls'},{value:'life',label:'Conway’s Game of Life'},{value:'circles',label:'Pulse circles'},{value:'merge',label:'Merging circles'}]} />
+    <ChoiceRow label="Default music background" value={value.background} onChange={(background) => setVisualizationSettings({ background })} choices={[{ value: 'plain', label: 'Plain image' }, { value: 'blurred', label: 'Blurred image' }, { value: 'butterchurn', label: 'Butterchurn' }, { value: 'radial', label: 'Radial spectrum' }, { value: 'led', label: 'Retro LED' }, { value: 'spectrum', label: 'Color spectrum' }, { value: 'waveform', label: 'Horizontal waveform' }, { value: 'xy', label: 'Stereo X–Y' }, { value: 'orbit', label: 'Orbit' },{value:'spiral',label:'Spiral'},{value:'helix',label:'3D helix'},{value:'rosette',label:'Rosette'},{value:'torus',label:'Donut helix'},{value:'balls',label:'Bouncing balls'},{value:'life',label:'Conway’s Game of Life'},{value:'circles',label:'Pulse Dots'},{value:'merge',label:'Merging Dots'}]} />
     <ChoiceRow label="Artwork source" value={value.artistArt ? 'artist' : 'album'} onChange={(v) => setVisualizationSettings({ artistArt: v === 'artist' })} choices={[{ value: 'artist', label: 'Artist artwork' }, { value: 'album', label: 'Album cover' }]} />
     <BackgroundSources />
     {seconds('Slideshow image duration', 'slideshowSeconds', [5, 10, 15, 30, 60, 120])}
@@ -28,7 +29,8 @@ export default function VisualizationSettings() {
     <ChoiceRow label="Visualizer performance" value={value.quality} onChange={(quality) => setVisualizationSettings({ quality })} choices={[{ value: 'battery', label: 'Battery saver' }, { value: 'balanced', label: 'Balanced' }, { value: 'high', label: 'High quality' }]} note="Battery saver: 640×360 / 24 fps. Balanced: 960×540 / 30 fps. High quality: 1280×720 / 60 fps, with greater GPU and battery use." />
     {seconds('Hide playback controls after', 'controlsSeconds', [0, 5, 10, 15, 30])}
     <VisualizerDetailSettings/>
-    <FocusButton className="btn-secondary" onSelect={() => setVisualizationSettings(DEFAULT_VISUALIZATIONS as Preferences)}>Reset visualization settings</FocusButton>
+    <h3>Dots palettes</h3><DotPaletteSettings/>
+    <FocusButton className="btn-secondary" onSelect={() => setVisualizationSettings({...DEFAULT_VISUALIZATIONS,customDotPalettes:value.customDotPalettes} as Preferences)}>Reset visualization settings</FocusButton>
   </section>;
 }
 

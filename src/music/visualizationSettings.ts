@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import {DOT_PALETTES,type DotPalette} from './dotPalettes';
+import {DOT_PALETTES,normalizeCustomPalettes,type CustomDotPalette,type DotPalette} from './dotPalettes';
 import { presets } from './butterchurnPresets';
 
 export const SCOPE_MODES = ['xy', 'orbit','spiral','helix','rosette','torus','balls','waveform'] as const;
@@ -16,7 +16,7 @@ export interface VisualizationSettings {
   keepDetailsVisible:boolean; detailsSize:'small'|'medium'|'large'; songCycleCategories:string[];
   pulseSensitivity:number; waveformScale:number; waveformZoom:number; waveformSensitivity:number;
   mergeBeatDriven:boolean; mergeBeatSensitivity:number;
-  dotPalette:DotPalette;
+  dotPalette:DotPalette; customDotPalettes:CustomDotPalette[];
   patternModes:string[]; patternRotate:boolean; patternSeconds:number; patternSensitivity:number; patternPalette:'colorful'|'green'|'warm'; mergePalette:'analogous'|'complementary'|'green'|'warm'; patternMusic:boolean; lifeColumns:number; lifeSpeed:number; circleFadeSeconds:number; circleLabels:boolean;
   scopeBallLimit: number; scopeScale: number; scopeZoom: number; scopeFadeSeconds: number; scopeLookVersion: number; scopeModes: string[]; scopeRotate: boolean; scopeSeconds: number; scopeSensitivity: number; scopeTrail: number; scopeGlow: boolean; scopeGrid: boolean; scope3d: boolean; scopeSpeed: number; scopeColor: 'teal' | 'green' | 'amber';
   rotate: boolean; background: 'plain' | 'blurred' | 'butterchurn' | 'radial' | 'led' | 'spectrum' | 'xy' | 'orbit' | 'spiral' | 'helix' | 'rosette' | 'torus' | 'balls' | 'waveform' | 'life' | 'circles' | 'merge';
@@ -29,7 +29,7 @@ export const DEFAULT_VISUALIZATIONS: VisualizationSettings = {
   keepDetailsVisible:false,detailsSize:'large',songCycleCategories:[],
   pulseSensitivity:4,waveformScale:.35,waveformZoom:.5,waveformSensitivity:.5,
   mergeBeatDriven:false,mergeBeatSensitivity:1,
-  dotPalette:'analogous',
+  dotPalette:'analogous',customDotPalettes:[],
   patternModes:[...PATTERN_MODES],patternRotate:false,patternSeconds:30,patternSensitivity:1,patternPalette:'colorful',mergePalette:'analogous',patternMusic:true,lifeColumns:72,lifeSpeed:8,circleFadeSeconds:.6,circleLabels:false,
   scopeBallLimit: 12, scopeScale: 1, scopeZoom: 1, scopeFadeSeconds: 2, scopeLookVersion: 2, scopeModes: [...SCOPE_MODES], scopeRotate: false, scopeSeconds: 30, scopeSensitivity: 1, scopeTrail: .3, scopeGlow: true, scopeGrid: true, scope3d: true, scopeSpeed: .15, scopeColor: 'teal',
   mediaSources: [], mediaSource: 'collection',
@@ -51,7 +51,8 @@ export function normalizeVisualizations(input: Partial<VisualizationSettings>): 
   if(!['small','medium','large'].includes(value.detailsSize))value.detailsSize='large';
   value.songCycleCategories=Array.isArray(value.songCycleCategories)?[...new Set(value.songCycleCategories.filter(c=>['art','butterchurn','patterns','scope','spectrum'].includes(c)))]:[];
   if(input.dotPalette===undefined)value.dotPalette=input.mergePalette??(input.patternPalette==='green'||input.patternPalette==='warm'?input.patternPalette:'analogous');
-  if(!DOT_PALETTES.some(p=>p.value===value.dotPalette))value.dotPalette='analogous';
+  value.customDotPalettes=normalizeCustomPalettes(value.customDotPalettes);
+  if(!DOT_PALETTES.some(p=>p.value===value.dotPalette)&&!value.customDotPalettes.some(p=>p.id===value.dotPalette))value.dotPalette='analogous';
   const number = (n: number, fallback: number, min: number, max: number) => typeof n === 'number' && Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
   value.mediaSources = Array.isArray(value.mediaSources) ? value.mediaSources.filter((item) => item && typeof item.id === 'string' && typeof item.name === 'string' && typeof item.path === 'string' && ['images', 'video'].includes(item.kind)).slice(0, 100) : [];
   if (!['collection', 'artist', 'album', ...value.mediaSources.map((item) => item.id)].includes(value.mediaSource)) value.mediaSource = 'collection';

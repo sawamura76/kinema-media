@@ -14,8 +14,8 @@ interface Board {key:string;cells:Uint8Array;previous:Uint8Array;glow:Float32Arr
 export default function LivingPatterns({running,style,artwork=null}:{running:boolean;artwork?:string|null;style:'life'|'circles'|'merge'}){
  const canvas=useRef<HTMLCanvasElement>(null),settings=useVisualizationSettings(),latest=useRef(settings),board=useRef<Board|null>(null),levels=useRef<number[]>(Array(24).fill(0));
  useEffect(()=>{const reset=()=>{board.current=null;};window.addEventListener('kinema-life-reseed',reset);return()=>window.removeEventListener('kinema-life-reseed',reset);},[]);
- const albumColors=useAlbumColors(artwork,settings.dotPalette==='album'),colorsRef=useRef(paletteRGB(settings.dotPalette));
- useEffect(()=>{colorsRef.current=settings.dotPalette==='album'&&albumColors?.length?albumColors:paletteRGB(settings.dotPalette);},[albumColors,settings.dotPalette]);
+ const albumColors=useAlbumColors(artwork,settings.dotPalette==='album'),colorsRef=useRef(paletteRGB(settings.dotPalette,settings.customDotPalettes));
+ useEffect(()=>{colorsRef.current=settings.dotPalette==='album'&&albumColors?.length?albumColors:paletteRGB(settings.dotPalette,settings.customDotPalettes);},[albumColors,settings.dotPalette,settings.customDotPalettes]);
  const pulseColors=useRef<{key:string;colors:number[]}>({key:'',colors:[]});
  const beatDetector=useRef(createBeatDetector());
  const pulseReference=useRef(0);
