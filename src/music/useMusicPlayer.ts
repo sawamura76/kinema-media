@@ -5,8 +5,8 @@ import { getMusicLibrary, MUSIC_LIBRARY_CHANGED } from './api';
 import { nextIndex, shuffled, type Repeat } from './model';
 import { sameMusicPath } from './path';
 
-interface State { playlistId: string | null; queue: MusicTrack[]; index: number; active: boolean; paused: boolean; muted: boolean; loading: boolean; position: number; duration: number; repeat: Repeat; error: string | null }
-const EMPTY: State = { playlistId: null, queue: [], index: 0, active: false, paused: false, muted: false, loading: false, position: 0, duration: 0, repeat: 'off', error: null };
+interface State { playbackId:number; playlistId: string | null; queue: MusicTrack[]; index: number; active: boolean; paused: boolean; muted: boolean; loading: boolean; position: number; duration: number; repeat: Repeat; error: string | null }
+const EMPTY: State = { playbackId:0, playlistId: null, queue: [], index: 0, active: false, paused: false, muted: false, loading: false, position: 0, duration: 0, repeat: 'off', error: null };
 
 /** Lives in Browse, above its route pages, so changing pages never unmounts audio. */
 export function useMusicPlayer(videoActive: boolean) {
@@ -40,7 +40,7 @@ export function useMusicPlayer(videoActive: boolean) {
     const token = ++generation.current;
     const track = queue[index];
     if (!track) return;
-    patch({ queue, index, active: true, paused: false, loading: true, position: 0, duration: track.duration, error: null });
+    patch({ playbackId:token, queue, index, active: true, paused: false, loading: true, position: 0, duration: track.duration, error: null });
     void enqueue(async () => {
       await startEngine();
       if (token !== generation.current) return;

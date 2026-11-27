@@ -1,4 +1,6 @@
 import {DOT_PALETTES,type DotPalette} from './dotPalettes';
+import VisualizerDetailSettings from './VisualizerDetailSettings';
+import VisualizerPlaybackSettings from './VisualizerPlaybackSettings';
 import ScopeSlider from './ScopeSlider';
 import { useOutsideDismiss } from '../ui/useOutsideDismiss';
 import { BackgroundSourceSelect } from './BackgroundSources';
@@ -39,7 +41,6 @@ export default function VisualizerPanel({ preset, onPreset, onNext, onClose }: {
   };
   const modes = category === 'art' ? ART_MODES : category === 'scope' ? SCOPE_MODES : category === 'patterns' ? PATTERN_MODES : SPECTRUM_MODES;
   const included = category === 'art' ? settings.artModes : category === 'scope' ? settings.scopeModes : category === 'patterns' ? settings.patternModes : settings.spectrumModes;
-  const rotate = category === 'art' ? settings.artRotate : category === 'butterchurn' ? settings.rotate : category === 'scope' ? settings.scopeRotate : category === 'patterns' ? settings.patternRotate : settings.spectrumRotate;
   const seconds = category === 'art' ? settings.slideshowSeconds : category === 'butterchurn' ? settings.presetSeconds : category === 'scope' ? settings.scopeSeconds : category === 'patterns' ? settings.patternSeconds : settings.spectrumSeconds;
   const toggle = (name: string) => {
     const list = category === 'butterchurn' ? settings.presetNames : included;
@@ -73,7 +74,7 @@ export default function VisualizerPanel({ preset, onPreset, onNext, onClose }: {
         </FocusGroup>;
       })}
     </div>
-    <ChoiceRow label={ja ? '表示モード' : 'Playback mode'} value={rotate ? 'rotate' : 'static'} choices={[{ value: 'static', label: ja ? '固定' : 'Static' }, { value: 'rotate', label: ja ? '順番に表示' : 'Rotate' }]} onChange={(v) => setVisualizationSettings({ [category === 'art' ? 'artRotate' : category === 'butterchurn' ? 'rotate' : category === 'scope' ? 'scopeRotate' : category === 'patterns' ? 'patternRotate' : 'spectrumRotate']: v === 'rotate' })} />
+    <VisualizerPlaybackSettings category={category}/>
     <ChoiceRow label={ja ? '切り替え間隔' : 'Rotation time'} value={String(seconds)} choices={[...(category === 'butterchurn' ? [] : [5]), 10, 15, 30, 45, 60, 120].map((n) => ({ value: String(n), label: ja ? `${n}秒` : `${n}s` }))} onChange={(v) => setVisualizationSettings({ [category === 'art' ? 'slideshowSeconds' : category === 'butterchurn' ? 'presetSeconds' : category === 'scope' ? 'scopeSeconds' : category === 'patterns' ? 'patternSeconds' : 'spectrumSeconds']: Number(v) })} />
     {category !== 'art' && <ChoiceRow label={ja ? '感度' : 'Sensitivity'} value={String(category === 'butterchurn' ? settings.butterchurnSensitivity : category === 'scope' ? settings.scopeSensitivity : category === 'patterns' ? settings.patternSensitivity : settings.spectrumSensitivity)} choices={[.5, 1, 1.5, 2, 3].map((n) => ({ value: String(n), label: `${n}×` }))} onChange={(v) => setVisualizationSettings({ [category === 'butterchurn' ? 'butterchurnSensitivity' : category === 'scope' ? 'scopeSensitivity' : category === 'patterns' ? 'patternSensitivity' : 'spectrumSensitivity']: Number(v) })} note={ja ? '表示だけを調整します。音量は変わりません。' : 'Changes visual response only; listening volume stays the same.'} />}
     {category === 'patterns' && <>
@@ -104,7 +105,7 @@ export default function VisualizerPanel({ preset, onPreset, onNext, onClose }: {
       <ChoiceRow label={ja ? '画像サイズ' : 'Image sizing'} value={settings.imageFit} choices={[{ value: 'fit', label: ja ? '全体表示' : 'Fit' }, { value: 'fill', label: ja ? '画面を埋める' : 'Fill' }]} onChange={(imageFit) => setVisualizationSettings({ imageFit })} />
     </>}
     {category === 'butterchurn' && <FocusButton onSelect={onNext}>{t('nextPreset')}: {presets[preset].name}</FocusButton>}
-    <ChoiceRow label={ja ? '曲の情報' : 'Cover and song details'} value={settings.showDetails ? 'show' : 'hide'} choices={[{ value: 'show', label: ja ? '表示' : 'Show' }, { value: 'hide', label: ja ? '非表示' : 'Hide' }]} onChange={(v) => setVisualizationSettings({ showDetails: v === 'show' })} />
+    <VisualizerDetailSettings/>
     </div>
   </aside></FocusProvider>;
 }

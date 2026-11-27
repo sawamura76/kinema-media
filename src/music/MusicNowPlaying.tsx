@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { convertFileSrc } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import FocusButton from '../ui/FocusButton';
@@ -34,6 +34,7 @@ export default function MusicNowPlaying({ player, onClose, onQueue, onAlbum, sus
   const closePanel = useCallback(() => { if (document.querySelector('.music-viz-panel')) returnFocusTo('music-visualizer'); setPanel(false); }, []);
   const [hidden, setHidden] = useState(document.hidden);
   const track = player.track;
+  const previousSong=useRef(player.playbackId);
   const custom = useCollectionBackground(track?.id);
   const [failedVideo, setFailedVideo] = useState<string | null>(null);
   const videoError = failedVideo !== null && failedVideo === custom.media.video;
@@ -113,7 +114,19 @@ export default function MusicNowPlaying({ player, onClose, onQueue, onAlbum, sus
     const timer=window.setInterval(()=>setVisualizationSettings({background:settings.scopeModes[(settings.scopeModes.indexOf(background)+1)%settings.scopeModes.length] as 'xy'}),settings.scopeSeconds*1000);return()=>window.clearInterval(timer);
   },[background,settings.scopeModes,settings.scopeRotate,settings.scopeSeconds,player.active,player.paused,hidden,suspended]);
   useEffect(()=>{if(suspended||!settings.patternRotate||hidden||!player.active||player.paused||!['life','circles','merge'].includes(background))return;const timer=window.setInterval(()=>setVisualizationSettings({background:settings.patternModes[(settings.patternModes.indexOf(background)+1)%settings.patternModes.length] as 'life'}),settings.patternSeconds*1000);return()=>window.clearInterval(timer);},[background,settings.patternModes,settings.patternRotate,settings.patternSeconds,player.active,player.paused,hidden,suspended]);
-  return <FocusScreen keys={controlsVisible && !suspended}><Landing /><main className={`music-now-playing background-${background}${settings.imageFit === 'fit' ? ' music-art-fit' : ''}${controlsVisible ? '' : ' music-controls-hidden'}`} lang={language} data-paused={player.paused || !player.active || hidden || suspended ? 'true' : 'false'}>
+  useEffect(()=>{
+    if(!player.active||player.loading||!track)return;
+    if(previousSong.current===player.playbackId)return;
+    let live=true;queueMicrotask(()=>{if(!live)return;previousSong.current=player.playbackId;
+    const category=background==='butterchurn'?'butterchurn':['plain','blurred'].includes(background)?'art':['life','circles','merge'].includes(background)?'patterns':['xy','orbit','spiral','helix','rosette','torus','balls'].includes(background)?'scope':'spectrum';
+    if(!settings.songCycleCategories.includes(category))return;
+    if(category==='butterchurn'){setPreset(index=>{for(let step=1;step<=presets.length;step++){const next=(index+step)%presets.length;if(settings.presetNames.includes(presets[next].name))return next;}return index;});return;}
+    const modes=category==='art'?settings.artModes:category==='patterns'?settings.patternModes:category==='scope'?settings.scopeModes:settings.spectrumModes;
+    setVisualizationSettings({background:modes[(modes.indexOf(background)+1)%modes.length] as typeof background});
+    if(category==='art'&&gallery.length>1)setSlide(current=>({key:galleryKey,index:current.key===galleryKey?(current.index+1)%gallery.length:1}));
+    });return()=>{live=false;};
+  },[player.playbackId,player.active,player.loading,track,background,settings,gallery.length,galleryKey]);
+  return <FocusScreen keys={controlsVisible && !suspended}><Landing /><main className={`music-now-playing background-${background}${settings.imageFit === 'fit' ? ' music-art-fit' : ''}${controlsVisible ? '' : ' music-controls-hidden'}${settings.keepDetailsVisible?' music-details-always':''} details-size-${settings.detailsSize}`} lang={language} data-paused={player.paused || !player.active || hidden || suspended ? 'true' : 'false'}>
     <div className="music-now-backdrop" aria-hidden="true">
       {gallery.map((path, index) => (
         index === slideIndex || index === (slideIndex + 1) % gallery.length || index === (slideIndex + gallery.length - 1) % gallery.length

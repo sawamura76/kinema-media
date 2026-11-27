@@ -1,3 +1,4 @@
+import {randomColorPlacement} from './dotPalettes';
 export interface TerritoryCell {color:number;from:number;fade:number}
 export interface TerritoryRoll {pc:number;target:number;color:number;age:number;duration:number}
 export interface TerritoryEdge {from:number;to:number;color:number;age:number;extend:number;hold:number;finish:number;pass:boolean}
@@ -5,7 +6,7 @@ export interface TerritoryPlayer {pc:number;color:number;turns:number;wait:numbe
 export interface Territory {colorCount:number;columns:number;rows:number;cells:TerritoryCell[];rolls:TerritoryRoll[];edges:TerritoryEdge[];players:TerritoryPlayer[];captures:number;rounds:number;collisions:number;separations:number}
 export function territoryNeighbors(index:number,columns:number,rows:number){const x=index%columns,y=Math.floor(index/columns);return [x>0?index-1:-1,x+1<columns?index+1:-1,y>0?index-columns:-1,y+1<rows?index+columns:-1].filter(i=>i>=0);}
 export function createTerritory(columns:number,rows:number,random:()=>number=Math.random):Territory{
- const cells=Array.from({length:columns*rows},()=>{const color=Math.floor(random()*6);return {color,from:color,fade:1};});
+ const cells=randomColorPlacement(columns*rows,6,random).map(color=>({color,from:color,fade:1}));
  const free=cells.map((_,i)=>i),players=Array.from({length:Math.min(5,cells.length)},(_,color)=>{const pc=free.splice(Math.floor(random()*free.length),1)[0];cells[pc]={color,from:color,fade:1};return {pc,color,turns:3,wait:.15+random()};});
  return {colorCount:6,columns,rows,cells,players,rolls:[],edges:[],captures:0,rounds:1,collisions:0,separations:0};
 }

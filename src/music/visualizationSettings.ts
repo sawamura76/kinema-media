@@ -13,6 +13,7 @@ export interface VisualizationSettings {
   mediaSource: string;
   slideshowSeconds: number; presetSeconds: number; imageFadeSeconds: number;
   presetBlendSeconds: number; controlsSeconds: number; quality: VisualizerQuality;
+  keepDetailsVisible:boolean; detailsSize:'small'|'medium'|'large'; songCycleCategories:string[];
   dotPalette:DotPalette;
   patternModes:string[]; patternRotate:boolean; patternSeconds:number; patternSensitivity:number; patternPalette:'colorful'|'green'|'warm'; mergePalette:'analogous'|'complementary'|'green'|'warm'; patternMusic:boolean; lifeColumns:number; lifeSpeed:number; circleFadeSeconds:number; circleLabels:boolean;
   scopeBallLimit: number; scopeScale: number; scopeZoom: number; scopeFadeSeconds: number; scopeLookVersion: number; scopeModes: string[]; scopeRotate: boolean; scopeSeconds: number; scopeSensitivity: number; scopeTrail: number; scopeGlow: boolean; scopeGrid: boolean; scope3d: boolean; scopeSpeed: number; scopeColor: 'teal' | 'green' | 'amber';
@@ -23,6 +24,7 @@ export interface VisualizationSettings {
   butterchurnSensitivity: number; spectrumSensitivity: number;
 }
 export const DEFAULT_VISUALIZATIONS: VisualizationSettings = {
+  keepDetailsVisible:false,detailsSize:'large',songCycleCategories:[],
   dotPalette:'analogous',
   patternModes:[...PATTERN_MODES],patternRotate:false,patternSeconds:30,patternSensitivity:1,patternPalette:'colorful',mergePalette:'analogous',patternMusic:true,lifeColumns:72,lifeSpeed:8,circleFadeSeconds:.6,circleLabels:false,
   scopeBallLimit: 12, scopeScale: 1, scopeZoom: 1, scopeFadeSeconds: 2, scopeLookVersion: 2, scopeModes: [...SCOPE_MODES], scopeRotate: false, scopeSeconds: 30, scopeSensitivity: 1, scopeTrail: .3, scopeGlow: true, scopeGrid: true, scope3d: true, scopeSpeed: .15, scopeColor: 'teal',
@@ -41,6 +43,9 @@ export const VISUALIZER_QUALITY = {
 };
 export function normalizeVisualizations(input: Partial<VisualizationSettings>): VisualizationSettings {
   const value = { ...DEFAULT_VISUALIZATIONS, ...input };
+  value.keepDetailsVisible=value.keepDetailsVisible===true;
+  if(!['small','medium','large'].includes(value.detailsSize))value.detailsSize='large';
+  value.songCycleCategories=Array.isArray(value.songCycleCategories)?[...new Set(value.songCycleCategories.filter(c=>['art','butterchurn','patterns','scope','spectrum'].includes(c)))]:[];
   if(input.dotPalette===undefined)value.dotPalette=input.mergePalette??(input.patternPalette==='green'||input.patternPalette==='warm'?input.patternPalette:'analogous');
   if(!DOT_PALETTES.some(p=>p.value===value.dotPalette))value.dotPalette='analogous';
   const number = (n: number, fallback: number, min: number, max: number) => typeof n === 'number' && Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;

@@ -1,7 +1,9 @@
 import {expect,it} from 'vitest';
-import {DOT_PALETTES,paletteRGB,sampleAlbumColors,dotPaint} from './dotPalettes';
+import {DOT_PALETTES,paletteRGB,sampleAlbumColors,dotPaint,randomColorPlacement} from './dotPalettes';
 const pixels=(colors:number[][])=>new Uint8ClampedArray(colors.flatMap(c=>[...c,255]));
 it('includes all seasonal sets and retains Christmas white rather than reducing everything to hues',()=>{expect(DOT_PALETTES.map(p=>p.value)).toEqual(expect.arrayContaining(['christmas','meadow','summer','winter','fall','spring','album','analogous','complementary']));expect(paletteRGB('christmas')[1]).toEqual([242,240,229]);expect(dotPaint(1,1,1,paletteRGB('christmas'))).toBe('rgb(242.00 240.00 229.00)');});
 it('extracts three dominant cover colors without inventing rainbow accents',()=>{const colors=[[180,40,30],[30,130,110],[220,180,70]],sample=sampleAlbumColors(pixels(colors.flatMap(c=>Array.from({length:50},()=>c))));expect(sample).toHaveLength(3);for(const c of colors)expect(sample).toContainEqual(c);});
 it('keeps a two-color cover at two colors, ignores transparent pixels and tiny accents',()=>{const sample=sampleAlbumColors(new Uint8ClampedArray([...pixels(Array.from({length:100},()=>[100,40,60])),...pixels(Array.from({length:100},()=>[30,140,160])),...pixels([[255,255,0]]),255,0,255,0]));expect(sample).toHaveLength(2);expect(sample.every(c=>c[0]<150)).toBe(true);});
 it('has safe monochrome and empty-cover fallbacks',()=>{expect(sampleAlbumColors(pixels([[0,0,0],[0,0,0]]))).toHaveLength(2);expect(sampleAlbumColors(new Uint8ClampedArray())).toEqual(paletteRGB('analogous'));const white=sampleAlbumColors(pixels([[255,255,255]]));expect(white[0]).not.toEqual(white[1]);});
+
+it('scatters an even color distribution without repeating column bands',()=>{const colors=randomColorPlacement(45,3,()=>.27);expect(colors.filter(c=>c===0)).toHaveLength(15);expect(colors.filter(c=>c===1)).toHaveLength(15);expect(colors.filter(c=>c===2)).toHaveLength(15);expect(colors).not.toEqual(Array.from({length:45},(_,i)=>i%3));expect(new Set(Array.from({length:5},(_,row)=>colors.slice(row*9,row*9+9).join(','))).size).toBeGreaterThan(1);});

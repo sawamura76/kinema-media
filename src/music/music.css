@@ -287,3 +287,13 @@
 .music-controls-hidden:is(.background-torus,.background-balls) .music-now-content {opacity:0;transition:opacity 1s ease;}
 
 .music-controls-hidden:is(.background-life,.background-circles,.background-merge) .music-now-content {opacity:0;transition:opacity 1s ease;}
+
+.music-now-playing.music-details-always .music-now-content{opacity:1;transition:opacity .3s ease}
+.music-now-playing.details-size-small{--music-details-scale:.45}
+.music-now-playing.details-size-medium{--music-details-scale:.7}
+.music-now-playing:is(.details-size-small,.details-size-medium) .music-now-content{gap:calc(3vw * var(--music-details-scale))}
+.music-now-playing:is(.details-size-small,.details-size-medium) .music-now-cover{width:calc(min(31vw,420px) * var(--music-details-scale));flex-basis:calc(min(31vw,420px) * var(--music-details-scale))}
+.music-now-playing:is(.details-size-small,.details-size-medium) .music-now-artist,.music-now-playing:is(.details-size-small,.details-size-medium) .music-now-album{font-size:calc(clamp(1.25rem,2.8vw,3rem) * var(--music-details-scale))}
+.music-now-playing:is(.details-size-small,.details-size-medium) .music-now-track{font-size:calc(clamp(1.8rem,4vw,4.5rem) * var(--music-details-scale))}
+.music-now-playing:is(.details-size-small,.details-size-medium) .music-now-cover .music-placeholder{font-size:calc(7rem * var(--music-details-scale))}
+@media(max-height:600px){.music-now-playing:is(.details-size-small,.details-size-medium) .music-now-cover{width:calc(min(27vw,220px) * var(--music-details-scale));flex-basis:calc(min(27vw,220px) * var(--music-details-scale))}.music-now-playing:is(.details-size-small,.details-size-medium) .music-now-track{font-size:calc(2rem * var(--music-details-scale))}.music-now-playing:is(.details-size-small,.details-size-medium) .music-now-artist,.music-now-playing:is(.details-size-small,.details-size-medium) .music-now-album{font-size:calc(1.4rem * var(--music-details-scale))}}

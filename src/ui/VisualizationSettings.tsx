@@ -1,3 +1,7 @@
+import {useState} from 'react';
+import VisualizerDetailSettings from '../music/VisualizerDetailSettings';
+import VisualizerPlaybackSettings from '../music/VisualizerPlaybackSettings';
+import FocusSelect from './FocusSelect';
 import BackgroundSources from '../music/BackgroundSources';
 import ChoiceRow from './ChoiceRow';
 import { DEFAULT_VISUALIZATIONS, setVisualizationSettings, useVisualizationSettings, type VisualizationSettings as Preferences } from '../music/visualizationSettings';
@@ -5,6 +9,7 @@ import FocusButton from './FocusButton';
 
 export default function VisualizationSettings() {
   const value = useVisualizationSettings();
+  const [rotationCategory,setRotationCategory]=useState('butterchurn');
   const seconds = (label: string, key: 'slideshowSeconds' | 'presetSeconds' | 'imageFadeSeconds' | 'presetBlendSeconds' | 'controlsSeconds', choices: number[], note?: string) => <ChoiceRow label={label} value={String(value[key])} onChange={(n) => setVisualizationSettings({ [key]: Number(n) })} choices={choices.map((n) => ({ value: String(n), label: key === 'controlsSeconds' && n === 0 ? 'Always visible' : `${n} seconds` }))} note={note} />;
   return <section className="settings-section">
     <h2>Visualizations</h2>
@@ -15,12 +20,14 @@ export default function VisualizationSettings() {
     {seconds('Slideshow image duration', 'slideshowSeconds', [5, 10, 15, 30, 60, 120])}
     {seconds('Image crossfade', 'imageFadeSeconds', [0, 1, 2, 3, 5])}
     <ChoiceRow label="Image sizing" value={value.imageFit} onChange={(imageFit) => setVisualizationSettings({ imageFit })} choices={[{ value: 'fit', label: 'Fit whole image' }, { value: 'fill', label: 'Fill screen' }]} note="Fill screen may crop the image edges; Fit whole image keeps the complete picture." />
-    <ChoiceRow label="Preset rotation" value={value.rotate ? 'rotate' : 'keep'} onChange={(v) => setVisualizationSettings({ rotate: v === 'rotate' })} choices={[{ value: 'keep', label: 'Keep this preset' }, { value: 'rotate', label: 'Rotate presets' }]} />
+    <label>Rotation category<FocusSelect label="Rotation category" value={rotationCategory} choices={[{value:'art',label:'Art'},{value:'butterchurn',label:'Butterchurn'},{value:'patterns',label:'Patterns'},{value:'scope',label:'Oscilloscope'},{value:'spectrum',label:'Spectrum analyzer'}]} onChange={setRotationCategory}/></label>
+    <VisualizerPlaybackSettings category={rotationCategory}/>
+
     {seconds('Visualization duration', 'presetSeconds', [10, 15, 30, 45, 60, 120], 'Time before moving to the next Butterchurn preset. Manual Next preset works in either rotation mode.')}
     {seconds('Preset blend', 'presetBlendSeconds', [0, 1, 2, 3, 5])}
     <ChoiceRow label="Visualizer performance" value={value.quality} onChange={(quality) => setVisualizationSettings({ quality })} choices={[{ value: 'battery', label: 'Battery saver' }, { value: 'balanced', label: 'Balanced' }, { value: 'high', label: 'High quality' }]} note="Battery saver: 640×360 / 24 fps. Balanced: 960×540 / 30 fps. High quality: 1280×720 / 60 fps, with greater GPU and battery use." />
     {seconds('Hide playback controls after', 'controlsSeconds', [0, 5, 10, 15, 30])}
-    <ChoiceRow label="Cover and song details" value={value.showDetails ? 'show' : 'hide'} onChange={(v) => setVisualizationSettings({ showDetails: v === 'show' })} choices={[{ value: 'show', label: 'Show' }, { value: 'hide', label: 'Hide' }]} />
+    <VisualizerDetailSettings/>
     <FocusButton className="btn-secondary" onSelect={() => setVisualizationSettings(DEFAULT_VISUALIZATIONS as Preferences)}>Reset visualization settings</FocusButton>
   </section>;
 }

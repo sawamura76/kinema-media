@@ -28,3 +28,6 @@ export function sampleAlbumColors(pixels:Uint8ClampedArray):RGB[]{
  if(result.length===1)result=[result[0],result[0].map(v=>Math.round(result[0].reduce((a,b)=>a+b,0)/3>160?v*.72:Math.min(255,v*.75+50))) as unknown as RGB];
  return result;
 }
+
+/** Balanced colors scattered spatially once, never a repeating stripe or per-frame flicker. */
+export function randomColorPlacement(count:number,colorCount:number,random:()=>number=Math.random){const colors=Array.from({length:count},(_,i)=>i%Math.max(1,colorCount));for(let i=colors.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[colors[i],colors[j]]=[colors[j],colors[i]];}return colors;}

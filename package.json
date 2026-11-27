@@ -1,6 +1,6 @@
 {
   "name": "kinema",
-  "version": "0.22.23",
+  "version": "0.22.24",
   "description": "A local, serverless media library for movies, TV shows and music. Tauri 2 + React 19 + libmpv.",
   "license": "MIT",
   "author": "Basswaves",
