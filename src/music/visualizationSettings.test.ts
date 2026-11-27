@@ -30,3 +30,5 @@ it('migrates the scope grid once and preserves later grid and rotation choices',
 it('bounds mode crossfade duration and restores the default for invalid input',()=>{expect(normalizeVisualizations({scopeFadeSeconds:99}).scopeFadeSeconds).toBe(5);expect(normalizeVisualizations({scopeFadeSeconds:0}).scopeFadeSeconds).toBe(0);expect(normalizeVisualizations({scopeFadeSeconds:NaN}).scopeFadeSeconds).toBe(2);});
 
 it('clamps scale and zoom independently',()=>{const s=normalizeVisualizations({scopeScale:10,scopeZoom:-1});expect(s.scopeScale).toBe(1.5);expect(s.scopeZoom).toBe(.5);});
+
+it('restores a quieter default ball limit and clamps saved values to whole ball counts',()=>{expect(normalizeVisualizations({}).scopeBallLimit).toBe(12);expect(normalizeVisualizations({scopeBallLimit:100}).scopeBallLimit).toBe(32);expect(normalizeVisualizations({scopeBallLimit:0}).scopeBallLimit).toBe(1);expect(normalizeVisualizations({scopeBallLimit:3.7}).scopeBallLimit).toBe(4);});
