@@ -8,7 +8,7 @@ import FocusGroup from '../ui/FocusGroup';
 import { useFocusGroup } from '../ui/focusGroups';
 import ChoiceRow from '../ui/ChoiceRow';
 import { presets } from './butterchurnPresets';
-import { ART_MODES, SPECTRUM_MODES, SCOPE_MODES, setVisualizationSettings, useVisualizationSettings } from './visualizationSettings';
+import { ART_MODES, SPECTRUM_MODES, SCOPE_MODES, PATTERN_MODES, setVisualizationSettings, useVisualizationSettings } from './visualizationSettings';
 import { useMusicLanguage } from './language';
 
 export default function VisualizerPanel({ preset, onPreset, onNext, onClose }: { preset: number; onPreset: (index: number) => void; onNext: () => void; onClose: () => void }) {
@@ -19,10 +19,10 @@ export default function VisualizerPanel({ preset, onPreset, onNext, onClose }: {
   useOutsideDismiss(true, '.music-viz-panel, [aria-controls=music-visualizer-panel]', onClose);
   useOutsideDismiss(dropdown, '.music-viz-category, .music-viz-dropdown', () => setDropdown(false));
   const scroll = useRef<HTMLDivElement>(null);
-  const category = settings.background === 'butterchurn' ? 'butterchurn' : ART_MODES.some((v) => v === settings.background) ? 'art' : SCOPE_MODES.some((v)=>v===settings.background) ? 'scope' : 'spectrum';
+  const category = settings.background === 'butterchurn' ? 'butterchurn' : ART_MODES.some((v) => v === settings.background) ? 'art' : SCOPE_MODES.some((v)=>v===settings.background) ? 'scope' : PATTERN_MODES.some((v)=>v===settings.background) ? 'patterns' : 'spectrum';
   useEffect(() => { if (scroll.current) scroll.current.scrollTop = 0; }, [category]);
   const title = ja ? 'ビジュアライザー' : 'Visualizer';
-  const categories = [{ key: 'art', label: ja ? 'アート' : 'Art' }, { key: 'butterchurn', label: 'Butterchurn' }, { key: 'scope', label: ja ? 'オシロスコープ' : 'Oscilloscope' }, { key: 'spectrum', label: ja ? 'スペクトラムアナライザー' : 'Spectrum analyzer' }];
+  const categories = [{ key: 'art', label: ja ? 'アート' : 'Art' }, { key: 'butterchurn', label: 'Butterchurn' }, { key: 'patterns', label: ja?'パターン':'Patterns' }, { key: 'scope', label: ja ? 'オシロスコープ' : 'Oscilloscope' }, { key: 'spectrum', label: ja ? 'スペクトラムアナライザー' : 'Spectrum analyzer' }];
   useEffect(() => {
     const back = (e: KeyboardEvent) => {
       if (['Escape', 'Backspace', 'BrowserBack'].includes(e.key)) {
@@ -33,13 +33,13 @@ export default function VisualizerPanel({ preset, onPreset, onNext, onClose }: {
     window.addEventListener('keydown', back, true); return () => window.removeEventListener('keydown', back, true);
   }, [dropdown, onClose]);
   const changeCategory = (key: string) => {
-    setVisualizationSettings({ background: key === 'art' ? settings.artModes[0] as 'plain' : key === 'butterchurn' ? 'butterchurn' : key === 'scope' ? settings.scopeModes[0] as 'xy' : settings.spectrumModes[0] as 'radial' });
+    setVisualizationSettings({ background: key === 'art' ? settings.artModes[0] as 'plain' : key === 'butterchurn' ? 'butterchurn' : key === 'scope' ? settings.scopeModes[0] as 'xy' : key === 'patterns' ? settings.patternModes[0] as 'life' : settings.spectrumModes[0] as 'radial' });
     setDropdown(false);
   };
-  const modes = category === 'art' ? ART_MODES : category === 'scope' ? SCOPE_MODES : SPECTRUM_MODES;
-  const included = category === 'art' ? settings.artModes : category === 'scope' ? settings.scopeModes : settings.spectrumModes;
-  const rotate = category === 'art' ? settings.artRotate : category === 'butterchurn' ? settings.rotate : category === 'scope' ? settings.scopeRotate : settings.spectrumRotate;
-  const seconds = category === 'art' ? settings.slideshowSeconds : category === 'butterchurn' ? settings.presetSeconds : category === 'scope' ? settings.scopeSeconds : settings.spectrumSeconds;
+  const modes = category === 'art' ? ART_MODES : category === 'scope' ? SCOPE_MODES : category === 'patterns' ? PATTERN_MODES : SPECTRUM_MODES;
+  const included = category === 'art' ? settings.artModes : category === 'scope' ? settings.scopeModes : category === 'patterns' ? settings.patternModes : settings.spectrumModes;
+  const rotate = category === 'art' ? settings.artRotate : category === 'butterchurn' ? settings.rotate : category === 'scope' ? settings.scopeRotate : category === 'patterns' ? settings.patternRotate : settings.spectrumRotate;
+  const seconds = category === 'art' ? settings.slideshowSeconds : category === 'butterchurn' ? settings.presetSeconds : category === 'scope' ? settings.scopeSeconds : category === 'patterns' ? settings.patternSeconds : settings.spectrumSeconds;
   const toggle = (name: string) => {
     const list = category === 'butterchurn' ? settings.presetNames : included;
     const next = list.includes(name) ? list.filter((v) => v !== name) : [...list, name];
@@ -48,7 +48,7 @@ export default function VisualizerPanel({ preset, onPreset, onNext, onClose }: {
       setVisualizationSettings({ presetNames: next });
       if (!next.includes(presets[preset].name)) onPreset(presets.findIndex((p) => p.name === next[0]));
     } else {
-      setVisualizationSettings({ [category === 'art' ? 'artModes' : category === 'scope' ? 'scopeModes' : 'spectrumModes']: next, ...(!next.includes(settings.background) ? { background: next[0] as typeof settings.background } : {}) });
+      setVisualizationSettings({ [category === 'art' ? 'artModes' : category === 'scope' ? 'scopeModes' : category === 'patterns' ? 'patternModes' : 'spectrumModes']: next, ...(!next.includes(settings.background) ? { background: next[0] as typeof settings.background } : {}) });
     }
   };
   return <FocusProvider value={focusKey}><aside ref={ref} className="music-viz-panel" role="dialog" aria-modal="true" aria-label={title}>
@@ -72,9 +72,18 @@ export default function VisualizerPanel({ preset, onPreset, onNext, onClose }: {
         </FocusGroup>;
       })}
     </div>
-    <ChoiceRow label={ja ? '表示モード' : 'Playback mode'} value={rotate ? 'rotate' : 'static'} choices={[{ value: 'static', label: ja ? '固定' : 'Static' }, { value: 'rotate', label: ja ? '順番に表示' : 'Rotate' }]} onChange={(v) => setVisualizationSettings({ [category === 'art' ? 'artRotate' : category === 'butterchurn' ? 'rotate' : category === 'scope' ? 'scopeRotate' : 'spectrumRotate']: v === 'rotate' })} />
-    <ChoiceRow label={ja ? '切り替え間隔' : 'Rotation time'} value={String(seconds)} choices={[...(category === 'butterchurn' ? [] : [5]), 10, 15, 30, 45, 60, 120].map((n) => ({ value: String(n), label: ja ? `${n}秒` : `${n}s` }))} onChange={(v) => setVisualizationSettings({ [category === 'art' ? 'slideshowSeconds' : category === 'butterchurn' ? 'presetSeconds' : category === 'scope' ? 'scopeSeconds' : 'spectrumSeconds']: Number(v) })} />
-    {category !== 'art' && <ChoiceRow label={ja ? '感度' : 'Sensitivity'} value={String(category === 'butterchurn' ? settings.butterchurnSensitivity : category === 'scope' ? settings.scopeSensitivity : settings.spectrumSensitivity)} choices={[.5, 1, 1.5, 2, 3].map((n) => ({ value: String(n), label: `${n}×` }))} onChange={(v) => setVisualizationSettings({ [category === 'butterchurn' ? 'butterchurnSensitivity' : category === 'scope' ? 'scopeSensitivity' : 'spectrumSensitivity']: Number(v) })} note={ja ? '表示だけを調整します。音量は変わりません。' : 'Changes visual response only; listening volume stays the same.'} />}
+    <ChoiceRow label={ja ? '表示モード' : 'Playback mode'} value={rotate ? 'rotate' : 'static'} choices={[{ value: 'static', label: ja ? '固定' : 'Static' }, { value: 'rotate', label: ja ? '順番に表示' : 'Rotate' }]} onChange={(v) => setVisualizationSettings({ [category === 'art' ? 'artRotate' : category === 'butterchurn' ? 'rotate' : category === 'scope' ? 'scopeRotate' : category === 'patterns' ? 'patternRotate' : 'spectrumRotate']: v === 'rotate' })} />
+    <ChoiceRow label={ja ? '切り替え間隔' : 'Rotation time'} value={String(seconds)} choices={[...(category === 'butterchurn' ? [] : [5]), 10, 15, 30, 45, 60, 120].map((n) => ({ value: String(n), label: ja ? `${n}秒` : `${n}s` }))} onChange={(v) => setVisualizationSettings({ [category === 'art' ? 'slideshowSeconds' : category === 'butterchurn' ? 'presetSeconds' : category === 'scope' ? 'scopeSeconds' : category === 'patterns' ? 'patternSeconds' : 'spectrumSeconds']: Number(v) })} />
+    {category !== 'art' && <ChoiceRow label={ja ? '感度' : 'Sensitivity'} value={String(category === 'butterchurn' ? settings.butterchurnSensitivity : category === 'scope' ? settings.scopeSensitivity : category === 'patterns' ? settings.patternSensitivity : settings.spectrumSensitivity)} choices={[.5, 1, 1.5, 2, 3].map((n) => ({ value: String(n), label: `${n}×` }))} onChange={(v) => setVisualizationSettings({ [category === 'butterchurn' ? 'butterchurnSensitivity' : category === 'scope' ? 'scopeSensitivity' : category === 'patterns' ? 'patternSensitivity' : 'spectrumSensitivity']: Number(v) })} note={ja ? '表示だけを調整します。音量は変わりません。' : 'Changes visual response only; listening volume stays the same.'} />}
+    {category === 'patterns' && <>
+      <ChoiceRow label={ja?'配色':'Palette'} value={settings.patternPalette} choices={[{value:'colorful',label:ja?'カラフル':'Colorful'},{value:'green',label:ja?'緑':'Green'},{value:'warm',label:ja?'暖色':'Warm'}]} onChange={(v)=>setVisualizationSettings({patternPalette:v as typeof settings.patternPalette})}/>
+      {settings.background==='life'?<>
+       <FocusButton onSelect={()=>window.dispatchEvent(new Event('kinema-life-reseed'))}>{ja?'新しいパターン':'New pattern'}</FocusButton>
+       <ChoiceRow label={ja?'世代の速度':'Generation speed'} value={String(settings.lifeSpeed)} choices={[4,8,12,20].map((n)=>({value:String(n),label:`${n}/s`}))} onChange={(v)=>setVisualizationSettings({lifeSpeed:Number(v)})}/>
+       <ChoiceRow label={ja?'グリッド密度':'Grid density'} value={String(settings.lifeColumns)} choices={[48,72,96,128].map((n)=>({value:String(n),label:String(n)}))} onChange={(v)=>setVisualizationSettings({lifeColumns:Number(v)})}/>
+       <ChoiceRow label={ja?'音楽への反応':'Music response'} value={settings.patternMusic?'on':'off'} choices={[{value:'on',label:ja?'オン':'On'},{value:'off',label:ja?'オフ':'Off'}]} onChange={(v)=>setVisualizationSettings({patternMusic:v==='on'})} note={ja?'ルールは同じまま、音楽で速度と明るさを調整します。':'Music changes pace and brightness; Conway’s rules stay intact.'}/>
+      </>:<ChoiceRow label={ja?'フェードの長さ':'Circle fade'} value={String(settings.circleFadeSeconds)} choices={[.3,.6,1,2].map((n)=>({value:String(n),label:`${n}s`}))} onChange={(v)=>setVisualizationSettings({circleFadeSeconds:Number(v)})}/>}
+    </>}
     {category === 'scope' && <>
       {settings.background==='balls'&&<ScopeSlider label={ja?'ボールの上限':'Maximum balls'} value={settings.scopeBallLimit} min={1} max={32} step={1} format="number" onChange={(scopeBallLimit)=>setVisualizationSettings({scopeBallLimit})}/>}
       <ScopeSlider label={ja?'スケール':'Scale'} value={settings.scopeScale} min={.5} max={1.5} step={.05} onChange={(scopeScale)=>setVisualizationSettings({scopeScale})}/>

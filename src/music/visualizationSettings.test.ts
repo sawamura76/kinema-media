@@ -32,3 +32,5 @@ it('bounds mode crossfade duration and restores the default for invalid input',(
 it('clamps scale and zoom independently',()=>{const s=normalizeVisualizations({scopeScale:10,scopeZoom:-1});expect(s.scopeScale).toBe(1.5);expect(s.scopeZoom).toBe(.5);});
 
 it('restores a quieter default ball limit and clamps saved values to whole ball counts',()=>{expect(normalizeVisualizations({}).scopeBallLimit).toBe(12);expect(normalizeVisualizations({scopeBallLimit:100}).scopeBallLimit).toBe(32);expect(normalizeVisualizations({scopeBallLimit:0}).scopeBallLimit).toBe(1);expect(normalizeVisualizations({scopeBallLimit:3.7}).scopeBallLimit).toBe(4);});
+
+it('normalizes the new pattern category and bounds simulation preferences',()=>{const s=normalizeVisualizations({background:'life',patternModes:[],lifeColumns:1000,lifeSpeed:-1,circleFadeSeconds:Infinity});expect(s.background).toBe('life');expect(s.patternModes).toEqual(['life','circles']);expect(s.lifeColumns).toBe(128);expect(s.lifeSpeed).toBe(2);expect(s.circleFadeSeconds).toBe(.6);});

@@ -128,7 +128,7 @@ for(const scale of [85,100,115])for(const width of [1280,854])test(`visualizer c
  await page.getByRole('button',{name:'Open full-screen music',exact:true}).click();
  await page.getByRole('button',{name:'Visualizer',exact:true}).click();
  const panel=page.getByRole('dialog',{name:'Visualizer',exact:true});
- for(const category of ['Art','Butterchurn','Spectrum analyzer','Oscilloscope']){
+ for(const category of ['Art','Butterchurn','Spectrum analyzer','Oscilloscope','Patterns']){
   await panel.getByRole('button',{name:/^Category:/}).click();
   await panel.locator('.music-viz-dropdown').getByRole('button',{name:category,exact:true}).click();
   await expect(panel.locator('.music-viz-check').first()).toBeVisible();

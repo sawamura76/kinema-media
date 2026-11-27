@@ -1,0 +1,8 @@
+import {expect,it} from 'vitest';
+import {lifeStep,seedLife,circleEnvelopes} from './patternMath';
+const board=(points:number[][])=>{const cells=new Uint8Array(25);for(const [x,y] of points)cells[y*5+x]=1;return cells;};
+it('Conway blocks remain stable and blinkers alternate every generation',()=>{const block=board([[1,1],[2,1],[1,2],[2,2]]);expect(lifeStep(block,5,5)).toEqual(block);const horizontal=board([[1,2],[2,2],[3,2]]),vertical=board([[2,1],[2,2],[2,3]]);expect(lifeStep(horizontal,5,5)).toEqual(vertical);expect(lifeStep(vertical,5,5)).toEqual(horizontal);});
+it('gliders travel diagonally while preserving the Conway rules',()=>{let cells=board([[1,0],[2,1],[0,2],[1,2],[2,2]]);for(let i=0;i<4;i++)cells=lifeStep(cells,5,5);expect(cells).toEqual(board([[2,1],[3,2],[1,3],[2,3],[3,3]]));});
+it('the grid wraps at edges and lonely cells die',()=>{expect(lifeStep(board([[0,0]]),5,5).some(Boolean)).toBe(false);const next=lifeStep(board([[4,4],[0,4],[4,0]]),5,5);expect(next[0]).toBe(1);expect(next[24]).toBe(1);});
+it('seeds a board without mutating a previous generation',()=>{expect(seedLife(3,2,()=>0)).toEqual(new Uint8Array(6).fill(1));const cells=board([[1,2],[2,2],[3,2]]),copy=cells.slice();lifeStep(cells,5,5);expect(cells).toEqual(copy);});
+it('circle opacity attacks quickly and fades to silence without invented beats',()=>{const loud=circleEnvelopes(Array(24).fill(0),Array(24).fill(1),.1,.6);expect(loud[0]).toBeGreaterThan(.7);let quiet=loud;for(let i=0;i<100;i++)quiet=circleEnvelopes(quiet,Array(24).fill(0),.1,.6);expect(Math.max(...quiet)).toBeLessThan(.001);expect(circleEnvelopes(loud,[],0,.6)).toEqual(loud);});

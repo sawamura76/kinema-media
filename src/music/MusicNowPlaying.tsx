@@ -7,6 +7,7 @@ import { FocusScreen } from '../ui/focusEngine';
 import { useLanding } from '../ui/focusStore';
 import Cover from './Cover';
 import Butterchurn from './Butterchurn';
+import LivingPatterns from './LivingPatterns';
 import Oscilloscope from './Oscilloscope';
 import Spectrum from './Spectrum';
 import VisualizerPanel from './VisualizerPanel';
@@ -111,12 +112,14 @@ export default function MusicNowPlaying({ player, onClose, onQueue, onAlbum, sus
     if(suspended||!settings.scopeRotate||hidden||!player.active||player.paused||!['xy','orbit','spiral','helix','rosette','torus','balls'].includes(background))return;
     const timer=window.setInterval(()=>setVisualizationSettings({background:settings.scopeModes[(settings.scopeModes.indexOf(background)+1)%settings.scopeModes.length] as 'xy'}),settings.scopeSeconds*1000);return()=>window.clearInterval(timer);
   },[background,settings.scopeModes,settings.scopeRotate,settings.scopeSeconds,player.active,player.paused,hidden,suspended]);
+  useEffect(()=>{if(suspended||!settings.patternRotate||hidden||!player.active||player.paused||!['life','circles'].includes(background))return;const timer=window.setInterval(()=>setVisualizationSettings({background:settings.patternModes[(settings.patternModes.indexOf(background)+1)%settings.patternModes.length] as 'life'}),settings.patternSeconds*1000);return()=>window.clearInterval(timer);},[background,settings.patternModes,settings.patternRotate,settings.patternSeconds,player.active,player.paused,hidden,suspended]);
   return <FocusScreen keys={controlsVisible && !suspended}><Landing /><main className={`music-now-playing background-${background}${settings.imageFit === 'fit' ? ' music-art-fit' : ''}${controlsVisible ? '' : ' music-controls-hidden'}`} lang={language} data-paused={player.paused || !player.active || hidden || suspended ? 'true' : 'false'}>
     <div className="music-now-backdrop" aria-hidden="true">
       {gallery.map((path, index) => (
         index === slideIndex || index === (slideIndex + 1) % gallery.length || index === (slideIndex + gallery.length - 1) % gallery.length
       ) ? <img className={index === slideIndex ? 'music-slide current' : 'music-slide'} key={path} src={convertFileSrc(path)} style={{ transitionDuration: `${settings.imageFadeSeconds}s`, objectFit: settings.imageFit === 'fit' ? 'contain' : 'cover' }} alt="" /> : null)}
     </div>
+    {(background==='life'||background==='circles')&&<LivingPatterns running={player.active&&!player.paused&&!player.loading&&!hidden&&!suspended} style={background}/>}
     {(background==='xy'||background==='orbit'||background==='spiral'||background==='helix'||background==='rosette'||background==='torus'||background==='balls')&&<Oscilloscope running={player.active&&!player.paused&&!player.loading&&!hidden&&!suspended} style={background}/>}
     {background === 'butterchurn' && <Butterchurn running={player.active && !player.paused && !player.loading && !hidden && !suspended} preset={preset} rotate={rotate} onNext={nextPreset} />}
     {(background === 'radial' || background === 'led' || background === 'spectrum') && <Spectrum running={player.active && !player.paused && !player.loading && !hidden && !suspended} style={background} />}
