@@ -12,7 +12,7 @@ export interface VisualizationSettings {
   mediaSource: string;
   slideshowSeconds: number; presetSeconds: number; imageFadeSeconds: number;
   presetBlendSeconds: number; controlsSeconds: number; quality: VisualizerQuality;
-  patternModes:string[]; patternRotate:boolean; patternSeconds:number; patternSensitivity:number; patternPalette:'colorful'|'green'|'warm'; patternMusic:boolean; lifeColumns:number; lifeSpeed:number; circleFadeSeconds:number; circleLabels:boolean;
+  patternModes:string[]; patternRotate:boolean; patternSeconds:number; patternSensitivity:number; patternPalette:'colorful'|'green'|'warm'; mergePalette:'analogous'|'complementary'|'green'|'warm'; patternMusic:boolean; lifeColumns:number; lifeSpeed:number; circleFadeSeconds:number; circleLabels:boolean;
   scopeBallLimit: number; scopeScale: number; scopeZoom: number; scopeFadeSeconds: number; scopeLookVersion: number; scopeModes: string[]; scopeRotate: boolean; scopeSeconds: number; scopeSensitivity: number; scopeTrail: number; scopeGlow: boolean; scopeGrid: boolean; scope3d: boolean; scopeSpeed: number; scopeColor: 'teal' | 'green' | 'amber';
   rotate: boolean; background: 'plain' | 'blurred' | 'butterchurn' | 'radial' | 'led' | 'spectrum' | 'xy' | 'orbit' | 'spiral' | 'helix' | 'rosette' | 'torus' | 'balls' | 'life' | 'circles' | 'merge';
   artistArt: boolean; showDetails: boolean; imageFit: 'fill' | 'fit';
@@ -21,7 +21,7 @@ export interface VisualizationSettings {
   butterchurnSensitivity: number; spectrumSensitivity: number;
 }
 export const DEFAULT_VISUALIZATIONS: VisualizationSettings = {
-  patternModes:[...PATTERN_MODES],patternRotate:false,patternSeconds:30,patternSensitivity:1,patternPalette:'colorful',patternMusic:true,lifeColumns:72,lifeSpeed:8,circleFadeSeconds:.6,circleLabels:false,
+  patternModes:[...PATTERN_MODES],patternRotate:false,patternSeconds:30,patternSensitivity:1,patternPalette:'colorful',mergePalette:'analogous',patternMusic:true,lifeColumns:72,lifeSpeed:8,circleFadeSeconds:.6,circleLabels:false,
   scopeBallLimit: 12, scopeScale: 1, scopeZoom: 1, scopeFadeSeconds: 2, scopeLookVersion: 2, scopeModes: [...SCOPE_MODES], scopeRotate: false, scopeSeconds: 30, scopeSensitivity: 1, scopeTrail: .3, scopeGlow: true, scopeGrid: true, scope3d: true, scopeSpeed: .15, scopeColor: 'teal',
   mediaSources: [], mediaSource: 'collection',
   slideshowSeconds: 15, presetSeconds: 30, imageFadeSeconds: 2, presetBlendSeconds: 2,
@@ -54,6 +54,7 @@ export function normalizeVisualizations(input: Partial<VisualizationSettings>): 
   value.lifeSpeed=number(value.lifeSpeed,8,2,24);
   value.circleFadeSeconds=number(value.circleFadeSeconds,.6,.1,3);
   if(!['colorful','green','warm'].includes(value.patternPalette))value.patternPalette='colorful';
+  if(!['analogous','complementary','green','warm'].includes(value.mergePalette))value.mergePalette='analogous';
   value.scopeBallLimit=Math.round(number(value.scopeBallLimit,12,1,32));
   value.scopeScale=number(value.scopeScale,1,.5,1.5);
   value.scopeZoom=number(value.scopeZoom,1,.5,2);

@@ -20,6 +20,7 @@ export function stepTerritory(state:Territory,dt:number,random:()=>number=Math.r
  dt=Math.max(0,Math.min(.1,dt));if(dt===0)return;
  for(const cell of state.cells)cell.fade=Math.min(1,cell.fade+dt/.8);
  for(const edge of state.edges)edge.age+=dt;
+ for(const edge of state.edges.filter(e=>e.age>=e.extend+e.hold+e.finish))for(const index of [edge.from,edge.to]){const cell=state.cells[index];if(cell.color!==edge.color){cell.from=edge.color;cell.fade=0;}}
  state.edges=state.edges.filter(edge=>edge.age<edge.extend+edge.hold+edge.finish);
  for(const roll of state.rolls)roll.age+=dt;
  for(const roll of state.rolls.filter(r=>r.age>=r.duration)){
