@@ -286,4 +286,4 @@
 .scope-slider input {grid-column:1/-1;width:100%;accent-color:#b79aff;min-height:32px;}
 .music-controls-hidden:is(.background-torus,.background-balls) .music-now-content {opacity:0;transition:opacity 1s ease;}
 
-.music-controls-hidden:is(.background-life,.background-circles) .music-now-content {opacity:0;transition:opacity 1s ease;}
+.music-controls-hidden:is(.background-life,.background-circles,.background-merge) .music-now-content {opacity:0;transition:opacity 1s ease;}

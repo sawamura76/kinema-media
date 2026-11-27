@@ -25,3 +25,21 @@ export function circleHue(index:number,count:number,level:number,palette:'colorf
  const base=palette==='warm'?10+index/Math.max(1,count-1)*35:palette==='green'?100+index/Math.max(1,count-1)*50:index/Math.max(1,count)*360;
  return base+level*(palette==='colorful'?75:25);
 }
+
+/** Stable for a visualizer session; never reshuffle frequencies every frame. */
+export function shuffledBands(count:number,random:()=>number=Math.random):number[]{
+ const order=Array.from({length:count},(_,i)=>i);
+ for(let i=count-1;i>0;i--){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+ return order;
+}
+/** Stronger quiet-band response without lighting silent bands. */
+export function circlePower(level:number,sensitivity:number):number{return Math.min(1,Math.max(0,level)*3.5*Math.max(0,sensitivity))**.65;}
+/** Neighboring pairs and four-cell groups slide together and unfold continuously. */
+export function mergeCircle(index:number,columns:number,rows:number,time:number){
+ const col=index%columns,row=Math.floor(index/columns),phase=Math.floor(time/9)%3;
+ const sx=phase===1?col:Math.floor(col/2)*2,sy=phase===0?row:Math.floor(row/2)*2;
+ const nx=phase===1?1:Math.min(2,columns-sx),ny=phase===0?1:Math.min(2,rows-sy);
+ const amount=Math.sin(Math.PI*(time/9-Math.floor(time/9)))**2;
+ return {x:col+.5+(sx+(nx-1)/2-col)*amount,y:row+.5+(sy+(ny-1)/2-row)*amount,
+ radius:1+(Math.sqrt(nx*ny)-1)*amount,spanX:1+(nx-1)*amount,spanY:1+(ny-1)*amount,group:sy*columns+sx,amount};
+}

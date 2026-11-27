@@ -44,7 +44,7 @@ const en = {
   tagReleaseMismatch: "This release could not be aligned with the selected tracks. Choose the edition with the same tracks or edit the tags directly.",
   albumTracks: '{n} tracks', back: '← Back', tracks: 'Tracks', biographyUnavailable: 'No biography available yet.', readMore: 'Read more', readLess: 'Show less', albumDuration: '{minutes} min {seconds} sec',
   rotatePresets: 'Rotate every {seconds} seconds', holdPreset: 'Keep this preset',
-  life: 'Conway’s Game of Life', circles: 'Pulse circles', patternsStarting: 'Starting patterns…', patternsUnavailable: 'Audio capture unavailable — showing artwork. Switch background to retry.',
+  life: 'Conway’s Game of Life', circles: 'Pulse circles', merge: 'Merging circles', patternsStarting: 'Starting patterns…', patternsUnavailable: 'Audio capture unavailable — showing artwork. Switch background to retry.',
   torus: 'Donut helix', balls: 'Bouncing balls',
   spiral: 'Spiral', helix: '3D helix', rosette: 'Rosette',
   xy: 'Stereo X–Y', orbit: 'Orbit', scopeStarting: 'Starting oscilloscope…', scopeUnavailable: 'Audio capture unavailable — showing artwork. Switch background to retry.',
@@ -63,7 +63,7 @@ const en = {
   openNowPlaying: 'Open full-screen music', exitNowPlaying: 'Exit full-screen music', artist: 'Artist', track: 'Track', visualizer: 'Background',
 };
 const ja: Record<keyof typeof en, string> = {
-  life: 'ライフゲーム', circles: 'パルスサークル', patternsStarting: 'パターンを開始中…', patternsUnavailable: '音声を取得できません — アートを表示します。背景を切り替えて再試行してください。',
+  life: 'ライフゲーム', circles: 'パルスサークル', merge: '融合サークル', patternsStarting: 'パターンを開始中…', patternsUnavailable: '音声を取得できません — アートを表示します。背景を切り替えて再試行してください。',
   torus: 'ドーナツらせん', balls: 'バウンドボール',
   spiral: 'スパイラル', helix: '3Dらせん', rosette: 'ロゼット',
   xy: 'ステレオX–Y', orbit: 'オービット', scopeStarting: 'オシロスコープを起動中…', scopeUnavailable: '音声を取得できません — アートを表示します。背景を切り替えて再試行してください。',
