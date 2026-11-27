@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest';
-import {lifeStep,seedLife,circleEnvelopes,circleLayout,circleBands,circleHue,shuffledBands,circlePower,pulsePower,mergeGroup,mergeScene,mergeLightness,pillMotion} from './patternMath';
+import {lifeStep,seedLife,circleEnvelopes,circleLayout,circleBands,circleHue,shuffledBands,circlePower,pulsePower,pulseTargets,mergeGroup,mergeScene,mergeLightness,pillMotion} from './patternMath';
 const board=(points:number[][])=>{const cells=new Uint8Array(25);for(const [x,y] of points)cells[y*5+x]=1;return cells;};
 it('Conway blocks remain stable and blinkers alternate every generation',()=>{const block=board([[1,1],[2,1],[1,2],[2,2]]);expect(lifeStep(block,5,5)).toEqual(block);const horizontal=board([[1,2],[2,2],[3,2]]),vertical=board([[2,1],[2,2],[2,3]]);expect(lifeStep(horizontal,5,5)).toEqual(vertical);expect(lifeStep(vertical,5,5)).toEqual(horizontal);});
 it('gliders travel diagonally while preserving the Conway rules',()=>{let cells=board([[1,0],[2,1],[0,2],[1,2],[2,2]]);for(let i=0;i<4;i++)cells=lifeStep(cells,5,5);expect(cells).toEqual(board([[2,1],[3,2],[1,3],[2,3],[3,3]]));});
@@ -29,3 +29,5 @@ it('pills extend only the head, hold, then retract the head or bring the tail fo
 it('Pulse circles lifts quiet frequency bands while keeping digital silence dark',()=>{const bins=new Float64Array(512);bins[7]=10**(-78/20);const old=circleBands(bins,45),boosted=circleBands(bins,45,-90);expect(Math.max(...old.map(b=>b.level))).toBe(0);expect(Math.max(...boosted.map(b=>pulsePower(b.level,4)))).toBeGreaterThan(.85);expect(circleBands(new Float64Array(512),45,-90).every(b=>pulsePower(b.level,4)===0)).toBe(true);});
 
 it('Pulse retains changing brightness above its boosted response instead of hard clipping',()=>{expect(pulsePower(.2,4)).toBeLessThan(pulsePower(.4,4));expect(pulsePower(.4,4)).toBeLessThan(pulsePower(.7,4));expect(pulsePower(0,16)).toBe(0);});
+
+it('Pulse amplitude targets show real dynamics without holding every band at full brightness',()=>{const loud=pulseTargets([.1,.01,.0001],0,.03,4);expect(loud.levels[0]).toBeGreaterThan(.7);expect(loud.levels[0]).toBeLessThan(.95);expect(loud.levels[1]).toBeLessThan(.2);expect(loud.levels[2]).toBe(0);const quiet=pulseTargets([.01,.001,0],loud.reference,.03,4);expect(quiet.levels[0]).toBeLessThan(loud.levels[0]/3);expect(pulseTargets([0,0,0],quiet.reference,.03,16).levels).toEqual([0,0,0]);});

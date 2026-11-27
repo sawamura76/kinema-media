@@ -11,6 +11,8 @@ import { getMusicLibrary, saveCollectionPreferences, MUSIC_LIBRARY_CHANGED, type
 import { albumsOf, clock, folderMp3s, isMp3, type Album } from './model';
 import type { MusicPlayer } from './useMusicPlayer';
 import Cover from './Cover';
+import MusicQueuePanel from './MusicQueuePanel';
+import {toggleMusicQueue,useMusicQueueOpen} from './queuePanelState';
 import {useCollectionRandomPlay} from './collectionPlayback';
 import MusicTagEditor, { type TagEditorMode } from './MusicTagEditor';
 import { musicSearchText, useMusicLanguage } from './language';
@@ -26,8 +28,11 @@ import SavePlaylistButton from './SavePlaylistButton';
 import PlaylistLibrary from './PlaylistLibrary';
 
 type Tab = 'Artists' | 'Albums' | 'Songs' | 'Queue';
-export default function MusicPage({ player, initialTab = 'Artists', initialAlbumTrackId, initialPlaylistId, onManage }: { player: MusicPlayer; initialTab?: Tab; initialAlbumTrackId?: number; initialPlaylistId?: string; onManage: () => void }) {
+type MusicPageProps={ player: MusicPlayer; initialTab?: Tab; initialAlbumTrackId?: number; initialPlaylistId?: string; onManage: () => void };
+export default function MusicPage(props:MusicPageProps){const queueOpen=useMusicQueueOpen();return <><MusicPageContent {...props}/>{queueOpen&&<MusicQueuePanel player={props.player}/>}</>;}
+function MusicPageContent({ player, initialTab = 'Artists', initialAlbumTrackId, initialPlaylistId, onManage }: MusicPageProps) {
   const { language, t } = useMusicLanguage();
+  const queueOpen=useMusicQueueOpen();
   const playlists=useMusicPlaylists();
   const [playlistView,setPlaylistView]=useState<string|null>(initialPlaylistId??null);
   const [library, setLibrary] = useState<MusicLibrary>({ roots: [], tracks: [] });
@@ -78,7 +83,7 @@ export default function MusicPage({ player, initialTab = 'Artists', initialAlbum
   useEffect(()=>{
     if(!album && !artist)return;
     const key=(event:KeyboardEvent)=>{
-      if(!['Escape','Backspace','BrowserBack'].includes(event.key) || document.querySelector('.floating-player,[role="dialog"]'))return;
+      if(!['Escape','Backspace','BrowserBack'].includes(event.key) || document.querySelector('.floating-player,.music-queue-panel,[role="dialog"]'))return;
       event.preventDefault();event.stopImmediatePropagation();back();
     };
     window.addEventListener('keydown',key,true);return()=>window.removeEventListener('keydown',key,true);
@@ -272,12 +277,12 @@ export default function MusicPage({ player, initialTab = 'Artists', initialAlbum
       <FocusGroup kind="row" className="library-view-tabs" aria-label={language === 'ja' ? '音楽の表示' : 'Browse music by'} current={'music:sort:' + sort}>
         {MUSIC_SORTS.map((item) => <FocusButton key={item.value} focusKey={'music:sort:' + item.value} disabled={sorting} pressed={view !== 'Queue' && sort === item.value} className={view !== 'Queue' && sort === item.value ? 'active' : ''} onSelect={() => void chooseSort(item.value)}>{language === 'ja' ? item.ja : item.label}</FocusButton>)}
       </FocusGroup>
-      <FocusButton focusKey="music:tab:Queue" className="library-queue" pressed={view === 'Queue'} onSelect={() => visit({ tab: view === 'Queue' ? 'Artists' : 'Queue', album: null, artist: null })}><LibraryIcon name="queue" /> {t('Queue')} ({player.queue.length})</FocusButton>
       <FocusButton className="library-icon-button" label={t('search')} expanded={searchOpen} onSelect={() => {
         setSearchOpen(!searchOpen);
         if (searchOpen) setQuery('');
         else requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.sidebar-music .library-search input')?.focus());
       }}><LibraryIcon name={searchOpen ? 'close' : 'search'} /></FocusButton>
+      <FocusButton focusKey="music:tab:Queue" className="library-queue music-queue-trigger" expanded={queueOpen} controls="music-queue-panel" onSelect={toggleMusicQueue}>{t('Queue')} ({player.queue.length}) <LibraryIcon name="menu" /></FocusButton>
     </FocusGroup>
     {(searchOpen || query) && view !== 'Queue' && <label className="library-search music-search">{t('search')}<FocusInput type="search" value={query} placeholder={t('searchHint')} onChange={setQuery} /></label>}
     {error && <p role="alert" className="music-error">{error}</p>}

@@ -54,7 +54,7 @@ export default function VisualizerPanel({ preset, onPreset, onNext, onClose }: {
     }
   };
   return <FocusProvider value={focusKey}><aside ref={ref} className="music-viz-panel" role="dialog" aria-modal="true" aria-label={title}>
-    <header><h2>{title}</h2><FocusButton label={ja ? 'パネルを閉じる' : 'Close visualizer panel'} onSelect={onClose}>→</FocusButton></header>
+    <header><h2>{title}</h2><FocusButton label={ja ? 'パネルを閉じる' : 'Close visualizer panel'} onSelect={onClose}>←</FocusButton></header>
     <FocusButton focusKey="viz-category" className="music-viz-category" expanded={dropdown} controls="viz-categories" label={`${ja ? 'カテゴリー' : 'Category'}: ${categories.find((c) => c.key === category)?.label}`} onSelect={() => setDropdown(!dropdown)}>{categories.find((c) => c.key === category)?.label}<span>▾</span></FocusButton>
     {dropdown && <div id="viz-categories" className="music-viz-dropdown">{categories.map((c) => <FocusButton key={c.key} pressed={c.key === category} onSelect={() => changeCategory(c.key)}>{c.label}</FocusButton>)}</div>}
     <div ref={scroll} className="music-viz-scroll">

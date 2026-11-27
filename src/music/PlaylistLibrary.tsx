@@ -12,7 +12,7 @@ export default function PlaylistLibrary({selected,onSelect,onClose,toggle,tracks
  const playlists=useMusicPlaylists();const [sort,setSort]=useState(()=>localStorage.getItem('kinema.playlists.sort')==='az'?'az':'created');
  const [error,setError]=useState('');const [managing,setManaging]=useState(false),[editing,setEditing]=useState<string|null>(null),[draft,setDraft]=useState(''),[busy,setBusy]=useState(false);
  const playlist=playlists.find((item)=>item.id===selected);
- useEffect(()=>{const back=(event:KeyboardEvent)=>{if(['Escape','Backspace','BrowserBack'].includes(event.key)&&!document.querySelector('[role=dialog]')){event.preventDefault();event.stopImmediatePropagation();if(editing)setEditing(null);else if(managing)setManaging(false);else if(playlist)onSelect('all');else onClose();}};window.addEventListener('keydown',back,true);return()=>window.removeEventListener('keydown',back,true);},[playlist,onSelect,onClose,editing,managing]);
+ useEffect(()=>{const back=(event:KeyboardEvent)=>{if(['Escape','Backspace','BrowserBack'].includes(event.key)&&!document.querySelector('[role=dialog],.music-queue-panel')){event.preventDefault();event.stopImmediatePropagation();if(editing)setEditing(null);else if(managing)setManaging(false);else if(playlist)onSelect('all');else onClose();}};window.addEventListener('keydown',back,true);return()=>window.removeEventListener('keydown',back,true);},[playlist,onSelect,onClose,editing,managing]);
  const songs=playlist?playlistTracks(playlist,tracks):[];
  const sorted=[...playlists].sort((a,b)=>sort==='az'?a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'}):b.createdAt-a.createdAt||b.id.localeCompare(a.id));
  return <main className="music-page sidebar-music music-playlist-page">

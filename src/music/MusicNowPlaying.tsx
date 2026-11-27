@@ -14,6 +14,8 @@ import VisualizerPanel from './VisualizerPanel';
 import { returnFocusTo } from '../ui/focus';
 import { presets } from './butterchurnPresets';
 import { useArtistArt } from './artistArt';
+import MusicQueuePanel from './MusicQueuePanel';
+import {useMusicQueueOpen,closeMusicQueue} from './queuePanelState';
 import MusicBar from './MusicBar';
 import { BackgroundVideo } from './BackgroundVideo';
 import { useCollectionBackground } from './useCollectionBackground';
@@ -30,6 +32,7 @@ export default function MusicNowPlaying({ player, onClose, onQueue, onAlbum, sus
   const { language, t } = useMusicLanguage();
   const settings = useVisualizationSettings();
   const background = settings.background;
+  const queueOpen=useMusicQueueOpen();
   const [panel, setPanel] = useState(false);
   const closePanel = useCallback(() => { if (document.querySelector('.music-viz-panel')) returnFocusTo('music-visualizer'); setPanel(false); }, []);
   const [hidden, setHidden] = useState(document.hidden);
@@ -77,7 +80,7 @@ export default function MusicNowPlaying({ player, onClose, onQueue, onAlbum, sus
   useEffect(() => {
     let timer: number;
     let closing: number;
-    const hide = () => { setIdle(true); closing = window.setTimeout(closePanel, 350); };
+    const hide = () => {if(document.querySelector('.music-save-playlist'))return;setIdle(true);closing=window.setTimeout(()=>{closePanel();closeMusicQueue(false);},350);};
     const wake = () => {
       setIdle(false);
       window.clearTimeout(timer);
@@ -144,10 +147,11 @@ export default function MusicNowPlaying({ player, onClose, onQueue, onAlbum, sus
     </p>}
     <div className="music-now-shade" aria-hidden="true" />
     <div inert={!controlsVisible} aria-hidden={!controlsVisible}><FocusGroup kind="row" className="music-now-toolbar">
-      <FocusButton focusKey="music-now-back" onSelect={onClose}>← {t('exitNowPlaying')}</FocusButton>
-      <FocusButton focusKey="music-visualizer" expanded={panel} controls="music-visualizer-panel" onSelect={() => setPanel(!panel)}>{language === 'ja' ? 'ビジュアライザー' : 'Visualizer'}</FocusButton>
+      <div className="music-now-left-tools"><FocusButton focusKey="music-now-back" onSelect={onClose}>← {t('exitNowPlaying')}</FocusButton>
+      <FocusButton focusKey="music-visualizer" expanded={panel} controls="music-visualizer-panel" onSelect={() => {closeMusicQueue(false);setPanel(!panel);}}>{language === 'ja' ? 'ビジュアライザー' : 'Visualizer'}</FocusButton></div><FocusButton focusKey="music-queue-toggle" className="music-queue-trigger" expanded={queueOpen} controls="music-queue-panel" onSelect={()=>{setPanel(false);onQueue();}}>{t('Queue')} ({player.queue.length}) ☰</FocusButton>
     </FocusGroup></div>
     {panel && !suspended && <div id="music-visualizer-panel" inert={!controlsVisible} aria-hidden={!controlsVisible}><VisualizerPanel preset={preset} onPreset={setPreset} onNext={nextPreset} onClose={closePanel} /></div>}
+    {queueOpen&&!suspended&&<MusicQueuePanel player={player} fullscreen/>}
     {settings.showDetails && (track ? <section className="music-now-content" aria-label={t('nowPlaying')}>
       <div className="music-now-cover"><Cover key={track.artwork} path={track.artwork} label={track.album} /></div>
       <div className="music-now-details">
@@ -156,6 +160,6 @@ export default function MusicNowPlaying({ player, onClose, onQueue, onAlbum, sus
         <h1 className="music-now-track">{track.title}</h1>
       </div>
     </section> : <section className="music-now-content"><h1>{t('music')}</h1><p>{t('noSongs')}</p></section>)}
-    <div inert={!controlsVisible} aria-hidden={!controlsVisible}><MusicBar player={player} onQueue={onQueue} onAlbum={onAlbum} onFullscreen={onClose} fullscreen /></div>
+    <div inert={!controlsVisible} aria-hidden={!controlsVisible}><MusicBar player={player} onQueue={()=>{setPanel(false);onQueue();}} onAlbum={onAlbum} onFullscreen={onClose} fullscreen /></div>
   </main></FocusScreen>;
 }

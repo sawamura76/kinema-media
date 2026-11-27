@@ -19,7 +19,7 @@ export function circleBands(bins:Float64Array,count:number,floorDb=-66){
  const end=Math.min(bins.length,Math.floor(18000*1024/44100)+1),edges=[1];
  const total=Math.max(1,Math.min(count,end-1));
  for(let i=1;i<=total;i++)edges.push(Math.min(end-(total-i),Math.max(edges[i-1]+1,Math.round(end**(i/total)))));
- return Array.from({length:count},(_,index)=>{const i=Math.min(index,total-1),start=edges[i],stop=edges[i+1];let peak=0;for(let bin=start;bin<stop;bin++)peak=Math.max(peak,bins[bin]??0);return {frequency:(start+stop-1)/2*44100/1024,low:start,high:stop,level:Math.max(0,Math.min(1,(20*Math.log10(Math.max(1e-9,peak))-floorDb)/-floorDb))};});
+ return Array.from({length:count},(_,index)=>{const i=Math.min(index,total-1),start=edges[i],stop=edges[i+1];let peak=0;for(let bin=start;bin<stop;bin++)peak=Math.max(peak,bins[bin]??0);return {amplitude:peak,frequency:(start+stop-1)/2*44100/1024,low:start,high:stop,level:Math.max(0,Math.min(1,(20*Math.log10(Math.max(1e-9,peak))-floorDb)/-floorDb))};});
 }
 export function circleHue(index:number,count:number,level:number,palette:'colorful'|'green'|'warm'){
  const base=palette==='warm'?10+index/Math.max(1,count-1)*35:palette==='green'?100+index/Math.max(1,count-1)*50:index/Math.max(1,count)*360;
@@ -75,3 +75,8 @@ export function pillMotion(phase:number,mode:number){
 
 /** Strong response with a soft knee so higher input levels do not clip flat. */
 export function pulsePower(level:number,sensitivity:number){return (1-Math.exp(-Math.max(0,level)*Math.max(0,sensitivity)*3.5))**.65;}
+
+export function pulseTargets(amplitudes:readonly number[],prior:number,dt:number,sensitivity:number){
+ const peak=Math.max(0,...amplitudes),reference=Math.max(peak,prior*Math.exp(-Math.max(0,dt)/1.2),.00002),gate=Math.max(.00001,reference*.008);
+ return {reference,levels:amplitudes.map(amplitude=>amplitude<=gate?0:1-Math.exp(-((amplitude-gate)/reference)*1.5*Math.max(.125,sensitivity/4)))};
+}

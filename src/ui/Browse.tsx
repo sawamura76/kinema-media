@@ -89,6 +89,8 @@ import { isPlaySomethingKey, type Pool } from './somethingPick';
 import { registerSelfTestPlay, runSelfTest, selfTestPlan } from '../selftest';
 import { startEngine } from '../player/engine';
 import './ui.css';
+import MusicQueuePanel from '../music/MusicQueuePanel';
+import {toggleMusicQueue,useMusicQueueOpen,closeMusicQueue} from '../music/queuePanelState';
 import MusicPage from '../music/MusicPage';
 import GamesPage from '../games/GamesPage';
 import MusicBar from '../music/MusicBar';
@@ -171,6 +173,8 @@ export default function Browse() {
   useMouseNavigation(stack, setStack);
   const view = current(stack);
   const music = useMusicPlayer(view.name === 'player');
+  const queueOpen=useMusicQueueOpen();
+  useEffect(()=>{if(view.name==='player')closeMusicQueue(false);},[view.name]);
   const [musicHomeVisit, setMusicHomeVisit] = useState(0);
   const floating = useFloatingPlayer(view.name === 'player' ? 'video' : music.active ? 'music' : null);
   /**
@@ -777,7 +781,7 @@ export default function Browse() {
   }
 
   if (view.name === 'music-player') {
-    return <><div hidden={floating}><MusicNowPlaying suspended={floating} player={music} onAlbum={() => openView({ name: 'music', albumTrackId: music.track?.id })} onClose={goBack} onQueue={() => openView({ name: 'music', musicTab: 'Queue' })} /></div>{floating && <FloatingMusic player={music} />}</>;
+    return <><div hidden={floating}><MusicNowPlaying suspended={floating} player={music} onAlbum={() => openView({ name: 'music', albumTrackId: music.track?.id })} onClose={goBack} onQueue={toggleMusicQueue} /></div>{floating && <FloatingMusic player={music} />}</>;
   }
 
   // Where Home shows its notices: titles there, and no setup pages over them.
@@ -1082,7 +1086,8 @@ export default function Browse() {
         )}
 
         {leaving && <LeaveDialog onClose={() => setLeaving(false)} />}
-        <MusicBar player={music} onAlbum={() => openView({ name: 'music', albumTrackId: music.track?.id })} onQueue={() => openView({ name: 'music', musicTab: 'Queue' })} onFullscreen={() => openView({ name: 'music-player' })} />
+        <MusicBar player={music} onAlbum={() => openView({ name: 'music', albumTrackId: music.track?.id })} onQueue={toggleMusicQueue} onFullscreen={() => openView({ name: 'music-player' })} />
+        {queueOpen&&view.name!=='music'&&<MusicQueuePanel player={music}/>}
         {/* The menu on cards (cardMenuStore.ts), over whichever screen the card is on. */}
         <CardMenuHost
           onPlay={(title) => void playTitle(title)}
