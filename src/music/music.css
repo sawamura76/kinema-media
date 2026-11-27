@@ -276,3 +276,6 @@
 .playlist-manager-row>.music-playlist-cover {width:64px;flex-shrink:0;}
 .playlist-manager-row label {display:grid;gap:.3rem;}
 .playlist-manager-row input {font:inherit;color:inherit;background:#24222e;border:1px solid #635c77;padding:.6rem;border-radius:.4rem;min-width:0;}
+
+.background-xy .music-now-shade,.background-orbit .music-now-shade {background:linear-gradient(0deg,#0008,transparent 50%,#0003);}
+.music-controls-hidden:is(.background-xy,.background-orbit) .music-now-content {opacity:0;transition:opacity 1s ease;}

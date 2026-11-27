@@ -22,3 +22,5 @@ describe('saved visualizer rotation lists', () => {
     expect(settings.spectrumSeconds).toBe(30);
   });
 });
+
+it('normalizes oscilloscope preferences without losing legacy visualizer choices',()=>{const settings=normalizeVisualizations({background:'orbit',scopeModes:[],scopeSensitivity:Infinity,scopeTrail:-2,scopeSeconds:NaN});expect(settings.background).toBe('orbit');expect(settings.scopeModes).toEqual(['xy','orbit']);expect(settings.scopeSensitivity).toBe(1);expect(settings.scopeTrail).toBe(.05);expect(settings.scopeSeconds).toBe(30);expect(normalizeVisualizations({background:'butterchurn'}).background).toBe('butterchurn');});

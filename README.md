@@ -4,6 +4,8 @@ A local media center for movies, TV, music, and game/app shortcuts. No media ser
 
 Independent MIT-licensed fork of [Basswaves/Skrin](https://github.com/basswaves/skrin), originally Kinema. Original authorship and third-party notices remain in LICENSE and NOTICE.md.
 
+**Fork development:** Developed by OpenAI Codex with assistance from Brian.
+
 ## Windows portable
 
 Extract the entire Windows release ZIP and run **kinema-media.exe**. Keep **libmpv-2.dll** and **libmpv-wrapper.dll** beside it. Create a desktop shortcut to the EXE; do not copy the EXE out of its folder.
@@ -19,7 +21,7 @@ Requires Windows 11 x64 and WebView2. Data lives in `%APPDATA%/local.brian.kinem
 - Local movie/TV libraries, subtitles, watched/resume history, HDR and audio support inherited from Skrin.
 - Music collections, artist/album pages, Artist / Album / Year / Genre / Song title browsing and shared collection defaults, queue and repeat.
 - Auto/Manual Music Match with track comparison, MP3 tag editing, cached album/artist artwork and English biographies. Tag writes require Save.
-- Full-screen music with artist/image slideshows, local muted video backgrounds, Butterchurn and spectrum analyzers.
+- Full-screen music with artist/image slideshows, local muted video backgrounds, Butterchurn, spectrum analyzers, and Stereo X–Y/Orbit oscilloscopes with glow, trails and an optional grid.
 - Movable, resizable, always-on-top music/video mini-players.
 - Games/app launcher with platform groups and non-destructive box-art preview/cropping.
 - PC, TV and Handheld modes. Handheld has larger controls and fixed 100% scaling in Settings → Playback.

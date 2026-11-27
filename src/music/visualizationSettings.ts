@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { presets } from './butterchurnPresets';
 
+export const SCOPE_MODES = ['xy', 'orbit'] as const;
 export const ART_MODES = ['plain', 'blurred'] as const;
 export const SPECTRUM_MODES = ['radial', 'led', 'spectrum'] as const;
 
@@ -10,13 +11,15 @@ export interface VisualizationSettings {
   mediaSource: string;
   slideshowSeconds: number; presetSeconds: number; imageFadeSeconds: number;
   presetBlendSeconds: number; controlsSeconds: number; quality: VisualizerQuality;
-  rotate: boolean; background: 'plain' | 'blurred' | 'butterchurn' | 'radial' | 'led' | 'spectrum';
+  scopeModes: string[]; scopeRotate: boolean; scopeSeconds: number; scopeSensitivity: number; scopeTrail: number; scopeGlow: boolean; scopeGrid: boolean; scopeColor: 'teal' | 'green' | 'amber';
+  rotate: boolean; background: 'plain' | 'blurred' | 'butterchurn' | 'radial' | 'led' | 'spectrum' | 'xy' | 'orbit';
   artistArt: boolean; showDetails: boolean; imageFit: 'fill' | 'fit';
   artRotate: boolean; spectrumRotate: boolean; spectrumSeconds: number;
   artModes: string[]; spectrumModes: string[]; presetNames: string[];
   butterchurnSensitivity: number; spectrumSensitivity: number;
 }
 export const DEFAULT_VISUALIZATIONS: VisualizationSettings = {
+  scopeModes: [...SCOPE_MODES], scopeRotate: false, scopeSeconds: 30, scopeSensitivity: 1, scopeTrail: .3, scopeGlow: true, scopeGrid: false, scopeColor: 'teal',
   mediaSources: [], mediaSource: 'collection',
   slideshowSeconds: 15, presetSeconds: 30, imageFadeSeconds: 2, presetBlendSeconds: 2,
   controlsSeconds: 10, quality: 'balanced', rotate: true, background: 'blurred',
@@ -40,6 +43,10 @@ export function normalizeVisualizations(input: Partial<VisualizationSettings>): 
   value.imageFadeSeconds = number(value.imageFadeSeconds, 2, 0, Math.min(5, value.slideshowSeconds / 2));
   value.presetBlendSeconds = number(value.presetBlendSeconds, 2, 0, Math.min(10, value.presetSeconds / 2));
   value.controlsSeconds = number(value.controlsSeconds, 10, 0, 60);
+  value.scopeSeconds = number(value.scopeSeconds,30,5,300);
+  value.scopeSensitivity = number(value.scopeSensitivity,1,.25,3);
+  value.scopeTrail = number(value.scopeTrail,.3,.05,1.5);
+  if(!['teal','green','amber'].includes(value.scopeColor))value.scopeColor='teal';
   value.spectrumSeconds = number(value.spectrumSeconds, 30, 5, 300);
   value.butterchurnSensitivity = number(value.butterchurnSensitivity, 1, .25, 3);
   value.spectrumSensitivity = number(value.spectrumSensitivity, 1, .25, 3);
@@ -47,13 +54,14 @@ export function normalizeVisualizations(input: Partial<VisualizationSettings>): 
     const selected = Array.isArray(list) ? allowed.filter((name) => list.includes(name)) : [];
     return selected.length ? selected : [...allowed];
   };
+  value.scopeModes = selection(value.scopeModes,SCOPE_MODES);
   value.artModes = selection(value.artModes, ART_MODES);
   value.spectrumModes = selection(value.spectrumModes, SPECTRUM_MODES);
   value.presetNames = selection(value.presetNames, presets.map((p) => p.name));
   if (!['battery', 'balanced', 'high'].includes(value.quality)) value.quality = 'balanced';
-  if (!['plain', 'blurred', 'butterchurn', 'radial', 'led', 'spectrum'].includes(value.background)) value.background = 'blurred';
+  if (!['plain', 'blurred', 'butterchurn', 'radial', 'led', 'spectrum','xy','orbit'].includes(value.background)) value.background = 'blurred';
   if (!['fill', 'fit'].includes(value.imageFit)) value.imageFit = 'fill';
-  for (const key of ['rotate', 'artistArt', 'showDetails', 'artRotate', 'spectrumRotate'] as const) if (typeof value[key] !== 'boolean') value[key] = DEFAULT_VISUALIZATIONS[key];
+  for (const key of ['rotate', 'artistArt', 'showDetails', 'artRotate', 'spectrumRotate','scopeRotate','scopeGlow','scopeGrid'] as const) if (typeof value[key] !== 'boolean') value[key] = DEFAULT_VISUALIZATIONS[key];
   return value;
 }
 const KEY = 'kinema.media.visualizations';

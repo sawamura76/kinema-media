@@ -1,0 +1,6 @@
+import {expect,it} from 'vitest';
+import {scopePoints} from './oscilloscopeMath';
+const sine=Array.from({length:1024},(_,i)=>Math.sin(i/1024*Math.PI*12)*.5);
+it('X-Y keeps independent stereo channels and stays within the frame',()=>{const frame=scopePoints(sine,sine.map((v)=>-v),'xy',3);expect(frame.energy).toBeGreaterThan(.1);for(const [x,y] of frame.points){expect(x).toBeCloseTo(y);expect(Math.abs(x)).toBeLessThan(.9);expect(Math.abs(y)).toBeLessThan(.9);}});
+it('Orbit responds to audio and retains circular coordinates without aspect-ratio distortion',()=>{const frame=scopePoints(sine,sine.map((_,i)=>Math.cos(i/1024*Math.PI*12)*.5),'orbit',2);expect(frame.points).toHaveLength(1024);const radii=frame.points.map(([x,y])=>Math.hypot(x,y));expect(Math.max(...radii)).toBeLessThan(.9);expect(Math.min(...radii)).toBeGreaterThan(.1);expect(Math.max(...radii)-Math.min(...radii)).toBeGreaterThan(.05);});
+it('silence and DC become a center dot and damaged samples remain finite',()=>{for(const mode of ['xy','orbit'] as const){expect(scopePoints(Array(1024).fill(.3),Array(1024).fill(.3),mode,1)).toEqual({points:[[0,0]],energy:0});const frame=scopePoints([NaN,Infinity,1,-1],[0,-Infinity,0,1],mode,NaN);expect(frame.points.flat().every(Number.isFinite)).toBe(true);expect(scopePoints([],[],mode,1).points).toEqual([]);}});

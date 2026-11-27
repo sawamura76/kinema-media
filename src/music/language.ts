@@ -44,6 +44,7 @@ const en = {
   tagReleaseMismatch: "This release could not be aligned with the selected tracks. Choose the edition with the same tracks or edit the tags directly.",
   albumTracks: '{n} tracks', back: '← Back', tracks: 'Tracks', biographyUnavailable: 'No biography available yet.', readMore: 'Read more', readLess: 'Show less', albumDuration: '{minutes} min {seconds} sec',
   rotatePresets: 'Rotate every {seconds} seconds', holdPreset: 'Keep this preset',
+  xy: 'Stereo X–Y', orbit: 'Orbit', scopeStarting: 'Starting oscilloscope…', scopeUnavailable: 'Audio capture unavailable — showing artwork. Switch background to retry.',
   radial: 'Radial spectrum', led: 'Retro LED', spectrum: 'Color spectrum', spectrumStarting: 'Starting spectrum analyzer…', spectrumUnavailable: 'Audio capture unavailable — showing artwork. Switch background to retry.', plain: 'Plain image', blurred: 'Blurred image', butterchurn: 'Butterchurn', nextPreset: 'Next preset', butterchurnStarting: 'Starting Butterchurn…', butterchurnUnavailable: 'Butterchurn unavailable — showing artwork. Switch background to retry.', reducedMotion: 'Reduced motion enabled — showing artwork', artistBackground: 'Artist background', albumBackground: 'Album background', artSource: 'Artist artwork: TheAudioDB', refreshArt: 'Refresh artist art', artOffline: 'Artist artwork unavailable — using album art', artFallback: 'Album art fallback · Artist artwork: TheAudioDB',
   music: 'Music', collection: 'YOUR LOCAL COLLECTION', Albums: 'Albums', Artists: 'Artists', Songs: 'Songs', Queue: 'Queue', Folders: 'Folders',
   add: 'Add music folder', rescan: 'Rescan', scanning: 'Reading music tags and artwork…', scanBusy: 'Scanning…', choose: 'Choose your music folder',
@@ -59,6 +60,7 @@ const en = {
   openNowPlaying: 'Open full-screen music', exitNowPlaying: 'Exit full-screen music', artist: 'Artist', track: 'Track', visualizer: 'Background',
 };
 const ja: Record<keyof typeof en, string> = {
+  xy: 'ステレオX–Y', orbit: 'オービット', scopeStarting: 'オシロスコープを起動中…', scopeUnavailable: '音声を取得できません — アートを表示します。背景を切り替えて再試行してください。',
   collectionsLabel: 'コレクション', collectionLabel: 'コレクション', addCollection: 'コレクションを追加',
   collectionAddMusic: '音楽を追加', collectionName: 'コレクション名', collectionCreate: '作成',
   collectionFolder: 'コレクションの音楽フォルダーを選択',

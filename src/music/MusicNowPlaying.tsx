@@ -7,6 +7,7 @@ import { FocusScreen } from '../ui/focusEngine';
 import { useLanding } from '../ui/focusStore';
 import Cover from './Cover';
 import Butterchurn from './Butterchurn';
+import Oscilloscope from './Oscilloscope';
 import Spectrum from './Spectrum';
 import VisualizerPanel from './VisualizerPanel';
 import { returnFocusTo } from '../ui/focus';
@@ -106,12 +107,17 @@ export default function MusicNowPlaying({ player, onClose, onQueue, onAlbum, sus
     }).catch((e) => console.warn('music: could not enter fullscreen', e));
     return () => { cancelled = true; fullscreenWork = fullscreenWork.then(async () => { if (changed) await win.setFullscreen(false); }).catch(console.warn); };
   }, []);
+  useEffect(()=>{
+    if(suspended||!settings.scopeRotate||hidden||!player.active||player.paused||!['xy','orbit'].includes(background))return;
+    const timer=window.setInterval(()=>setVisualizationSettings({background:settings.scopeModes[(settings.scopeModes.indexOf(background)+1)%settings.scopeModes.length] as 'xy'}),settings.scopeSeconds*1000);return()=>window.clearInterval(timer);
+  },[background,settings.scopeModes,settings.scopeRotate,settings.scopeSeconds,player.active,player.paused,hidden,suspended]);
   return <FocusScreen keys={controlsVisible && !suspended}><Landing /><main className={`music-now-playing background-${background}${settings.imageFit === 'fit' ? ' music-art-fit' : ''}${controlsVisible ? '' : ' music-controls-hidden'}`} lang={language} data-paused={player.paused || !player.active || hidden || suspended ? 'true' : 'false'}>
     <div className="music-now-backdrop" aria-hidden="true">
       {gallery.map((path, index) => (
         index === slideIndex || index === (slideIndex + 1) % gallery.length || index === (slideIndex + gallery.length - 1) % gallery.length
       ) ? <img className={index === slideIndex ? 'music-slide current' : 'music-slide'} key={path} src={convertFileSrc(path)} style={{ transitionDuration: `${settings.imageFadeSeconds}s`, objectFit: settings.imageFit === 'fit' ? 'contain' : 'cover' }} alt="" /> : null)}
     </div>
+    {(background==='xy'||background==='orbit')&&<Oscilloscope running={player.active&&!player.paused&&!player.loading&&!hidden&&!suspended} style={background}/>}
     {background === 'butterchurn' && <Butterchurn running={player.active && !player.paused && !player.loading && !hidden && !suspended} preset={preset} rotate={rotate} onNext={nextPreset} />}
     {(background === 'radial' || background === 'led' || background === 'spectrum') && <Spectrum running={player.active && !player.paused && !player.loading && !hidden && !suspended} style={background} />}
     {!videoError && custom.media.video && ['plain', 'blurred'].includes(background) && <BackgroundVideo
