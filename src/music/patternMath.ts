@@ -34,12 +34,34 @@ export function shuffledBands(count:number,random:()=>number=Math.random):number
 }
 /** Stronger quiet-band response without lighting silent bands. */
 export function circlePower(level:number,sensitivity:number):number{return Math.min(1,Math.max(0,level)*3.5*Math.max(0,sensitivity))**.65;}
-/** Neighboring pairs and four-cell groups slide together and unfold continuously. */
-export function mergeCircle(index:number,columns:number,rows:number,time:number){
- const col=index%columns,row=Math.floor(index/columns),phase=Math.floor(time/9)%3;
- const sx=phase===1?col:Math.floor(col/2)*2,sy=phase===0?row:Math.floor(row/2)*2;
- const nx=phase===1?1:Math.min(2,columns-sx),ny=phase===0?1:Math.min(2,rows-sy);
- const amount=Math.sin(Math.PI*(time/9-Math.floor(time/9)))**2;
- return {x:col+.5+(sx+(nx-1)/2-col)*amount,y:row+.5+(sy+(ny-1)/2-row)*amount,
- radius:1+(Math.sqrt(nx*ny)-1)*amount,spanX:1+(nx-1)*amount,spanY:1+(ny-1)*amount,group:sy*columns+sx,amount};
+/** Repeatable random choices stay fixed for each join/slide/separate cycle. */
+export function mergeGroup(block:number,columns:number,rows:number,time:number){
+ const clock=time+block*1.371,cycle=Math.floor(clock/5.6),phase=clock/5.6-cycle;
+ const noise=(salt:number)=>{const v=Math.sin((block+1)*127.1+(cycle+1)*311.7+salt*74.7)*43758.5453;return v-Math.floor(v);};
+ const shapes=[[[0,0],[1,0]],[[0,0],[1,0],[2,0]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[0,1],[1,1]],[[0,0],[1,0],[2,0],[1,1]],[[0,0],[1,0],[1,1],[2,1]]];
+ let cells=shapes[Math.floor(noise(1)*shapes.length)].map(([x,y])=>[x,y]);
+ const turns=Math.floor(noise(2)*4);for(let i=0;i<turns;i++)cells=cells.map(([x,y])=>[-y,x]);
+ const minX=Math.min(...cells.map(([x])=>x)),minY=Math.min(...cells.map(([,y])=>y));cells=cells.map(([x,y])=>[x-minX,y-minY]);
+ const width=Math.max(...cells.map(([x])=>x))+1,height=Math.max(...cells.map(([,y])=>y))+1;
+ const ox=Math.floor(noise(3)*(Math.max(0,columns-width)+1)),oy=Math.floor(noise(4)*(Math.max(0,rows-height)+1));
+ cells=cells.map(([x,y])=>[x+ox,y+oy]).filter(([x,y])=>x<columns&&y<rows);
+ const smooth=(x:number)=>{const v=Math.max(0,Math.min(1,x));return v*v*(3-2*v);};
+ const join=smooth(phase/.18)*(1-smooth((phase-.65)/.2)),slide=Math.sin((phase-.18)/.47*Math.PI*2)*join;
+ return {cells,join,dx:slide*(noise(5)*2-1),dy:slide*(noise(6)*2-1)};
 }
+
+/** Reserve a random subset for the whole cycle: never more than 30% may move. */
+export function mergeScene(columns:number,rows:number,time:number){
+ const cycle=Math.floor(time/7),phase=time-cycle*7,blocksX=Math.ceil(columns/3),blocksY=Math.ceil(rows/3),limit=Math.floor(columns*rows*.3);
+ const groups=Array.from({length:blocksX*blocksY},(_,block)=>{
+  const bx=block%blocksX,by=Math.floor(block/blocksX),cw=Math.min(3,columns-bx*3),ch=Math.min(3,rows-by*3);
+  const local=Math.max(0,Math.min(5.599,phase-(block%3)*.3));
+  return {...mergeGroup(block,cw,ch,cycle*5.6+local-block*1.371),block,bx,by,cw,ch,selected:false};
+ });
+ const rank=(block:number)=>{const v=Math.sin(block*129.7+cycle*317.3+31)*43758.545;return v-Math.floor(v);};
+ let remaining=limit;for(const group of [...groups].sort((a,b)=>rank(a.block)-rank(b.block))){if(group.cells.length>=2&&group.cells.length<=remaining){group.selected=true;remaining-=group.cells.length;}}
+ return {groups,limit,active:groups.reduce((n,g)=>n+(g.selected&&g.join>0?g.cells.length:0),0)};
+}
+
+/** Bigger connected groups glow more brightly without washing all color to white. */
+export function mergeLightness(size:number,join:number,level:number){return Math.min(82,42+Math.max(0,Math.min(1,level))*20+Math.max(0,size-1)*5*Math.max(0,Math.min(1,join)));}
