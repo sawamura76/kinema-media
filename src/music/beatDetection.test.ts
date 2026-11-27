@@ -1,0 +1,5 @@
+import {expect,it} from 'vitest';
+import {createBeatDetector,detectBeat} from './beatDetection';
+const frame=(amplitude:number)=>{const bins=new Float64Array(512);bins[2]=amplitude;bins[3]=amplitude*.4;bins[40]=amplitude*.2;return bins;};
+it('finds repeated musical onsets without repeatedly triggering on the same sustained sound',()=>{const state=createBeatDetector();for(let i=0;i<240;i++)detectBeat(state,frame(i%20<2?.2:.002),.025,1);expect(state.count).toBeGreaterThanOrEqual(9);expect(state.count).toBeLessThanOrEqual(12);});
+it('does not invent beats in silence or on a steady tone and respects the cooldown',()=>{for(const amplitude of [0,.1]){const state=createBeatDetector();for(let i=0;i<300;i++)detectBeat(state,frame(amplitude),.03);expect(state.count).toBe(0);}const state=createBeatDetector();for(let i=0;i<20;i++)detectBeat(state,frame(.001),.03);expect(detectBeat(state,frame(.2),.03)).toBeGreaterThan(0);detectBeat(state,frame(.001),.03);expect(detectBeat(state,frame(.3),.03)).toBe(0);});

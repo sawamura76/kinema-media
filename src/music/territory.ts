@@ -17,14 +17,17 @@ export function territoryMotion(edge:TerritoryEdge){
  return {head:edge.pass?head:head*(1-finish),tail:edge.pass?finish:0};
 }
 /** Local color rolls drive captures; motion never moves the stationary circle grid. */
-export function stepTerritory(state:Territory,dt:number,random:()=>number=Math.random){
+export function stepTerritory(state:Territory,dt:number,random:()=>number=Math.random,beat?:number){
+ const beatDriven=beat!==undefined,beatNow=(beat??0)>0;
  dt=Math.max(0,Math.min(.1,dt));if(dt===0)return;
  for(const cell of state.cells)cell.fade=Math.min(1,cell.fade+dt/.8);
  for(const edge of state.edges)edge.age+=dt;
  for(const edge of state.edges.filter(e=>e.age>=e.extend+e.hold+e.finish))for(const index of [edge.from,edge.to]){const cell=state.cells[index];if(cell.color!==edge.color){cell.from=edge.color;cell.fade=0;}}
  state.edges=state.edges.filter(edge=>edge.age<edge.extend+edge.hold+edge.finish);
  for(const roll of state.rolls)roll.age+=dt;
- for(const roll of state.rolls.filter(r=>r.age>=r.duration)){
+ const ready=state.rolls.filter(r=>r.age>=r.duration&&(!beatDriven||beatNow));
+ const completed=new Set(beatDriven?ready.slice(0,(beat??0)>.7?3:2):ready);
+ for(const roll of completed){
   const matched=state.cells[roll.target].color===roll.color;
   const occupant=state.players.find(p=>p.pc===roll.target);
   if(!matched){
@@ -34,17 +37,19 @@ export function stepTerritory(state:Territory,dt:number,random:()=>number=Math.r
    if(occupant)occupant.color=state.cells[roll.target].color;
   }
   if(matched){
-   const stay=random()<.18;state.edges.push({from:roll.pc,to:roll.target,color:roll.color,age:0,extend:.6+random()*.8,hold:stay?7+random()*7:1+random()*3,finish:.6+random()*.9,pass:random()<.75});state.captures++;
+   const stay=random()<.18;state.edges.push({from:roll.pc,to:roll.target,color:roll.color,age:0,extend:beatDriven?.25+random()*.35:.6+random()*.8,hold:stay?7+random()*7:1+random()*3,finish:.6+random()*.9,pass:random()<.75});state.captures++;
    const player=state.players.find(p=>p.pc===roll.pc&&p.color===roll.color);
    const opponent=state.players.find(p=>p.pc===roll.target&&p!==player);
    if(opponent){opponent.color=roll.color;state.collisions++;}
    if(player&&random()<.8){player.pc=roll.target;player.turns=Math.max(player.turns,2);}
   }
  }
- state.rolls=state.rolls.filter(r=>r.age<r.duration);
+ state.rolls=state.rolls.filter(r=>!completed.has(r));
  const limit=Math.floor(state.cells.length*.3);
- for(const player of state.players){
-  player.wait-=dt;if(player.wait>0)continue;player.wait=.45+random()*1.1;
+ let starts=0;const players=[...state.players];
+ if(beatDriven&&beatNow)for(let i=players.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[players[i],players[j]]=[players[j],players[i]];}
+ for(const player of players){
+  player.wait-=dt;if(beatDriven&&(!beatNow||starts>=((beat??0)>.7?3:2)))continue;if(player.wait>0)continue;player.wait=.45+random()*1.1;
   const busy=territoryBusy(state);
   const rolling=new Set(state.rolls.flatMap(r=>[r.pc,r.target]));
   const candidates=territoryNeighbors(player.pc,state.columns,state.rows).filter(i=>{
@@ -56,9 +61,9 @@ export function stepTerritory(state:Territory,dt:number,random:()=>number=Math.r
   if(!candidates.length)continue;
   const target=candidates[Math.floor(random()*candidates.length)],cell=state.cells[target];
   // Every move rolls a neighbor. Only a matching roll may extend the head.
-  const color=random()<.35?player.color:(player.color+1+Math.floor(random()*(state.colorCount-1)))%state.colorCount;
+  const color=random()<(.35+(beatDriven?(beat??0)*.2:0))?player.color:(player.color+1+Math.floor(random()*(state.colorCount-1)))%state.colorCount;
   cell.from=cell.color;cell.color=color;cell.fade=0;
-  state.rolls.push({pc:player.pc,target,color:player.color,age:0,duration:.85+random()*.6});player.turns--;
+  state.rolls.push({pc:player.pc,target,color:player.color,age:0,duration:beatDriven?.25+random()*.3:.85+random()*.6});player.turns--;starts++;state.rounds++;
  }
 }
 

@@ -15,6 +15,7 @@ export interface VisualizationSettings {
   presetBlendSeconds: number; controlsSeconds: number; quality: VisualizerQuality;
   keepDetailsVisible:boolean; detailsSize:'small'|'medium'|'large'; songCycleCategories:string[];
   pulseSensitivity:number; waveformScale:number; waveformZoom:number; waveformSensitivity:number;
+  mergeBeatDriven:boolean; mergeBeatSensitivity:number;
   dotPalette:DotPalette;
   patternModes:string[]; patternRotate:boolean; patternSeconds:number; patternSensitivity:number; patternPalette:'colorful'|'green'|'warm'; mergePalette:'analogous'|'complementary'|'green'|'warm'; patternMusic:boolean; lifeColumns:number; lifeSpeed:number; circleFadeSeconds:number; circleLabels:boolean;
   scopeBallLimit: number; scopeScale: number; scopeZoom: number; scopeFadeSeconds: number; scopeLookVersion: number; scopeModes: string[]; scopeRotate: boolean; scopeSeconds: number; scopeSensitivity: number; scopeTrail: number; scopeGlow: boolean; scopeGrid: boolean; scope3d: boolean; scopeSpeed: number; scopeColor: 'teal' | 'green' | 'amber';
@@ -27,6 +28,7 @@ export interface VisualizationSettings {
 export const DEFAULT_VISUALIZATIONS: VisualizationSettings = {
   keepDetailsVisible:false,detailsSize:'large',songCycleCategories:[],
   pulseSensitivity:4,waveformScale:.35,waveformZoom:.5,waveformSensitivity:.5,
+  mergeBeatDriven:false,mergeBeatSensitivity:1,
   dotPalette:'analogous',
   patternModes:[...PATTERN_MODES],patternRotate:false,patternSeconds:30,patternSensitivity:1,patternPalette:'colorful',mergePalette:'analogous',patternMusic:true,lifeColumns:72,lifeSpeed:8,circleFadeSeconds:.6,circleLabels:false,
   scopeBallLimit: 12, scopeScale: 1, scopeZoom: 1, scopeFadeSeconds: 2, scopeLookVersion: 2, scopeModes: [...SCOPE_MODES], scopeRotate: false, scopeSeconds: 30, scopeSensitivity: 1, scopeTrail: .3, scopeGlow: true, scopeGrid: true, scope3d: true, scopeSpeed: .15, scopeColor: 'teal',
@@ -60,6 +62,8 @@ export function normalizeVisualizations(input: Partial<VisualizationSettings>): 
   value.controlsSeconds = number(value.controlsSeconds, 10, 0, 60);
   if(input.scopeLookVersion!==2)value.scopeGrid=true;
   value.scopeLookVersion=2;
+  value.mergeBeatDriven=value.mergeBeatDriven===true;
+  value.mergeBeatSensitivity=number(value.mergeBeatSensitivity,1,.5,3);
   value.pulseSensitivity=number(value.pulseSensitivity,4,.5,16);
   value.waveformScale=number(value.waveformScale,.35,.1,.5);
   value.waveformZoom=number(value.waveformZoom,.5,.1,.5);
