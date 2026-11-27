@@ -116,12 +116,12 @@ export default function MusicNowPlaying({ player, onClose, onQueue, onAlbum, sus
     if(suspended||!settings.scopeRotate||hidden||!player.active||player.paused||!['xy','orbit','spiral','helix','rosette','torus','balls','waveform'].includes(background))return;
     const timer=window.setInterval(()=>setVisualizationSettings({background:settings.scopeModes[(settings.scopeModes.indexOf(background)+1)%settings.scopeModes.length] as 'xy'}),settings.scopeSeconds*1000);return()=>window.clearInterval(timer);
   },[background,settings.scopeModes,settings.scopeRotate,settings.scopeSeconds,player.active,player.paused,hidden,suspended]);
-  useEffect(()=>{if(suspended||!settings.patternRotate||hidden||!player.active||player.paused||!['life','circles','merge'].includes(background))return;const timer=window.setInterval(()=>setVisualizationSettings({background:settings.patternModes[(settings.patternModes.indexOf(background)+1)%settings.patternModes.length] as 'life'}),settings.patternSeconds*1000);return()=>window.clearInterval(timer);},[background,settings.patternModes,settings.patternRotate,settings.patternSeconds,player.active,player.paused,hidden,suspended]);
+  useEffect(()=>{if(suspended||!settings.patternRotate||hidden||!player.active||player.paused||!['life','circles','merge','fireworks','ripples'].includes(background))return;const timer=window.setInterval(()=>setVisualizationSettings({background:settings.patternModes[(settings.patternModes.indexOf(background)+1)%settings.patternModes.length] as 'life'}),settings.patternSeconds*1000);return()=>window.clearInterval(timer);},[background,settings.patternModes,settings.patternRotate,settings.patternSeconds,player.active,player.paused,hidden,suspended]);
   useEffect(()=>{
     if(!player.active||player.loading||!track)return;
     if(previousSong.current===player.playbackId)return;
     let live=true;queueMicrotask(()=>{if(!live)return;previousSong.current=player.playbackId;
-    const category=background==='butterchurn'?'butterchurn':['plain','blurred'].includes(background)?'art':['life','circles','merge'].includes(background)?'patterns':['xy','orbit','spiral','helix','rosette','torus','balls','waveform'].includes(background)?'scope':'spectrum';
+    const category=background==='butterchurn'?'butterchurn':['plain','blurred'].includes(background)?'art':['life','circles','merge','fireworks','ripples'].includes(background)?'patterns':['xy','orbit','spiral','helix','rosette','torus','balls','waveform'].includes(background)?'scope':'spectrum';
     if(!settings.songCycleCategories.includes(category))return;
     if(category==='butterchurn'){setPreset(index=>{for(let step=1;step<=presets.length;step++){const next=(index+step)%presets.length;if(settings.presetNames.includes(presets[next].name))return next;}return index;});return;}
     const modes=category==='art'?settings.artModes:category==='patterns'?settings.patternModes:category==='scope'?settings.scopeModes:settings.spectrumModes;
@@ -135,7 +135,7 @@ export default function MusicNowPlaying({ player, onClose, onQueue, onAlbum, sus
         index === slideIndex || index === (slideIndex + 1) % gallery.length || index === (slideIndex + gallery.length - 1) % gallery.length
       ) ? <img className={index === slideIndex ? 'music-slide current' : 'music-slide'} key={path} src={convertFileSrc(path)} style={{ transitionDuration: `${settings.imageFadeSeconds}s`, objectFit: settings.imageFit === 'fit' ? 'contain' : 'cover' }} alt="" /> : null)}
     </div>
-    {(background==='life'||background==='circles'||background==='merge')&&<LivingPatterns running={player.active&&!player.paused&&!player.loading&&!hidden&&!suspended} style={background} artwork={track?.artwork??null}/>}
+    {(background==='life'||background==='circles'||background==='merge'||background==='fireworks'||background==='ripples')&&<LivingPatterns running={player.active&&!player.paused&&!player.loading&&!hidden&&!suspended} style={background} artwork={track?.artwork??null}/>}
     {(background==='xy'||background==='orbit'||background==='spiral'||background==='helix'||background==='rosette'||background==='torus'||background==='balls'||background==='waveform')&&<Oscilloscope running={player.active&&!player.paused&&!player.loading&&!hidden&&!suspended} style={background}/>}
     {background === 'butterchurn' && <Butterchurn running={player.active && !player.paused && !player.loading && !hidden && !suspended} preset={preset} rotate={rotate} onNext={nextPreset} />}
     {(background === 'radial' || background === 'led' || background === 'spectrum') && <Spectrum running={player.active && !player.paused && !player.loading && !hidden && !suspended} style={background} />}
