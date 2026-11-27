@@ -47,3 +47,13 @@ test('Manage playlists renames only on Save name and deletes with confirmation',
  await row.getByRole('button',{name:'Rename',exact:true}).click();await row.getByRole('textbox',{name:'Playlist name',exact:true}).fill('Renamed');await row.getByRole('button',{name:'Save name',exact:true}).click();await expect(row.getByRole('button',{name:'Renamed',exact:true})).toBeVisible();await page.screenshot({path:'work/manage-music-playlists.png'});
  await row.getByRole('button',{name:'Delete',exact:true}).click();await expect(row).toHaveCount(1);await row.getByRole('button',{name:'Delete Renamed',exact:true}).click();await expect(row).toHaveCount(0);await page.reload();await nav(page,'Music');await expect(page.getByRole('button',{name:'All playlists (0)',exact:true})).toBeVisible();
 });
+
+test('collection random-play checkbox persists and shuffles the entire collection despite search',async({page})=>{
+ await nav(page,'Music');await expect(page.getByRole('button',{name:'Shuffle collection',exact:true})).toHaveCount(0);
+ await nav(page,'Settings');await page.getByRole('navigation',{name:'Settings sections'}).getByRole('button',{name:'Library',exact:true}).click();
+ const toggle=page.getByRole('checkbox',{name:'Allow full collection random play',exact:true});await expect(toggle).not.toBeChecked();await toggle.click();await expect(toggle).toBeChecked();
+ await page.reload();await nav(page,'Settings');await page.getByRole('navigation',{name:'Settings sections'}).getByRole('button',{name:'Library',exact:true}).click();await expect(toggle).toBeChecked();
+ await nav(page,'Music');await page.getByRole('button',{name:'Search music',exact:true}).click();await page.getByRole('searchbox').fill('Song 1');
+ await page.getByRole('button',{name:'Shuffle collection',exact:true}).click();await expect(page.locator('.music-player')).toHaveAttribute('aria-busy','false');await page.getByRole('button',{name:'Queue (3)',exact:true}).click();await expect(page.locator('.music-song')).toHaveCount(3);
+ await nav(page,'Settings');await page.getByRole('navigation',{name:'Settings sections'}).getByRole('button',{name:'Library',exact:true}).click();await toggle.click();await expect(toggle).not.toBeChecked();await nav(page,'Music');await expect(page.getByRole('button',{name:'Shuffle collection',exact:true})).toHaveCount(0);
+});

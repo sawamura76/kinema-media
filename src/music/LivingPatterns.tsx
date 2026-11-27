@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {invoke} from '@tauri-apps/api/core';
 import {lifeStep,seedLife,circleEnvelopes,circleLayout,circleBands,circleHue,shuffledBands,circlePower} from './patternMath';
+import {createTerritory,stepTerritory,type Territory} from './territory';
 import {drawMergingCircles} from './mergingCircles';
 import {spectrum} from './spectrumAnalysis';
 import {useVisualizationSettings,VISUALIZER_QUALITY} from './visualizationSettings';
@@ -10,7 +11,7 @@ interface Board {key:string;cells:Uint8Array;previous:Uint8Array;glow:Float32Arr
 export default function LivingPatterns({running,style}:{running:boolean;style:'life'|'circles'|'merge'}){
  const canvas=useRef<HTMLCanvasElement>(null),settings=useVisualizationSettings(),latest=useRef(settings),board=useRef<Board|null>(null),levels=useRef<number[]>(Array(24).fill(0));
  useEffect(()=>{const reset=()=>{board.current=null;};window.addEventListener('kinema-life-reseed',reset);return()=>window.removeEventListener('kinema-life-reseed',reset);},[]);
- const order=useRef<number[]>([]),clock=useRef(0);
+ const order=useRef<number[]>([]),territory=useRef<Territory|null>(null);
  const priorStyle=useRef(style),blend=useRef<{image:HTMLCanvasElement;elapsed:number}|null>(null);useEffect(()=>{latest.current=settings;},[settings]);
  const {t}=useMusicLanguage(),quality=VISUALIZER_QUALITY[settings.quality];const [status,setStatus]=useState('starting'),[reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
  useEffect(()=>{const query=matchMedia('(prefers-reduced-motion: reduce)'),changed=()=>setReduced(query.matches);query.addEventListener('change',changed);return()=>query.removeEventListener('change',changed);},[]);
@@ -31,8 +32,8 @@ export default function LivingPatterns({running,style}:{running:boolean;style:'l
     while(b.elapsed>=interval){b.elapsed-=interval;const next=lifeStep(b.cells,columns,rows);const settled=next.every((value,index)=>value===b.cells[index])||next.every((value,index)=>value===b.previous[index]);b.stale=settled?b.stale+1:0;b.previous=b.cells;b.cells=b.stale>=config.lifeSpeed*4?seedLife(columns,rows):next;if(b.stale>=config.lifeSpeed*4)b.stale=0;b.generation++;}
     const cell=w/columns;for(let i=0;i<b.cells.length;i++){b.glow[i]+=(b.cells[i]-b.glow[i])*(1-Math.exp(-dt/.12));if(b.glow[i]<.02)continue;const col=i%columns,row=Math.floor(i/columns);ctx.globalAlpha=b.glow[i]*(config.patternMusic?.65+Math.min(.35,energy*config.patternSensitivity):1);const hue=config.patternPalette==='warm'?25:config.patternPalette==='green'?130:150+col/columns*70;ctx.fillStyle=`hsl(${hue} 80% 65%)`;ctx.beginPath();ctx.arc((col+.5)*cell,(row+.5)*cell,cell*.37,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;target.dataset.generation=String(b.generation);target.dataset.population=String(b.cells.reduce((a,b)=>a+b,0));
    }else{
-    clock.current+=dt;const layout=circleLayout(w,h);levels.current=circleEnvelopes(levels.current,input,dt,config.circleFadeSeconds,layout.count);
-    if(style==='merge'){const scene=drawMergingCircles(ctx,w,h,clock.current,levels.current,config.patternPalette);target.dataset.joined=String(scene.joined);target.dataset.moving=String(scene.active);target.dataset.movingLimit=String(scene.limit);}
+    const layout=circleLayout(w,h);levels.current=circleEnvelopes(levels.current,input,dt,config.circleFadeSeconds,layout.count);
+    if(style==='merge'){if(!territory.current||territory.current.columns!==layout.columns||territory.current.rows!==layout.rows)territory.current=createTerritory(layout.columns,layout.rows);stepTerritory(territory.current,dt);target.dataset.players=String(territory.current.players.length);target.dataset.collisions=String(territory.current.collisions);target.dataset.separations=String(territory.current.separations);target.dataset.captures=String(territory.current.captures);target.dataset.rounds=String(territory.current.rounds);const scene=drawMergingCircles(ctx,w,h,territory.current,levels.current,config.patternPalette);target.dataset.joined=String(scene.joined);target.dataset.moving=String(scene.active);target.dataset.movingLimit=String(scene.limit);}
     else for(let i=0;i<layout.count;i++){const level=levels.current[i],hue=circleHue(i,layout.count,level,config.patternPalette),x=(i%layout.columns+.5)*layout.stepX,y=(Math.floor(i/layout.columns)+.5)*layout.stepY;ctx.fillStyle=`hsl(${hue} 80% ${42+level*20}%)`;ctx.globalAlpha=.04+level*.96;ctx.beginPath();ctx.arc(x,y,layout.radius,0,Math.PI*2);ctx.fill();if(config.circleLabels&&frequencies[i]){ctx.globalAlpha=.65;ctx.fillStyle='#fff';ctx.font=`${Math.max(9,layout.radius*.25)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';const hz=frequencies[i];ctx.fillText(hz>=1000?`${(hz/1000).toFixed(1)}k`:`${Math.round(hz)} Hz`,x,y);}}ctx.globalAlpha=1;target.dataset.circles=String(layout.count);target.dataset.columns=String(layout.columns);target.dataset.rows=String(layout.rows);target.dataset.radius=String(layout.radius);target.dataset.frequencies=JSON.stringify(frequencies.map(Math.round));target.dataset.energy=String(Math.max(...levels.current));const dominant=levels.current.indexOf(Math.max(...levels.current));target.dataset.dominantFrequency=String(frequencies[dominant]??0);
 
    }

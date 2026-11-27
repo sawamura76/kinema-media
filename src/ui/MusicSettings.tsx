@@ -10,6 +10,7 @@ import ConfirmButton from './ConfirmButton';
 import CollectionBar from '../music/CollectionBar';
 import CollectionBackgroundSettings from '../music/CollectionBackgroundSettings';
 import { saveCollectionSort, useCollectionSort } from '../music/collectionSort';
+import {setCollectionRandomPlay,useCollectionRandomPlay} from '../music/collectionPlayback';
 import { MUSIC_SORTS } from '../music/sorting';
 import FocusSelect from './FocusSelect';
 import { setMusicCollection, useMusicCollection } from '../music/collectionSelection';
@@ -21,6 +22,7 @@ export default function MusicFolderSettings() {
   const [collections, setCollections] = useState<MusicCollection[]>([{ id: 1, name: 'Music' }]);
   const collectionId = collections.some((item) => item.id === storedCollectionId) ? storedCollectionId : 1;
   const allMusicSort = useCollectionSort(0, 'artist');
+  const collectionRandom=useCollectionRandomPlay(collectionId);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -81,6 +83,8 @@ export default function MusicFolderSettings() {
           onChange={(value) => saveCollectionSort(0, value as MusicSort)} />
       </label>
     </FocusGroup>
+    <FocusGroup kind="row" className="settings-row"><FocusButton className="btn-secondary" checked={collectionRandom} disabled={busy} onSelect={()=>{setBusy(true);setError('');void setCollectionRandomPlay(collectionId,!collectionRandom).catch(reason=>setError(String(reason))).finally(()=>setBusy(false));}}><span aria-hidden="true">{collectionRandom?'☑':'☐'}</span> Allow full collection random play</FocusButton></FocusGroup>
+    <p className="settings-intro">Show Shuffle collection on this collection’s music page. Plays every available song in a random order, regardless of the current search or view.</p>
     {collections.find((item) => item.id === collectionId) && <CollectionBackgroundSettings
       collection={collections.find((item) => item.id === collectionId)!} />}
     <p className="settings-intro">Choose where your music lives. Adding a folder scans its tags and artwork. Use Scan music now after adding or changing audio files. Removing a folder leaves your audio files untouched.</p>

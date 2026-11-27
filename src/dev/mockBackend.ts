@@ -2574,7 +2574,7 @@ const handlers: Record<string, Handler> = {
   // settings and logs
   get_setting: (a) => settings.get(String(a.key)) ?? null,
   set_setting: (a) => {
-    if (['music_playlists_v1','game_launch_history_v1'].includes(String(a.key))) { settings.set(String(a.key),String(a.value));localStorage.setItem('kinemaMockMusicSavedState',JSON.stringify([...settings].filter(([key])=>['music_playlists_v1','game_launch_history_v1'].includes(key)))); }
+    if ((['music_playlists_v1','game_launch_history_v1'].includes(String(a.key))||/^music_collection_\d+_random_play$/.test(String(a.key)))) { settings.set(String(a.key),String(a.value));localStorage.setItem('kinemaMockMusicSavedState',JSON.stringify([...settings].filter(([key])=>(['music_playlists_v1','game_launch_history_v1'].includes(key)||/^music_collection_\d+_random_play$/.test(key))))); }
     settings.set(String(a.key), String(a.value));
     if (['ui_mode','tv_mode','handheld_scale'].includes(String(a.key))) localStorage.setItem('kinemaMockPersistedLayout',JSON.stringify([...settings].filter(([key])=>['ui_mode','tv_mode','handheld_scale'].includes(key))));
     return null;

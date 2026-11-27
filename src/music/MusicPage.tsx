@@ -11,6 +11,7 @@ import { getMusicLibrary, saveCollectionPreferences, MUSIC_LIBRARY_CHANGED, type
 import { albumsOf, clock, folderMp3s, isMp3, type Album } from './model';
 import type { MusicPlayer } from './useMusicPlayer';
 import Cover from './Cover';
+import {useCollectionRandomPlay} from './collectionPlayback';
 import MusicTagEditor, { type TagEditorMode } from './MusicTagEditor';
 import { musicSearchText, useMusicLanguage } from './language';
 import CollectionLayout from '../ui/CollectionLayout';
@@ -34,6 +35,7 @@ export default function MusicPage({ player, initialTab = 'Artists', initialAlbum
   const collections = useMemo(() => library.collections ?? [{ id: 1, name: 'Music' }], [library.collections]);
   const selectedCollection = collectionId === 0 || collections.some((item) => item.id === collectionId) ? collectionId : 1;
   const sort = useCollectionSort(selectedCollection, collections.find((item) => item.id === selectedCollection)?.default_sort ?? 'artist');
+  const collectionRandom=useCollectionRandomPlay(selectedCollection);
   const [tab, setTab] = useState<Tab>(initialTab);
   const [searchOpen, setSearchOpen] = useState(false);
   const [sorting, setSorting] = useState(false);
@@ -266,6 +268,7 @@ export default function MusicPage({ player, initialTab = 'Artists', initialAlbum
     <FocusGroup kind="row" className="library-toolbar">
       {toggle}
       <div className="library-title"><h1>{view === 'Queue' ? t('Queue') : selectedName}</h1><span className="muted">{summary}</span></div>
+      {collectionRandom&&view!=='Queue'&&<FocusButton disabled={!available.length} onSelect={()=>player.play(available,0,true)}>{language==='ja'?'コレクションをシャッフル':'Shuffle collection'}</FocusButton>}
       <FocusGroup kind="row" className="library-view-tabs" aria-label={language === 'ja' ? '音楽の表示' : 'Browse music by'} current={'music:sort:' + sort}>
         {MUSIC_SORTS.map((item) => <FocusButton key={item.value} focusKey={'music:sort:' + item.value} disabled={sorting} pressed={view !== 'Queue' && sort === item.value} className={view !== 'Queue' && sort === item.value ? 'active' : ''} onSelect={() => void chooseSort(item.value)}>{language === 'ja' ? item.ja : item.label}</FocusButton>)}
       </FocusGroup>

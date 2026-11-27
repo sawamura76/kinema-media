@@ -37,6 +37,7 @@ interface Props {
    *  the one scroll rule keeps the ring clear of it (focusScroll.ts). */
   stickyTop?: boolean;
   pressed?: boolean;
+  checked?: boolean;
   expanded?: boolean;
   controls?: string;
 }
@@ -52,6 +53,7 @@ export default function FocusButton({
   onHighlight,
   stickyTop = false,
   pressed,
+  checked,
   expanded,
   controls,
 }: Props) {
@@ -72,7 +74,9 @@ export default function FocusButton({
       disabled={disabled}
       title={title}
       aria-label={label}
-      aria-pressed={pressed}
+      role={checked === undefined ? undefined : 'checkbox'}
+      aria-checked={checked}
+      aria-pressed={checked === undefined ? pressed : undefined}
       aria-expanded={expanded}
       aria-controls={controls}
       data-sticky-top={stickyTop ? '' : undefined}
