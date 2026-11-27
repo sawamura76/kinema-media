@@ -142,6 +142,7 @@ export function useMusicPlayer(videoActive: boolean) {
       else if (index === s.index && s.active) load(queue, Math.min(index, queue.length - 1));
       else patch({ queue, index: index < s.index ? s.index - 1 : Math.min(s.index, queue.length - 1) });
     },
+    clearQueue:()=>{const stopped=stop();patch({queue:[],index:0,playlistId:null,position:0,duration:0});void stopped.catch(error=>patch({error:String(error)}));},
     setQueuePlaylist: (playlistId: string | null) => patch({ playlistId }),
     jump: (index: number) => load(current.current.queue, index),
     next: () => step(1), previous: () => step(-1), stop,

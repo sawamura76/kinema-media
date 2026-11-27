@@ -322,3 +322,7 @@
 .music-queue-panel{overflow:hidden}.music-queue-heading,.music-queue-actions,.music-queue-pages{flex-shrink:0}.music-queue-tracks{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;flex:1;padding:3px}
 .music-queue-panel .music-queue-play{background:#ac8ad548;border-color:#ac8ad580;font-weight:700}
 @media(max-width:900px){.music-detail-page .music-top-toolbar{margin-left:-3vw;margin-right:-3vw}.music-top-toolbar{padding-block:.55rem}.music-toolbar-title{font-size:1.5rem}}
+
+/* Match the collections sidebar: use the full window when no player is open. */
+.browse .music-queue-panel{bottom:0}
+@media(min-width:1001px){.browse:has(.music-player) .music-queue-panel{bottom:7rem}}
