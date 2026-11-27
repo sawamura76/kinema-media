@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {invoke} from '@tauri-apps/api/core';
-import {lifeStep,seedLife,circleEnvelopes} from './patternMath';
-import {spectrum,spectrumBands} from './spectrumAnalysis';
+import {lifeStep,seedLife,circleEnvelopes,circleLayout,circleBands,circleHue} from './patternMath';
+import {spectrum} from './spectrumAnalysis';
 import {useVisualizationSettings,VISUALIZER_QUALITY} from './visualizationSettings';
 import {useMusicLanguage} from './language';
 interface Frame {left:number[];right:number[];ready:boolean;error:string|null}
@@ -15,12 +15,12 @@ export default function LivingPatterns({running,style}:{running:boolean;style:'l
  useEffect(()=>{
   const target=canvas.current,ctx=target?.getContext('2d',{alpha:false});if(!target||!ctx||!running||reduced)return;
   if(priorStyle.current!==style){const image=document.createElement('canvas');image.width=target.width;image.height=target.height;image.getContext('2d')?.drawImage(target,0,0);blend.current={image,elapsed:0};priorStyle.current=style;}
-  let alive=true,pending=false,animation=0,last=0,reset=true,failed=false,energy=0,input:number[]=Array(24).fill(0);
+  let alive=true,pending=false,animation=0,last=0,reset=true,failed=false,energy=0,input:number[]=Array(24).fill(0),frequencies:number[]=[];
   const resize=()=>{const scale=Math.min(1,quality.width/Math.max(1,target.clientWidth),quality.height/Math.max(1,target.clientHeight));target.width=Math.max(1,Math.round(target.clientWidth*scale));target.height=Math.max(1,Math.round(target.clientHeight*scale));};resize();const observer=new ResizeObserver(resize);observer.observe(target);
   const fail=()=>{if(alive){energy=0;input=Array(24).fill(0);if(style==='circles'){failed=true;setStatus('error');}}};
   const draw=(time:number)=>{
    if(!alive||failed)return;animation=requestAnimationFrame(draw);const dt=Math.min(.1,(time-last)/1000);if(dt<1/quality.fps)return;last=time;const config=latest.current,w=target.width,h=target.height;
-   if(!pending){pending=true;void invoke<Frame>('music_visualizer_frame',{reset}).then((frame)=>{if(!alive)return;if(frame.error||frame.left.length!==1024||frame.right.length!==1024){input=Array(24).fill(0);energy=0;fail();return;}if(frame.ready){energy=Math.sqrt(frame.left.reduce((sum,value,index)=>sum+((value-128)/128)**2+((frame.right[index]-128)/128)**2,0)/2048);input=[...spectrumBands(spectrum(frame.left,frame.right),24)].map((value)=>Math.min(1,(value*1.6+energy*.6)*config.patternSensitivity));setStatus('live');}}).catch(fail).finally(()=>{pending=false;});reset=false;}
+   if(!pending){pending=true;void invoke<Frame>('music_visualizer_frame',{reset}).then((frame)=>{if(!alive)return;if(frame.error||frame.left.length!==1024||frame.right.length!==1024){input=Array(24).fill(0);energy=0;fail();return;}if(frame.ready){energy=Math.sqrt(frame.left.reduce((sum,value,index)=>sum+((value-128)/128)**2+((frame.right[index]-128)/128)**2,0)/2048);const bands=circleBands(spectrum(frame.left,frame.right),circleLayout(w,h).count);frequencies=bands.map((band)=>band.frequency);input=bands.map((band)=>Math.min(1,band.level*config.patternSensitivity));setStatus('live');}}).catch(fail).finally(()=>{pending=false;});reset=false;}
    ctx.fillStyle='#05080e';ctx.fillRect(0,0,w,h);
    if(style==='life'){
     setStatus('live');const columns=config.lifeColumns,rows=Math.max(12,Math.round(columns*h/w)),key=`${columns}:${rows}`;
@@ -29,8 +29,9 @@ export default function LivingPatterns({running,style}:{running:boolean;style:'l
     while(b.elapsed>=interval){b.elapsed-=interval;const next=lifeStep(b.cells,columns,rows);const settled=next.every((value,index)=>value===b.cells[index])||next.every((value,index)=>value===b.previous[index]);b.stale=settled?b.stale+1:0;b.previous=b.cells;b.cells=b.stale>=config.lifeSpeed*4?seedLife(columns,rows):next;if(b.stale>=config.lifeSpeed*4)b.stale=0;b.generation++;}
     const cell=w/columns;for(let i=0;i<b.cells.length;i++){b.glow[i]+=(b.cells[i]-b.glow[i])*(1-Math.exp(-dt/.12));if(b.glow[i]<.02)continue;const col=i%columns,row=Math.floor(i/columns);ctx.globalAlpha=b.glow[i]*(config.patternMusic?.65+Math.min(.35,energy*config.patternSensitivity):1);const hue=config.patternPalette==='warm'?25:config.patternPalette==='green'?130:150+col/columns*70;ctx.fillStyle=`hsl(${hue} 80% 65%)`;ctx.beginPath();ctx.arc((col+.5)*cell,(row+.5)*cell,cell*.37,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;target.dataset.generation=String(b.generation);target.dataset.population=String(b.cells.reduce((a,b)=>a+b,0));
    }else{
-    levels.current=circleEnvelopes(levels.current,input,dt,config.circleFadeSeconds);const cell=Math.min(w*.9/6,h*.84/4),left=(w-cell*6)/2,top=(h-cell*4)/2;
-    for(let i=0;i<24;i++){const hue=config.patternPalette==='warm'?10+i*2:config.patternPalette==='green'?105+i*2:i*360/24;ctx.fillStyle=`hsl(${hue} 80% 58%)`;ctx.globalAlpha=.025+levels.current[i]*.975;ctx.beginPath();ctx.arc(left+(i%6+.5)*cell,top+(Math.floor(i/6)+.5)*cell,cell*.43,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;target.dataset.circles='24';target.dataset.energy=String(Math.max(...levels.current));
+    const layout=circleLayout(w,h);levels.current=circleEnvelopes(levels.current,input,dt,config.circleFadeSeconds,layout.count);
+    for(let i=0;i<layout.count;i++){const level=levels.current[i],hue=circleHue(i,layout.count,level,config.patternPalette),x=(i%layout.columns+.5)*layout.stepX,y=(Math.floor(i/layout.columns)+.5)*layout.stepY;ctx.fillStyle=`hsl(${hue} 80% ${42+level*20}%)`;ctx.globalAlpha=.04+level*.96;ctx.beginPath();ctx.arc(x,y,layout.radius,0,Math.PI*2);ctx.fill();if(config.circleLabels&&frequencies[i]){ctx.globalAlpha=.65;ctx.fillStyle='#fff';ctx.font=`${Math.max(9,layout.radius*.25)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';const hz=frequencies[i];ctx.fillText(hz>=1000?`${(hz/1000).toFixed(1)}k`:`${Math.round(hz)} Hz`,x,y);}}ctx.globalAlpha=1;target.dataset.circles=String(layout.count);target.dataset.columns=String(layout.columns);target.dataset.rows=String(layout.rows);target.dataset.radius=String(layout.radius);target.dataset.frequencies=JSON.stringify(frequencies.map(Math.round));target.dataset.energy=String(Math.max(...levels.current));const dominant=levels.current.indexOf(Math.max(...levels.current));target.dataset.dominantFrequency=String(frequencies[dominant]??0);
+
    }
    const transition=blend.current;if(transition){transition.elapsed+=dt;const mix=Math.min(1,transition.elapsed/2);ctx.globalAlpha=1-mix;ctx.drawImage(transition.image,0,0,w,h);ctx.globalAlpha=1;if(mix>=1)blend.current=null;}
    target.dataset.frame=String(Number(target.dataset.frame||0)+1);

@@ -12,7 +12,7 @@ export interface VisualizationSettings {
   mediaSource: string;
   slideshowSeconds: number; presetSeconds: number; imageFadeSeconds: number;
   presetBlendSeconds: number; controlsSeconds: number; quality: VisualizerQuality;
-  patternModes:string[]; patternRotate:boolean; patternSeconds:number; patternSensitivity:number; patternPalette:'colorful'|'green'|'warm'; patternMusic:boolean; lifeColumns:number; lifeSpeed:number; circleFadeSeconds:number;
+  patternModes:string[]; patternRotate:boolean; patternSeconds:number; patternSensitivity:number; patternPalette:'colorful'|'green'|'warm'; patternMusic:boolean; lifeColumns:number; lifeSpeed:number; circleFadeSeconds:number; circleLabels:boolean;
   scopeBallLimit: number; scopeScale: number; scopeZoom: number; scopeFadeSeconds: number; scopeLookVersion: number; scopeModes: string[]; scopeRotate: boolean; scopeSeconds: number; scopeSensitivity: number; scopeTrail: number; scopeGlow: boolean; scopeGrid: boolean; scope3d: boolean; scopeSpeed: number; scopeColor: 'teal' | 'green' | 'amber';
   rotate: boolean; background: 'plain' | 'blurred' | 'butterchurn' | 'radial' | 'led' | 'spectrum' | 'xy' | 'orbit' | 'spiral' | 'helix' | 'rosette' | 'torus' | 'balls' | 'life' | 'circles';
   artistArt: boolean; showDetails: boolean; imageFit: 'fill' | 'fit';
@@ -21,7 +21,7 @@ export interface VisualizationSettings {
   butterchurnSensitivity: number; spectrumSensitivity: number;
 }
 export const DEFAULT_VISUALIZATIONS: VisualizationSettings = {
-  patternModes:[...PATTERN_MODES],patternRotate:false,patternSeconds:30,patternSensitivity:1,patternPalette:'colorful',patternMusic:true,lifeColumns:72,lifeSpeed:8,circleFadeSeconds:.6,
+  patternModes:[...PATTERN_MODES],patternRotate:false,patternSeconds:30,patternSensitivity:1,patternPalette:'colorful',patternMusic:true,lifeColumns:72,lifeSpeed:8,circleFadeSeconds:.6,circleLabels:false,
   scopeBallLimit: 12, scopeScale: 1, scopeZoom: 1, scopeFadeSeconds: 2, scopeLookVersion: 2, scopeModes: [...SCOPE_MODES], scopeRotate: false, scopeSeconds: 30, scopeSensitivity: 1, scopeTrail: .3, scopeGlow: true, scopeGrid: true, scope3d: true, scopeSpeed: .15, scopeColor: 'teal',
   mediaSources: [], mediaSource: 'collection',
   slideshowSeconds: 15, presetSeconds: 30, imageFadeSeconds: 2, presetBlendSeconds: 2,
@@ -78,7 +78,7 @@ export function normalizeVisualizations(input: Partial<VisualizationSettings>): 
   if (!['battery', 'balanced', 'high'].includes(value.quality)) value.quality = 'balanced';
   if (!['plain', 'blurred', 'butterchurn', 'radial', 'led', 'spectrum','xy','orbit','spiral','helix','rosette','torus','balls','life','circles'].includes(value.background)) value.background = 'blurred';
   if (!['fill', 'fit'].includes(value.imageFit)) value.imageFit = 'fill';
-  for (const key of ['rotate', 'artistArt', 'showDetails', 'artRotate', 'spectrumRotate','scopeRotate','scopeGlow','scopeGrid','scope3d','patternRotate','patternMusic'] as const) if (typeof value[key] !== 'boolean') value[key] = DEFAULT_VISUALIZATIONS[key];
+  for (const key of ['rotate', 'artistArt', 'showDetails', 'artRotate', 'spectrumRotate','scopeRotate','scopeGlow','scopeGrid','scope3d','patternRotate','patternMusic','circleLabels'] as const) if (typeof value[key] !== 'boolean') value[key] = DEFAULT_VISUALIZATIONS[key];
   return value;
 }
 const KEY = 'kinema.media.visualizations';

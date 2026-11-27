@@ -14,7 +14,7 @@ Requires Windows 11 x64 and WebView2. Data lives in `%APPDATA%/local.brian.kinem
 
 ## Features
 
-- Patterns visualizers: Conway’s Game of Life with intact B3/S23 rules, optional music-driven pace/brightness, adjustable density/speed and reseeding; Pulse circles offers a 6×4 grid of solid colored circles that fade with live audio. Includes palettes and static/rotate modes.
+- Patterns visualizers: Conway’s Game of Life with intact B3/S23 rules, optional music-driven pace/brightness, adjustable density/speed and reseeding; Pulse circles fills the viewport with solid colored circles at the original size. Distinct bass-to-treble frequency bands drive each circle’s hue and brightness, with optional frequency labels. Includes palettes and static/rotate modes.
 
 - Home keeps the title preview, Continue watching, Continue playing, Recent playlists, then five recent movies, TV shows, music albums and games/apps per row with See more. Continue playing ranks successful game/app launches by frequency and recency.
 - Movies and TV use A–Z, Date added, Genre and Year released sorting buttons, remembered per collection. Genre sorting separates titles under genre headings.
