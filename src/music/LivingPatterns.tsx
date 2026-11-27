@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import {invoke} from '@tauri-apps/api/core';
-import {lifeStep,seedLife,circleEnvelopes,circleLayout,circleBands,shuffledBands,circlePower} from './patternMath';
+import {lifeStep,seedLife,circleEnvelopes,circleLayout,circleBands,shuffledBands,circlePower,pulsePower} from './patternMath';
 import {createTerritory,stepTerritory,setTerritoryColorCount,type Territory} from './territory';
 import {drawMergingCircles} from './mergingCircles';
 import {paletteRGB,dotPaint,randomColorPlacement} from './dotPalettes';
@@ -28,7 +28,7 @@ export default function LivingPatterns({running,style,artwork=null}:{running:boo
   const fail=()=>{if(alive){energy=0;input=Array(24).fill(0);if(style!=='life'){failed=true;setStatus('error');}}};
   const draw=(time:number)=>{
    if(!alive||failed)return;animation=requestAnimationFrame(draw);const dt=Math.min(.1,(time-last)/1000);if(dt<1/quality.fps)return;last=time;const config=latest.current,w=target.width,h=target.height;target.dataset.palette=config.dotPalette;target.dataset.paletteColors=JSON.stringify(colorsRef.current);
-   if(!pending){pending=true;void invoke<Frame>('music_visualizer_frame',{reset}).then((frame)=>{if(!alive)return;if(frame.error||frame.left.length!==1024||frame.right.length!==1024){input=Array(24).fill(0);energy=0;fail();return;}if(frame.ready){energy=Math.sqrt(frame.left.reduce((sum,value,index)=>sum+((value-128)/128)**2+((frame.right[index]-128)/128)**2,0)/2048);const bands=circleBands(spectrum(frame.left,frame.right),circleLayout(w,h).count);if(order.current.length!==bands.length)order.current=shuffledBands(bands.length);frequencies=order.current.map((i)=>bands[i].frequency);input=order.current.map((i)=>circlePower(bands[i].level,config.patternSensitivity));setStatus('live');}}).catch(fail).finally(()=>{pending=false;});reset=false;}
+   if(!pending){pending=true;void invoke<Frame>('music_visualizer_frame',{reset}).then((frame)=>{if(!alive)return;if(frame.error||frame.left.length!==1024||frame.right.length!==1024){input=Array(24).fill(0);energy=0;fail();return;}if(frame.ready){energy=Math.sqrt(frame.left.reduce((sum,value,index)=>sum+((value-128)/128)**2+((frame.right[index]-128)/128)**2,0)/2048);const bands=circleBands(spectrum(frame.left,frame.right),circleLayout(w,h).count,style==='circles'?-90:-66);if(order.current.length!==bands.length)order.current=shuffledBands(bands.length);frequencies=order.current.map((i)=>bands[i].frequency);input=order.current.map((i)=>style==='circles'?pulsePower(bands[i].level,config.pulseSensitivity):circlePower(bands[i].level,config.patternSensitivity));setStatus('live');}}).catch(fail).finally(()=>{pending=false;});reset=false;}
    ctx.fillStyle='#05080e';ctx.fillRect(0,0,w,h);
    if(style==='life'){
     setStatus('live');const columns=config.lifeColumns,rows=Math.max(12,Math.round(columns*h/w)),key=`${columns}:${rows}`;

@@ -7,7 +7,7 @@ export function scopePoints(left:readonly number[],right:readonly number[],style
  const lm=l.reduce((a,b)=>a+b,0)/count,rm=r.reduce((a,b)=>a+b,0)/count;
  const energy=Math.sqrt(l.reduce((sum,v,i)=>sum+(v-lm)**2+(r[i]-rm)**2,0)/(2*count));
  if(energy<.0001)return {points:style==='waveform'?[[-1,0,0],[1,0,0]]:[[0,0,0]],energy:0};
- const sensitivity=Number.isFinite(gain)?Math.max(.25,Math.min(3,gain)):1;
+ const sensitivity=Number.isFinite(gain)?Math.max(style==='waveform'?.1:.25,Math.min(3,gain)):1;
  if(style==='waveform'){
   // Use the stronger channel so out-of-phase stereo never cancels the trace.
   const leftPower=l.reduce((sum,v)=>sum+(v-lm)**2,0),rightPower=r.reduce((sum,v)=>sum+(v-rm)**2,0),channel=leftPower>=rightPower?l:r,mean=leftPower>=rightPower?lm:rm;
