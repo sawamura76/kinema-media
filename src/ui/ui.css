@@ -5094,3 +5094,5 @@ kbd {
 .library-toolbar:has(.video-sort-buttons) {flex-wrap:wrap;}
 
 .rail-empty {padding-inline:var(--gutter);}
+
+.settings-key-reveal{display:flex;align-items:flex-end;gap:.75rem;flex-wrap:wrap}.settings-key-reveal>.settings-field{flex:1;min-width:min(22rem,100%)}.settings-key-reveal>button{flex:none;margin-bottom:.75rem}

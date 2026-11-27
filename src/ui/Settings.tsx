@@ -405,6 +405,7 @@ export default function Settings({
   const needsReview = useReviewCount();
   const [art, setArt] = useState<ArtworkStats | null>(null);
   const [tmdbKey, setTmdbKey] = useState('');
+  const [showTmdbKey,setShowTmdbKey]=useState(false);
   const [omdbKey, setOmdbKey] = useState('');
   /** TMDB has refused Kinema Media's own key, so one of the user's own is needed. */
   const [builtinRejected, setBuiltinRejected] = useState(false);
@@ -1756,6 +1757,7 @@ export default function Settings({
                     </FocusButton>
                     {keysSaved && <span className="muted">Saved.</span>}
                   </FocusGroup>
+                  <FocusGroup kind="row" className="settings-key-reveal">
                   <label className="settings-field">
                     <span>
                       {BUILTIN_TMDB_KEY ? 'Your own TMDB key ' : 'TMDB key '}
@@ -1765,8 +1767,6 @@ export default function Settings({
                           : '(posters, backdrops, cast and episode pictures)'}
                       </span>
                     </span>
-                    {/* Masked. This screen is routinely on a television, and a
-                        key on a 60-inch panel in a living room is not private. */}
                     <FocusInput
                       focusKey={TMDB_KEY_INPUT_KEY}
                       className="settings-input"
@@ -1775,12 +1775,14 @@ export default function Settings({
                         setTmdbKey(v);
                         setKeysSaved(false);
                       }}
-                      type="password"
+                      type={showTmdbKey?'text':'password'}
                       placeholder={
                         BUILTIN_TMDB_KEY && !builtinRejected ? 'Not needed' : 'Paste your TMDB key'
                       }
                     />
                   </label>
+                    <FocusButton className="btn-secondary" focusKey="settings-show-tmdb-key" label={showTmdbKey?'Hide TMDB key':'Show TMDB key'} pressed={showTmdbKey} onSelect={()=>setShowTmdbKey(!showTmdbKey)}>{showTmdbKey?'Hide':'Show'}</FocusButton>
+                  </FocusGroup>
                   <label className="settings-field">
                     <span>
                       OMDb key <span className="muted">(optional)</span>
