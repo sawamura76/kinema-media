@@ -45,9 +45,8 @@ export function mergeGroup(block:number,columns:number,rows:number,time:number){
  const width=Math.max(...cells.map(([x])=>x))+1,height=Math.max(...cells.map(([,y])=>y))+1;
  const ox=Math.floor(noise(3)*(Math.max(0,columns-width)+1)),oy=Math.floor(noise(4)*(Math.max(0,rows-height)+1));
  cells=cells.map(([x,y])=>[x+ox,y+oy]).filter(([x,y])=>x<columns&&y<rows);
- const smooth=(x:number)=>{const v=Math.max(0,Math.min(1,x));return v*v*(3-2*v);};
- const join=smooth(phase/.18)*(1-smooth((phase-.65)/.2)),slide=Math.sin((phase-.18)/.47*Math.PI*2)*join;
- return {cells,join,dx:slide*(noise(5)*2-1),dy:slide*(noise(6)*2-1)};
+ const mode=Math.floor(noise(7)*3);
+ return {cells,join:pillMotion(phase,mode).length,phase,mode,reverse:noise(8)>.5};
 }
 
 /** Reserve a random subset for the whole cycle: never more than 30% may move. */
@@ -65,3 +64,11 @@ export function mergeScene(columns:number,rows:number,time:number){
 
 /** Bigger connected groups glow more brightly without washing all color to white. */
 export function mergeLightness(size:number,join:number,level:number){return Math.min(82,42+Math.max(0,Math.min(1,level))*20+Math.max(0,size-1)*5*Math.max(0,Math.min(1,join)));}
+
+/** The tail stays pinned while the head extends. Only one endpoint retracts. */
+export function pillMotion(phase:number,mode:number){
+ const smooth=(x:number)=>{const v=Math.max(0,Math.min(1,x));return v*v*(3-2*v);};
+ const extend=smooth((phase-.04)/.24),finish=smooth((phase-(mode===2?.79:.6))/(mode===2?.17:.34));
+ const head=mode===1?extend:extend*(1-finish),tail=mode===1?finish:0;
+ return {head,tail,length:Math.max(0,head-tail)};
+}
