@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import {DOT_PALETTES,type DotPalette} from './dotPalettes';
 import { presets } from './butterchurnPresets';
 
-export const SCOPE_MODES = ['xy', 'orbit','spiral','helix','rosette','torus','balls'] as const;
+export const SCOPE_MODES = ['xy', 'orbit','spiral','helix','rosette','torus','balls','waveform'] as const;
 export const PATTERN_MODES=['life','circles','merge'] as const;
 export const ART_MODES = ['plain', 'blurred'] as const;
 export const SPECTRUM_MODES = ['radial', 'led', 'spectrum'] as const;
@@ -17,7 +17,7 @@ export interface VisualizationSettings {
   dotPalette:DotPalette;
   patternModes:string[]; patternRotate:boolean; patternSeconds:number; patternSensitivity:number; patternPalette:'colorful'|'green'|'warm'; mergePalette:'analogous'|'complementary'|'green'|'warm'; patternMusic:boolean; lifeColumns:number; lifeSpeed:number; circleFadeSeconds:number; circleLabels:boolean;
   scopeBallLimit: number; scopeScale: number; scopeZoom: number; scopeFadeSeconds: number; scopeLookVersion: number; scopeModes: string[]; scopeRotate: boolean; scopeSeconds: number; scopeSensitivity: number; scopeTrail: number; scopeGlow: boolean; scopeGrid: boolean; scope3d: boolean; scopeSpeed: number; scopeColor: 'teal' | 'green' | 'amber';
-  rotate: boolean; background: 'plain' | 'blurred' | 'butterchurn' | 'radial' | 'led' | 'spectrum' | 'xy' | 'orbit' | 'spiral' | 'helix' | 'rosette' | 'torus' | 'balls' | 'life' | 'circles' | 'merge';
+  rotate: boolean; background: 'plain' | 'blurred' | 'butterchurn' | 'radial' | 'led' | 'spectrum' | 'xy' | 'orbit' | 'spiral' | 'helix' | 'rosette' | 'torus' | 'balls' | 'waveform' | 'life' | 'circles' | 'merge';
   artistArt: boolean; showDetails: boolean; imageFit: 'fill' | 'fit';
   artRotate: boolean; spectrumRotate: boolean; spectrumSeconds: number;
   artModes: string[]; spectrumModes: string[]; presetNames: string[];
@@ -87,7 +87,7 @@ export function normalizeVisualizations(input: Partial<VisualizationSettings>): 
   value.spectrumModes = selection(value.spectrumModes, SPECTRUM_MODES);
   value.presetNames = selection(value.presetNames, presets.map((p) => p.name));
   if (!['battery', 'balanced', 'high'].includes(value.quality)) value.quality = 'balanced';
-  if (!['plain', 'blurred', 'butterchurn', 'radial', 'led', 'spectrum','xy','orbit','spiral','helix','rosette','torus','balls','life','circles','merge'].includes(value.background)) value.background = 'blurred';
+  if (!['plain', 'blurred', 'butterchurn', 'radial', 'led', 'spectrum','xy','orbit','spiral','helix','rosette','torus','balls','waveform','life','circles','merge'].includes(value.background)) value.background = 'blurred';
   if (!['fill', 'fit'].includes(value.imageFit)) value.imageFit = 'fill';
   for (const key of ['rotate', 'artistArt', 'showDetails', 'artRotate', 'spectrumRotate','scopeRotate','scopeGlow','scopeGrid','scope3d','patternRotate','patternMusic','circleLabels'] as const) if (typeof value[key] !== 'boolean') value[key] = DEFAULT_VISUALIZATIONS[key];
   return value;

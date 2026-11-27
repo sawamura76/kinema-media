@@ -1,4 +1,4 @@
-export type ScopeStyle='xy'|'orbit'|'spiral'|'helix'|'rosette'|'torus'|'balls';
+export type ScopeStyle='xy'|'orbit'|'spiral'|'helix'|'rosette'|'torus'|'balls'|'waveform';
 /** Centered normalized coordinates: circular modes keep equal X/Y scale at any aspect ratio. */
 export function scopePoints(left:readonly number[],right:readonly number[],style:ScopeStyle,gain:number):{points:[number,number,number][];energy:number}{
  const count=Math.min(left.length,right.length);if(!count)return {points:[],energy:0};
@@ -6,8 +6,15 @@ export function scopePoints(left:readonly number[],right:readonly number[],style
  const l=left.slice(0,count).map(clean),r=right.slice(0,count).map(clean);
  const lm=l.reduce((a,b)=>a+b,0)/count,rm=r.reduce((a,b)=>a+b,0)/count;
  const energy=Math.sqrt(l.reduce((sum,v,i)=>sum+(v-lm)**2+(r[i]-rm)**2,0)/(2*count));
- if(energy<.0001)return {points:[[0,0,0]],energy:0};
+ if(energy<.0001)return {points:style==='waveform'?[[-1,0,0],[1,0,0]]:[[0,0,0]],energy:0};
  const sensitivity=Number.isFinite(gain)?Math.max(.25,Math.min(3,gain)):1;
+ if(style==='waveform'){
+  // Use the stronger channel so out-of-phase stereo never cancels the trace.
+  const leftPower=l.reduce((sum,v)=>sum+(v-lm)**2,0),rightPower=r.reduce((sum,v)=>sum+(v-rm)**2,0),channel=leftPower>=rightPower?l:r,mean=leftPower>=rightPower?lm:rm;
+  // Trigger near a rising zero crossing to keep consecutive sweeps steady.
+  let start=0;for(let i=1;i<Math.min(256,count/4);i++)if(channel[i-1]<=mean&&channel[i]>mean){start=i;break;}
+  const length=Math.max(1,count-start);return {points:channel.slice(start).map((value,i):[number,number,number]=>[-1+2*i/Math.max(1,length-1),-Math.tanh((value-mean)*sensitivity*2)*.88,0]),energy};
+ }
  const points=l.map((v,i):[number,number,number]=>{
   const x=Math.tanh((v-lm)*sensitivity*2),y=Math.tanh((r[i]-rm)*sensitivity*2);
   if(style==='xy')return [.88*x,-.88*y,0];

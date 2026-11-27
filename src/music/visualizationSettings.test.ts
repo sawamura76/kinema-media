@@ -23,7 +23,7 @@ describe('saved visualizer rotation lists', () => {
   });
 });
 
-it('normalizes oscilloscope preferences without losing legacy visualizer choices',()=>{const settings=normalizeVisualizations({background:'orbit',scopeModes:[],scopeSensitivity:Infinity,scopeTrail:-2,scopeSeconds:NaN});expect(settings.background).toBe('orbit');expect(settings.scopeModes).toEqual(['xy','orbit','spiral','helix','rosette','torus','balls']);expect(settings.scopeSensitivity).toBe(1);expect(settings.scopeTrail).toBe(.05);expect(settings.scopeSeconds).toBe(30);expect(normalizeVisualizations({background:'butterchurn'}).background).toBe('butterchurn');});
+it('normalizes oscilloscope preferences without losing legacy visualizer choices',()=>{const settings=normalizeVisualizations({background:'orbit',scopeModes:[],scopeSensitivity:Infinity,scopeTrail:-2,scopeSeconds:NaN});expect(settings.background).toBe('orbit');expect(settings.scopeModes).toEqual(['xy','orbit','spiral','helix','rosette','torus','balls','waveform']);expect(settings.scopeSensitivity).toBe(1);expect(settings.scopeTrail).toBe(.05);expect(settings.scopeSeconds).toBe(30);expect(normalizeVisualizations({background:'butterchurn'}).background).toBe('butterchurn');});
 
 it('migrates the scope grid once and preserves later grid and rotation choices',()=>{expect(normalizeVisualizations({scopeGrid:false}).scopeGrid).toBe(true);const current=normalizeVisualizations({scopeLookVersion:2,scopeGrid:false,scope3d:false,scopeSpeed:99});expect(current.scopeGrid).toBe(false);expect(current.scope3d).toBe(false);expect(current.scopeSpeed).toBe(.5);});
 
