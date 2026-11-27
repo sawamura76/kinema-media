@@ -21,7 +21,7 @@ Requires Windows 11 x64 and WebView2. Data lives in `%APPDATA%/local.brian.kinem
 - Local movie/TV libraries, subtitles, watched/resume history, HDR and audio support inherited from Skrin.
 - Music collections, artist/album pages, Artist / Album / Year / Genre / Song title browsing and shared collection defaults, queue and repeat.
 - Auto/Manual Music Match with track comparison, MP3 tag editing, cached album/artist artwork and English biographies. Tag writes require Save.
-- Full-screen music with artist/image slideshows, local muted video backgrounds, Butterchurn, spectrum analyzers, and Stereo X–Y/Orbit oscilloscopes with glow, trails and an optional grid.
+- Full-screen music with artist/image slideshows, local muted video backgrounds, Butterchurn, spectrum analyzers, and Stereo X–Y, Orbit, Spiral, 3D helix and Rosette oscilloscopes with glow, trails, a dark green radial backdrop, full-screen grid and optional slow 3D rotation and adjustable crossfades between oscilloscope modes.
 - Movable, resizable, always-on-top music/video mini-players.
 - Games/app launcher with platform groups and non-destructive box-art preview/cropping.
 - PC, TV and Handheld modes. Handheld has larger controls and fixed 100% scaling in Settings → Playback.
