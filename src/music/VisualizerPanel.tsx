@@ -1,3 +1,4 @@
+import ScopeSlider from './ScopeSlider';
 import { useOutsideDismiss } from '../ui/useOutsideDismiss';
 import { BackgroundSourceSelect } from './BackgroundSources';
 import { useEffect, useRef, useState } from 'react';
@@ -75,6 +76,8 @@ export default function VisualizerPanel({ preset, onPreset, onNext, onClose }: {
     <ChoiceRow label={ja ? '切り替え間隔' : 'Rotation time'} value={String(seconds)} choices={[...(category === 'butterchurn' ? [] : [5]), 10, 15, 30, 45, 60, 120].map((n) => ({ value: String(n), label: ja ? `${n}秒` : `${n}s` }))} onChange={(v) => setVisualizationSettings({ [category === 'art' ? 'slideshowSeconds' : category === 'butterchurn' ? 'presetSeconds' : category === 'scope' ? 'scopeSeconds' : 'spectrumSeconds']: Number(v) })} />
     {category !== 'art' && <ChoiceRow label={ja ? '感度' : 'Sensitivity'} value={String(category === 'butterchurn' ? settings.butterchurnSensitivity : category === 'scope' ? settings.scopeSensitivity : settings.spectrumSensitivity)} choices={[.5, 1, 1.5, 2, 3].map((n) => ({ value: String(n), label: `${n}×` }))} onChange={(v) => setVisualizationSettings({ [category === 'butterchurn' ? 'butterchurnSensitivity' : category === 'scope' ? 'scopeSensitivity' : 'spectrumSensitivity']: Number(v) })} note={ja ? '表示だけを調整します。音量は変わりません。' : 'Changes visual response only; listening volume stays the same.'} />}
     {category === 'scope' && <>
+      <ScopeSlider label={ja?'スケール':'Scale'} value={settings.scopeScale} min={.5} max={1.5} step={.05} onChange={(scopeScale)=>setVisualizationSettings({scopeScale})}/>
+      <ScopeSlider label={ja?'ズーム':'Zoom'} value={settings.scopeZoom} min={.5} max={2} step={.05} onChange={(scopeZoom)=>setVisualizationSettings({scopeZoom})}/>
       <ChoiceRow label={ja?'切り替えフェード':'Mode crossfade'} value={String(settings.scopeFadeSeconds)} choices={[0,.5,1,2,3,5].map((n)=>({value:String(n),label:n===0?(ja?'なし':'Off'):`${n}s`}))} onChange={(v)=>setVisualizationSettings({scopeFadeSeconds:Number(v)})}/>
       <ChoiceRow label={ja?'3D回転':'3D rotation'} value={settings.scope3d?'on':'off'} choices={[{value:'on',label:ja?'オン':'On'},{value:'off',label:ja?'オフ':'Off'}]} onChange={(v)=>setVisualizationSettings({scope3d:v==='on'})}/>
       <ChoiceRow label={ja?'回転速度':'Turn speed'} value={String(settings.scopeSpeed)} choices={[{value:'0.08',label:ja?'ゆっくり':'Slow'},{value:'0.15',label:ja?'標準':'Gentle'},{value:'0.3',label:ja?'速い':'Faster'}]} onChange={(v)=>setVisualizationSettings({scopeSpeed:Number(v)})}/>

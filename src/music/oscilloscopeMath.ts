@@ -1,4 +1,4 @@
-export type ScopeStyle='xy'|'orbit'|'spiral'|'helix'|'rosette';
+export type ScopeStyle='xy'|'orbit'|'spiral'|'helix'|'rosette'|'torus'|'balls';
 /** Centered normalized coordinates: circular modes keep equal X/Y scale at any aspect ratio. */
 export function scopePoints(left:readonly number[],right:readonly number[],style:ScopeStyle,gain:number):{points:[number,number,number][];energy:number}{
  const count=Math.min(left.length,right.length);if(!count)return {points:[],energy:0};
@@ -13,6 +13,7 @@ export function scopePoints(left:readonly number[],right:readonly number[],style
   if(style==='xy')return [.88*x,-.88*y,0];
   const progress=i/Math.max(1,count-1),theta=progress*Math.PI*6;
   if(style==='spiral'){const radius=.08+progress*.64+(x+y)*.045;return [Math.cos(theta)*radius,Math.sin(theta)*radius,.18*Math.sin(theta/2)+(x-y)*.08];}
+  if(style==='torus'){const a=progress*Math.PI*2,coil=a*12,tube=.15+(x+y)*.035,radius=.48+tube*Math.cos(coil);return [Math.cos(a)*radius,Math.sin(a)*radius,tube*Math.sin(coil)];}
   if(style==='helix')return [Math.cos(theta)*(.46+(x+y)*.07),Math.sin(theta)*(.46+(x+y)*.07),(progress-.5)*1.2+(x-y)*.08];
   if(style==='rosette'){const a=progress*Math.PI*2,r=.43+.19*Math.cos(5*a)+(x+y)*.06;return [Math.cos(a)*r,Math.sin(a)*r,.22*Math.sin(3*a)+(x-y)*.08];}
   const angle=i/Math.max(1,count-1)*Math.PI*2+(x-y)*.6,radius=.48+(x+y)*.15;
@@ -21,10 +22,10 @@ export function scopePoints(left:readonly number[],right:readonly number[],style
 }
 
 /** Rotate actual 3D vertices, then project through a fixed perspective camera. */
-export function projectScope(points:readonly [number,number,number][],angle:number):[number,number][]{
+export function projectScope(points:readonly [number,number,number][],angle:number,zoom=1):[number,number][]{
  const extent=Math.max(1,...points.map(([x,y,z])=>Math.hypot(x,y,z)));
  const fit=Math.min(.78,.9/(extent*1.15));
  const yaw=angle,pitch=.5*Math.sin(angle*.71)+.25,roll=angle*.17;
  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),cr=Math.cos(roll),sr=Math.sin(roll);
- return points.map(([x,y,z])=>{const ax=x*cy+z*sy,az=-x*sy+z*cy,ay=y*cp-az*sp,bz=y*sp+az*cp;const perspective=3.2/(3.2-bz);return [(ax*cr-ay*sr)*perspective*fit,(ax*sr+ay*cr)*perspective*fit];});
+ return points.map(([x,y,z])=>{const ax=x*cy+z*sy,az=-x*sy+z*cy,ay=y*cp-az*sp,bz=y*sp+az*cp;const perspective=3.2/Math.max(1,3.2-bz-(zoom-1)*.8);return [(ax*cr-ay*sr)*perspective*fit,(ax*sr+ay*cr)*perspective*fit];});
 }

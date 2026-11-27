@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { presets } from './butterchurnPresets';
 
-export const SCOPE_MODES = ['xy', 'orbit','spiral','helix','rosette'] as const;
+export const SCOPE_MODES = ['xy', 'orbit','spiral','helix','rosette','torus','balls'] as const;
 export const ART_MODES = ['plain', 'blurred'] as const;
 export const SPECTRUM_MODES = ['radial', 'led', 'spectrum'] as const;
 
@@ -11,15 +11,15 @@ export interface VisualizationSettings {
   mediaSource: string;
   slideshowSeconds: number; presetSeconds: number; imageFadeSeconds: number;
   presetBlendSeconds: number; controlsSeconds: number; quality: VisualizerQuality;
-  scopeFadeSeconds: number; scopeLookVersion: number; scopeModes: string[]; scopeRotate: boolean; scopeSeconds: number; scopeSensitivity: number; scopeTrail: number; scopeGlow: boolean; scopeGrid: boolean; scope3d: boolean; scopeSpeed: number; scopeColor: 'teal' | 'green' | 'amber';
-  rotate: boolean; background: 'plain' | 'blurred' | 'butterchurn' | 'radial' | 'led' | 'spectrum' | 'xy' | 'orbit' | 'spiral' | 'helix' | 'rosette';
+  scopeScale: number; scopeZoom: number; scopeFadeSeconds: number; scopeLookVersion: number; scopeModes: string[]; scopeRotate: boolean; scopeSeconds: number; scopeSensitivity: number; scopeTrail: number; scopeGlow: boolean; scopeGrid: boolean; scope3d: boolean; scopeSpeed: number; scopeColor: 'teal' | 'green' | 'amber';
+  rotate: boolean; background: 'plain' | 'blurred' | 'butterchurn' | 'radial' | 'led' | 'spectrum' | 'xy' | 'orbit' | 'spiral' | 'helix' | 'rosette' | 'torus' | 'balls';
   artistArt: boolean; showDetails: boolean; imageFit: 'fill' | 'fit';
   artRotate: boolean; spectrumRotate: boolean; spectrumSeconds: number;
   artModes: string[]; spectrumModes: string[]; presetNames: string[];
   butterchurnSensitivity: number; spectrumSensitivity: number;
 }
 export const DEFAULT_VISUALIZATIONS: VisualizationSettings = {
-  scopeFadeSeconds: 2, scopeLookVersion: 2, scopeModes: [...SCOPE_MODES], scopeRotate: false, scopeSeconds: 30, scopeSensitivity: 1, scopeTrail: .3, scopeGlow: true, scopeGrid: true, scope3d: true, scopeSpeed: .15, scopeColor: 'teal',
+  scopeScale: 1, scopeZoom: 1, scopeFadeSeconds: 2, scopeLookVersion: 2, scopeModes: [...SCOPE_MODES], scopeRotate: false, scopeSeconds: 30, scopeSensitivity: 1, scopeTrail: .3, scopeGlow: true, scopeGrid: true, scope3d: true, scopeSpeed: .15, scopeColor: 'teal',
   mediaSources: [], mediaSource: 'collection',
   slideshowSeconds: 15, presetSeconds: 30, imageFadeSeconds: 2, presetBlendSeconds: 2,
   controlsSeconds: 10, quality: 'balanced', rotate: true, background: 'blurred',
@@ -45,6 +45,8 @@ export function normalizeVisualizations(input: Partial<VisualizationSettings>): 
   value.controlsSeconds = number(value.controlsSeconds, 10, 0, 60);
   if(input.scopeLookVersion!==2)value.scopeGrid=true;
   value.scopeLookVersion=2;
+  value.scopeScale=number(value.scopeScale,1,.5,1.5);
+  value.scopeZoom=number(value.scopeZoom,1,.5,2);
   value.scopeFadeSeconds=number(value.scopeFadeSeconds,2,0,5);
   value.scopeSpeed = number(value.scopeSpeed,.15,.05,.5);
   value.scopeSeconds = number(value.scopeSeconds,30,5,300);
@@ -63,7 +65,7 @@ export function normalizeVisualizations(input: Partial<VisualizationSettings>): 
   value.spectrumModes = selection(value.spectrumModes, SPECTRUM_MODES);
   value.presetNames = selection(value.presetNames, presets.map((p) => p.name));
   if (!['battery', 'balanced', 'high'].includes(value.quality)) value.quality = 'balanced';
-  if (!['plain', 'blurred', 'butterchurn', 'radial', 'led', 'spectrum','xy','orbit','spiral','helix','rosette'].includes(value.background)) value.background = 'blurred';
+  if (!['plain', 'blurred', 'butterchurn', 'radial', 'led', 'spectrum','xy','orbit','spiral','helix','rosette','torus','balls'].includes(value.background)) value.background = 'blurred';
   if (!['fill', 'fit'].includes(value.imageFit)) value.imageFit = 'fill';
   for (const key of ['rotate', 'artistArt', 'showDetails', 'artRotate', 'spectrumRotate','scopeRotate','scopeGlow','scopeGrid','scope3d'] as const) if (typeof value[key] !== 'boolean') value[key] = DEFAULT_VISUALIZATIONS[key];
   return value;

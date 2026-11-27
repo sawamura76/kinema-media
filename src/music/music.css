@@ -281,3 +281,7 @@
 .music-controls-hidden:is(.background-xy,.background-orbit) .music-now-content {opacity:0;transition:opacity 1s ease;}
 
 .music-controls-hidden:is(.background-spiral,.background-helix,.background-rosette) .music-now-content {opacity:0;transition:opacity 1s ease;}
+
+.scope-slider {display:grid;grid-template-columns:1fr auto;gap:.5rem;margin:1rem 0;}
+.scope-slider input {grid-column:1/-1;width:100%;accent-color:#b79aff;min-height:32px;}
+.music-controls-hidden:is(.background-torus,.background-balls) .music-now-content {opacity:0;transition:opacity 1s ease;}
