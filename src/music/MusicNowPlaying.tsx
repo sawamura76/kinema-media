@@ -119,7 +119,7 @@ export default function MusicNowPlaying({ player, onClose, onQueue, onAlbum, sus
         index === slideIndex || index === (slideIndex + 1) % gallery.length || index === (slideIndex + gallery.length - 1) % gallery.length
       ) ? <img className={index === slideIndex ? 'music-slide current' : 'music-slide'} key={path} src={convertFileSrc(path)} style={{ transitionDuration: `${settings.imageFadeSeconds}s`, objectFit: settings.imageFit === 'fit' ? 'contain' : 'cover' }} alt="" /> : null)}
     </div>
-    {(background==='life'||background==='circles'||background==='merge')&&<LivingPatterns running={player.active&&!player.paused&&!player.loading&&!hidden&&!suspended} style={background}/>}
+    {(background==='life'||background==='circles'||background==='merge')&&<LivingPatterns running={player.active&&!player.paused&&!player.loading&&!hidden&&!suspended} style={background} artwork={track?.artwork??null}/>}
     {(background==='xy'||background==='orbit'||background==='spiral'||background==='helix'||background==='rosette'||background==='torus'||background==='balls')&&<Oscilloscope running={player.active&&!player.paused&&!player.loading&&!hidden&&!suspended} style={background}/>}
     {background === 'butterchurn' && <Butterchurn running={player.active && !player.paused && !player.loading && !hidden && !suspended} preset={preset} rotate={rotate} onNext={nextPreset} />}
     {(background === 'radial' || background === 'led' || background === 'spectrum') && <Spectrum running={player.active && !player.paused && !player.loading && !hidden && !suspended} style={background} />}

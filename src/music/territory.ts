@@ -2,12 +2,12 @@ export interface TerritoryCell {color:number;from:number;fade:number}
 export interface TerritoryRoll {pc:number;target:number;color:number;age:number;duration:number}
 export interface TerritoryEdge {from:number;to:number;color:number;age:number;extend:number;hold:number;finish:number;pass:boolean}
 export interface TerritoryPlayer {pc:number;color:number;turns:number;wait:number}
-export interface Territory {columns:number;rows:number;cells:TerritoryCell[];rolls:TerritoryRoll[];edges:TerritoryEdge[];players:TerritoryPlayer[];captures:number;rounds:number;collisions:number;separations:number}
+export interface Territory {colorCount:number;columns:number;rows:number;cells:TerritoryCell[];rolls:TerritoryRoll[];edges:TerritoryEdge[];players:TerritoryPlayer[];captures:number;rounds:number;collisions:number;separations:number}
 export function territoryNeighbors(index:number,columns:number,rows:number){const x=index%columns,y=Math.floor(index/columns);return [x>0?index-1:-1,x+1<columns?index+1:-1,y>0?index-columns:-1,y+1<rows?index+columns:-1].filter(i=>i>=0);}
 export function createTerritory(columns:number,rows:number,random:()=>number=Math.random):Territory{
  const cells=Array.from({length:columns*rows},()=>{const color=Math.floor(random()*6);return {color,from:color,fade:1};});
  const free=cells.map((_,i)=>i),players=Array.from({length:Math.min(5,cells.length)},(_,color)=>{const pc=free.splice(Math.floor(random()*free.length),1)[0];cells[pc]={color,from:color,fade:1};return {pc,color,turns:3,wait:.15+random()};});
- return {columns,rows,cells,players,rolls:[],edges:[],captures:0,rounds:1,collisions:0,separations:0};
+ return {colorCount:6,columns,rows,cells,players,rolls:[],edges:[],captures:0,rounds:1,collisions:0,separations:0};
 }
 export function territoryBusy(state:Territory){return new Set([...state.rolls.flatMap(r=>[r.pc,r.target]),...state.edges.flatMap(e=>[e.from,e.to])]);}
 const smooth=(value:number)=>{const x=Math.max(0,Math.min(1,value));return x*x*(3-2*x);};
@@ -55,8 +55,17 @@ export function stepTerritory(state:Territory,dt:number,random:()=>number=Math.r
   if(!candidates.length)continue;
   const target=candidates[Math.floor(random()*candidates.length)],cell=state.cells[target];
   // Every move rolls a neighbor. Only a matching roll may extend the head.
-  const color=random()<.35?player.color:(player.color+1+Math.floor(random()*5))%6;
+  const color=random()<.35?player.color:(player.color+1+Math.floor(random()*(state.colorCount-1)))%state.colorCount;
   cell.from=cell.color;cell.color=color;cell.fade=0;
   state.rolls.push({pc:player.pc,target,color:player.color,age:0,duration:.85+random()*.6});player.turns--;
  }
+}
+
+/** Game matching uses the visible palette colors, including two-color album covers. */
+export function setTerritoryColorCount(state:Territory,count:number){
+ count=Math.max(2,Math.min(6,Math.floor(count)));if(state.colorCount===count)return;state.colorCount=count;
+ for(const cell of state.cells){cell.color%=count;cell.from%=count;}
+ for(const actor of state.players)actor.color%=count;
+ for(const roll of state.rolls)roll.color%=count;
+ for(const edge of state.edges)edge.color%=count;
 }

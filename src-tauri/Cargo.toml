@@ -1,6 +1,6 @@
 [package]
 name = "kinema"
-version = "0.22.22"
+version = "0.22.23"
 description = "A local, serverless media library for movies, TV shows and music"
 authors = ["Basswaves"]
 edition = "2021"

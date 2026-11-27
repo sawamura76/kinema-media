@@ -1,3 +1,4 @@
+import type {RGB} from './dotPalettes';
 import {circleLayout} from './patternMath';
 import {territoryColors,type MergePalette} from './territoryColors';
 import {territoryBusy,territoryMotion,type Territory} from './territory';
@@ -5,8 +6,8 @@ import {territoryBusy,territoryMotion,type Territory} from './territory';
 function pill(ctx:CanvasRenderingContext2D,tx:number,ty:number,hx:number,hy:number,r:number){
  const length=Math.hypot(hx-tx,hy-ty);ctx.save();ctx.translate(tx,ty);ctx.rotate(Math.atan2(hy-ty,hx-tx));ctx.beginPath();ctx.rect(0,-r,length,r*2);ctx.moveTo(r,0);ctx.arc(0,0,r,0,Math.PI*2);ctx.moveTo(length+r,0);ctx.arc(length,0,r,0,Math.PI*2);ctx.fill();ctx.restore();
 }
-export function drawMergingCircles(ctx:CanvasRenderingContext2D,width:number,height:number,state:Territory,levels:readonly number[],palette:MergePalette){
- const {columns,rows,radius,stepX,stepY}=circleLayout(width,height),colors=territoryColors(state,levels,palette);
+export function drawMergingCircles(ctx:CanvasRenderingContext2D,width:number,height:number,state:Territory,levels:readonly number[],palette:MergePalette,albumColors?:readonly RGB[]|null){
+ const {columns,rows,radius,stepX,stepY}=circleLayout(width,height),colors=territoryColors(state,levels,palette,albumColors);
  // Every bottom circle remains present, including cells beneath the moving pills.
  for(let row=0;row<rows;row++)for(let col=0;col<columns;col++){
   const index=row*columns+col;
