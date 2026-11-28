@@ -23,7 +23,7 @@ describe('saved visualizer rotation lists', () => {
   });
 });
 
-it('normalizes oscilloscope preferences without losing legacy visualizer choices',()=>{const settings=normalizeVisualizations({background:'orbit',scopeModes:[],scopeSensitivity:Infinity,scopeTrail:-2,scopeSeconds:NaN});expect(settings.background).toBe('orbit');expect(settings.scopeModes).toEqual(['xy','orbit','spiral','helix','rosette','torus','balls','waveform','cube','terrain']);expect(settings.scopeSensitivity).toBe(1);expect(settings.scopeTrail).toBe(.05);expect(settings.scopeSeconds).toBe(30);expect(normalizeVisualizations({background:'butterchurn'}).background).toBe('butterchurn');});
+it('normalizes oscilloscope preferences without losing legacy visualizer choices',()=>{const settings=normalizeVisualizations({background:'orbit',scopeModes:[],scopeSensitivity:Infinity,scopeTrail:-2,scopeSeconds:NaN});expect(settings.background).toBe('orbit');expect(settings.scopeModes).toEqual(['xy','orbit','spiral','helix','rosette','torus','balls','waveform','cube','terrain','icosa']);expect(settings.scopeSensitivity).toBe(1);expect(settings.scopeTrail).toBe(.05);expect(settings.scopeSeconds).toBe(30);expect(normalizeVisualizations({background:'butterchurn'}).background).toBe('butterchurn');});
 
 it('migrates the scope grid once and preserves later grid and rotation choices',()=>{expect(normalizeVisualizations({scopeGrid:false}).scopeGrid).toBe(true);const current=normalizeVisualizations({scopeLookVersion:2,scopeGrid:false,scope3d:false,scopeSpeed:99});expect(current.scopeGrid).toBe(false);expect(current.scope3d).toBe(false);expect(current.scopeSpeed).toBe(.5);});
 
@@ -52,3 +52,5 @@ it('normalizes saved precipitation amount',()=>{expect(normalizeVisualizations({
 it('migrates shared weather amount and preserves independently saved snow/rain amounts',()=>{expect(normalizeVisualizations({weatherAmount:2})).toMatchObject({snowAmount:2,rainAmount:2});expect(normalizeVisualizations({weatherAmount:2,snowAmount:.3,rainAmount:3})).toMatchObject({snowAmount:.3,rainAmount:3});expect(normalizeVisualizations({snowAmount:0,rainAmount:100})).toMatchObject({snowAmount:.1,rainAmount:3});});
 
 it('accepts cube/terrain settings and bounds corner movement',()=>{expect(normalizeVisualizations({background:'cube',cubeCornerAmount:9})).toMatchObject({background:'cube',cubeCornerAmount:2,terrainMotion:'travel'});expect(normalizeVisualizations({background:'terrain',cubeCornerAmount:-1,terrainMotion:'rotate'})).toMatchObject({background:'terrain',cubeCornerAmount:0,terrainMotion:'rotate'});});
+
+it('accepts spiked solid and independent cube animation settings',()=>{expect(normalizeVisualizations({background:'icosa',spikeAmount:100})).toMatchObject({background:'icosa',spikeAmount:2,cubeAnimation:'edges'});expect(normalizeVisualizations({cubeAnimation:'vertices',spikeAmount:-1})).toMatchObject({cubeAnimation:'vertices',spikeAmount:0});});

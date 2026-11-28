@@ -1,4 +1,4 @@
-export type ScopeStyle='xy'|'orbit'|'spiral'|'helix'|'rosette'|'torus'|'balls'|'waveform'|'cube'|'terrain';
+export type ScopeStyle='xy'|'orbit'|'spiral'|'helix'|'rosette'|'torus'|'balls'|'waveform'|'cube'|'terrain'|'icosa';
 /** Centered normalized coordinates: circular modes keep equal X/Y scale at any aspect ratio. */
 export function scopePoints(left:readonly number[],right:readonly number[],style:ScopeStyle,gain:number):{points:[number,number,number][];energy:number}{
  if(style==='cube'){const cube=cubeWaveforms(left,right,gain);return {points:cube.edges.flat(),energy:cube.energy};}
@@ -40,13 +40,13 @@ export function projectScope(points:readonly [number,number,number][],angle:numb
 
 export type ScopePoint=[number,number,number];
 /** Twelve unique cube edges, each its own triggered PCM trace with shared corner vertices. */
-export function cubeWaveforms(left:readonly number[],right:readonly number[],gain:number,cornerAmount=1,levels?:readonly number[]){
+export function cubeWaveforms(left:readonly number[],right:readonly number[],gain:number,cornerAmount=1,levels?:readonly number[],edgeWaveform=true){
  const wave=scopePoints(left,right,'waveform',gain),count=Math.min(left.length,right.length),clean=(v:number)=>Number.isFinite(v)?Math.max(-1,Math.min(1,v)):0,meanL=count?left.reduce((sum,v)=>sum+clean(v),0)/count:0,meanR=count?right.reduce((sum,v)=>sum+clean(v),0)/count:0;
  const movement=Number.isFinite(cornerAmount)?Math.max(0,Math.min(2,cornerAmount)):1,sensitivity=Number.isFinite(gain)?Math.max(.25,Math.min(3,gain)):1;
  const cornerLevels=Array.from({length:8},(_,i)=>{if(levels)return Math.tanh(Math.max(0,Math.min(1,levels[i]??0))*sensitivity);const start=Math.floor(i*count/8),end=Math.floor((i+1)*count/8);let sum=0;for(let j=start;j<end;j++)sum+=((clean(left[j])-meanL)**2+(clean(right[j])-meanR)**2)/2;return Math.tanh(Math.sqrt(sum/Math.max(1,end-start))*sensitivity*2);});
  const vertices:ScopePoint[]=cornerLevels.map((power,i)=>{const radius=.52+power*.16*movement;return [(i&1)?radius:-radius,(i&2)?radius:-radius,(i&4)?radius:-radius];});
  const pairs:[number,number][]=[];for(let i=0;i<8;i++)for(const bit of [1,2,4])if(!(i&bit))pairs.push([i,i|bit]);
- const edgeSamples=193;let amplitude=0;
+ const edgeSamples=edgeWaveform?193:2;let amplitude=0;
  const edges=pairs.map(([from,to])=>{const a=vertices[from],b=vertices[to],center=a.map((v,j)=>(v+b[j])/2),direction=b.map((v,j)=>v-a[j]),along=center.reduce((sum,v,j)=>sum+v*direction[j],0)/direction.reduce((sum,v)=>sum+v*v,0),perpendicular=center.map((v,j)=>v-along*direction[j]),length=Math.hypot(...perpendicular),normal=perpendicular.map(v=>v/length);
   return Array.from({length:edgeSamples},(_,i):ScopePoint=>{if(i===0)return [...a];if(i===edgeSamples-1)return [...b];const t=i/(edgeSamples-1),index=t*Math.max(0,wave.points.length-1),low=Math.floor(index),fraction=index-low,first=wave.points[low]?.[1]??0,second=wave.points[Math.min(low+1,wave.points.length-1)]?.[1]??0;
    const displacement=i===0||i===edgeSamples-1?0:(first+(second-first)*fraction)*.18*Math.sin(Math.PI*t);amplitude=Math.max(amplitude,Math.abs(displacement));

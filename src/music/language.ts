@@ -45,7 +45,7 @@ const en = {
   albumTracks: '{n} tracks', back: '← Back', tracks: 'Tracks', biographyUnavailable: 'No biography available yet.', readMore: 'Read more', readLess: 'Show less', albumDuration: '{minutes} min {seconds} sec',
   rotatePresets: 'Rotate every {seconds} seconds', holdPreset: 'Keep this preset',
   snow:'Snow Dots', rain:'Rain Dots', fireworks: 'Fireworks Dots', ripples: 'Water Ripple Dots', life: 'Conway’s Game of Life', circles: 'Pulse Dots', merge: 'Merging Dots', patternsStarting: 'Starting patterns…', patternsUnavailable: 'Audio capture unavailable — showing artwork. Switch background to retry.',
-  terrain:'3D audio terrain', cube:'3D waveform cube', torus: 'Donut helix', balls: 'Bouncing balls',
+  icosa:'Spiked icosahedron', terrain:'3D audio terrain', cube:'3D waveform cube', torus: 'Donut helix', balls: 'Bouncing balls',
   spiral: 'Spiral', helix: '3D helix', rosette: 'Rosette',
   waveform: 'Horizontal waveform', xy: 'Stereo X–Y', orbit: 'Orbit', scopeStarting: 'Starting oscilloscope…', scopeUnavailable: 'Audio capture unavailable — showing artwork. Switch background to retry.',
   radial: 'Radial spectrum', led: 'Retro LED', spectrum: 'Color spectrum', spectrumStarting: 'Starting spectrum analyzer…', spectrumUnavailable: 'Audio capture unavailable — showing artwork. Switch background to retry.', plain: 'Plain image', blurred: 'Blurred image', butterchurn: 'Butterchurn', nextPreset: 'Next preset', butterchurnStarting: 'Starting Butterchurn…', butterchurnUnavailable: 'Butterchurn unavailable — showing artwork. Switch background to retry.', reducedMotion: 'Reduced motion enabled — showing artwork', artistBackground: 'Artist background', albumBackground: 'Album background', artSource: 'Artist artwork: TheAudioDB', refreshArt: 'Refresh artist art', artOffline: 'Artist artwork unavailable — using album art', artFallback: 'Album art fallback · Artist artwork: TheAudioDB',
@@ -64,7 +64,7 @@ const en = {
 };
 const ja: Record<keyof typeof en, string> = {
   snow:'雪ドット', rain:'雨ドット', fireworks: '花火ドット', ripples: '水面波紋ドット', life: 'ライフゲーム', circles: 'パルスドット', merge: '融合ドット', patternsStarting: 'パターンを開始中…', patternsUnavailable: '音声を取得できません — アートを表示します。背景を切り替えて再試行してください。',
-  terrain:'3D音楽地形', cube:'3D波形キューブ', torus: 'ドーナツらせん', balls: 'バウンドボール',
+  icosa:'スパイク正二十面体', terrain:'3D音楽地形', cube:'3D波形キューブ', torus: 'ドーナツらせん', balls: 'バウンドボール',
   spiral: 'スパイラル', helix: '3Dらせん', rosette: 'ロゼット',
   waveform: '水平波形', xy: 'ステレオX–Y', orbit: 'オービット', scopeStarting: 'オシロスコープを起動中…', scopeUnavailable: '音声を取得できません — アートを表示します。背景を切り替えて再試行してください。',
   collectionsLabel: 'コレクション', collectionLabel: 'コレクション', addCollection: 'コレクションを追加',

@@ -73,3 +73,5 @@ Oscilloscope > 3D waveform cube draws the triggered PCM waveform along all twelv
 
 Oscilloscope > 3D audio terrain adds a spectral wireframe landscape with Travel through / Rotate motion. It shares scope speed, 3D motion toggle, color, glow, scale, zoom, trails, transitions and rotation selection.
 Cube corners breathe outward independently with eight smoothed frequency bands. Corner movement ranges 0%-200%; 0% keeps a rigid cube. All twelve waveform edges stay connected as corners move.
+
+Cube animation now chooses Edge waveform (rigid corners, waveform on twelve edges) or Vertex pulse (straight edges, music-driven moving corners). Spiked icosahedron adds a rotating regular icosahedral core with twelve independently animated five-sided vertex spikes, driven by frequency bands. Spike amount is adjustable 0%-200%; silence retracts spikes to the original solid.

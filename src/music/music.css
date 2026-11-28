@@ -344,3 +344,5 @@
 .music-controls-hidden.background-cube:not(.music-details-always) .music-now-content{opacity:0;transition:opacity 1s ease}
 
 .music-controls-hidden.background-terrain:not(.music-details-always) .music-now-content{opacity:0;transition:opacity 1s ease}
+
+.music-controls-hidden.background-icosa:not(.music-details-always) .music-now-content{opacity:0;transition:opacity 1s ease}
