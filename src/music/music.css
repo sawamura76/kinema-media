@@ -340,3 +340,7 @@
 .music-favorite-tile .music-favorite-heart.focused{outline:var(--focus-ring) solid white;outline-offset:2px}
 .music-favorite-error{display:block;color:#ffb4bd;font-size:.8rem;max-width:20rem;overflow-wrap:anywhere}
 .music-favorites-list>h2{font-size:1.2rem;margin:1.5rem 0 1rem}
+
+.music-controls-hidden.background-cube:not(.music-details-always) .music-now-content{opacity:0;transition:opacity 1s ease}
+
+.music-controls-hidden.background-terrain:not(.music-details-always) .music-now-content{opacity:0;transition:opacity 1s ease}

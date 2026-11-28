@@ -68,3 +68,8 @@ Snow amount and Rain amount now save independently, both 10%-300%. Existing shar
 Windows controllers: direct XInput polling supports X-mode devices even when WebView2 does not expose them. Settings > Navigation & controls offers Automatic / Windows direct / Browser and detected-controller/last-input status. All connected controllers in the chosen input path are read; duplicate buttons are combined. Input remains focused-app-only.
 
 Library title/sort rows now share a sticky blurred header attached below the main menu, with matching placement across Music, Movies, TV and Games. Handheld headers have safe horizontal padding and wrap sorting below the title/Queue row. Music adds controller-accessible artist/album/song hearts and a Favorites sidebar list; favorites save in the library database and library backups.
+
+Oscilloscope > 3D waveform cube draws the triggered PCM waveform along all twelve independent edges, keeping the eight corners joined. Silent audio leaves a straight wireframe cube. Supports slow 3D rotation, fixed perspective with rotation off, color/glow/trails/grid/scale/zoom and existing crossfades and song/timer cycling.
+
+Oscilloscope > 3D audio terrain adds a spectral wireframe landscape with Travel through / Rotate motion. It shares scope speed, 3D motion toggle, color, glow, scale, zoom, trails, transitions and rotation selection.
+Cube corners breathe outward independently with eight smoothed frequency bands. Corner movement ranges 0%-200%; 0% keeps a rigid cube. All twelve waveform edges stay connected as corners move.
