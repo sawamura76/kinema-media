@@ -44,7 +44,7 @@ export function cubeWaveforms(left:readonly number[],right:readonly number[],gai
  const wave=scopePoints(left,right,'waveform',gain),count=Math.min(left.length,right.length),clean=(v:number)=>Number.isFinite(v)?Math.max(-1,Math.min(1,v)):0,meanL=count?left.reduce((sum,v)=>sum+clean(v),0)/count:0,meanR=count?right.reduce((sum,v)=>sum+clean(v),0)/count:0;
  const movement=Number.isFinite(cornerAmount)?Math.max(0,Math.min(2,cornerAmount)):1,sensitivity=Number.isFinite(gain)?Math.max(.25,Math.min(3,gain)):1;
  const cornerLevels=Array.from({length:8},(_,i)=>{if(levels)return Math.tanh(Math.max(0,Math.min(1,levels[i]??0))*sensitivity);const start=Math.floor(i*count/8),end=Math.floor((i+1)*count/8);let sum=0;for(let j=start;j<end;j++)sum+=((clean(left[j])-meanL)**2+(clean(right[j])-meanR)**2)/2;return Math.tanh(Math.sqrt(sum/Math.max(1,end-start))*sensitivity*2);});
- const vertices:ScopePoint[]=cornerLevels.map((power,i)=>{const radius=.52+power*.16*movement;return [(i&1)?radius:-radius,(i&2)?radius:-radius,(i&4)?radius:-radius];});
+ const vertices:ScopePoint[]=cornerLevels.map((power,i)=>{const radius=.52+power*.48*movement;return [(i&1)?radius:-radius,(i&2)?radius:-radius,(i&4)?radius:-radius];});
  const pairs:[number,number][]=[];for(let i=0;i<8;i++)for(const bit of [1,2,4])if(!(i&bit))pairs.push([i,i|bit]);
  const edgeSamples=edgeWaveform?193:2;let amplitude=0;
  const edges=pairs.map(([from,to])=>{const a=vertices[from],b=vertices[to],center=a.map((v,j)=>(v+b[j])/2),direction=b.map((v,j)=>v-a[j]),along=center.reduce((sum,v,j)=>sum+v*direction[j],0)/direction.reduce((sum,v)=>sum+v*v,0),perpendicular=center.map((v,j)=>v-along*direction[j]),length=Math.hypot(...perpendicular),normal=perpendicular.map(v=>v/length);
@@ -52,5 +52,5 @@ export function cubeWaveforms(left:readonly number[],right:readonly number[],gai
    const displacement=i===0||i===edgeSamples-1?0:(first+(second-first)*fraction)*.18*Math.sin(Math.PI*t);amplitude=Math.max(amplitude,Math.abs(displacement));
    return a.map((v,j)=>v+(b[j]-v)*t+normal[j]*displacement) as ScopePoint;
   });
- });return {edges,edgeSamples,energy:wave.energy,amplitude,cornerMotion:Math.max(...cornerLevels)*.16*movement};
+ });return {edges,edgeSamples,energy:wave.energy,amplitude,cornerMotion:Math.max(...cornerLevels)*.48*movement};
 }

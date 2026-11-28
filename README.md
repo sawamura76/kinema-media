@@ -75,3 +75,5 @@ Oscilloscope > 3D audio terrain adds a spectral wireframe landscape with Travel 
 Cube corners breathe outward independently with eight smoothed frequency bands. Corner movement ranges 0%-200%; 0% keeps a rigid cube. All twelve waveform edges stay connected as corners move.
 
 Cube animation now chooses Edge waveform (rigid corners, waveform on twelve edges) or Vertex pulse (straight edges, music-driven moving corners). Spiked icosahedron adds a rotating regular icosahedral core with twelve independently animated five-sided vertex spikes, driven by frequency bands. Spike amount is adjustable 0%-200%; silence retracts spikes to the original solid.
+
+Cube vertex movement is now three times stronger at the same slider setting; Edge waveform stays rigid. The former spiked icosahedron is now Displaced sphere: a shared 642-vertex / 1280-triangle mesh with smooth spatial audio displacement, shaded facets and a front-facing wire overlay. Surface displacement reuses the saved amount; silence and 0% restore a round sphere.

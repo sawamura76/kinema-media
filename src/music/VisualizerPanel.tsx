@@ -97,7 +97,7 @@ export default function VisualizerPanel({ preset, onPreset, onNext, onClose }: {
     </>}
     {category === 'scope' && <>
       {settings.background==='cube'&&<ChoiceRow label={ja?'キューブの動き':'Cube animation'} value={settings.cubeAnimation} choices={[{value:'edges',label:ja?'辺の波形':'Edge waveform'},{value:'vertices',label:ja?'頂点のパルス':'Vertex pulse'}]} onChange={v=>setVisualizationSettings({cubeAnimation:v as typeof settings.cubeAnimation})}/>}
-      {settings.background==='icosa'&&<ScopeSlider label={ja?'スパイクの長さ':'Spike amount'} value={settings.spikeAmount} min={0} max={2} step={.1} onChange={spikeAmount=>setVisualizationSettings({spikeAmount})}/>}
+      {settings.background==='icosa'&&<ScopeSlider label={ja?'表面の変位':'Surface displacement'} value={settings.spikeAmount} min={0} max={2} step={.1} onChange={spikeAmount=>setVisualizationSettings({spikeAmount})}/>}
       {settings.background==='cube'&&settings.cubeAnimation==='vertices'&&<ScopeSlider label={ja?'頂点の動き':'Corner movement'} value={settings.cubeCornerAmount} min={0} max={2} step={.1} onChange={cubeCornerAmount=>setVisualizationSettings({cubeCornerAmount})}/>}
       {settings.background==='terrain'&&<ChoiceRow label={ja?'地形の動き':'Terrain motion'} value={settings.terrainMotion} choices={[{value:'travel',label:ja?'前進':'Travel through'},{value:'rotate',label:ja?'回転':'Rotate'}]} onChange={v=>setVisualizationSettings({terrainMotion:v as typeof settings.terrainMotion})}/>}
       {settings.background==='balls'&&<ScopeSlider label={ja?'ボールの上限':'Maximum balls'} value={settings.scopeBallLimit} min={1} max={32} step={1} format="number" onChange={(scopeBallLimit)=>setVisualizationSettings({scopeBallLimit})}/>}
