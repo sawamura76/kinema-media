@@ -57,3 +57,6 @@ The portable output is `dist-app`. Supply optional service credentials locally; 
 Windows is the tested fork target. Upstream Linux/Android code is retained but this combined fork has not been validated on that hardware. Our separate experimental Android music build is not part of this release. HDMI-CEC passthrough is not implemented.
 
 See [integration notes](docs/UPSTREAM-MERGE.md), [upstream history](docs/HISTORY.md), LICENSE, NOTICE.md, and BUTTERCHURN-LICENSES.txt.
+
+Snow Dots and Rain Dots share the Dots grid, palettes and effect timing with Fireworks and Ripples. All seven Patterns share grid presets (Large/Medium/Fine/Dense) and custom columns, available in the visualizer panel and Settings.
+Shared Dots motion speed (0.5x-2x) adjusts animation and fades across all seven modes without changing music playback.

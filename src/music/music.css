@@ -286,7 +286,7 @@
 .scope-slider input {grid-column:1/-1;width:100%;accent-color:#b79aff;min-height:32px;}
 .music-controls-hidden:is(.background-torus,.background-balls) .music-now-content {opacity:0;transition:opacity 1s ease;}
 
-.music-controls-hidden:is(.background-life,.background-circles,.background-merge,.background-fireworks,.background-ripples) .music-now-content {opacity:0;transition:opacity 1s ease;}
+.music-controls-hidden:is(.background-life,.background-circles,.background-merge,.background-fireworks,.background-ripples,.background-snow,.background-rain) .music-now-content {opacity:0;transition:opacity 1s ease;}
 
 .music-now-playing.music-details-always .music-now-content{opacity:1;transition:opacity .3s ease}
 .music-now-playing.details-size-small{--music-details-scale:.45}

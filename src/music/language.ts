@@ -44,7 +44,7 @@ const en = {
   tagReleaseMismatch: "This release could not be aligned with the selected tracks. Choose the edition with the same tracks or edit the tags directly.",
   albumTracks: '{n} tracks', back: '← Back', tracks: 'Tracks', biographyUnavailable: 'No biography available yet.', readMore: 'Read more', readLess: 'Show less', albumDuration: '{minutes} min {seconds} sec',
   rotatePresets: 'Rotate every {seconds} seconds', holdPreset: 'Keep this preset',
-  fireworks: 'Fireworks Dots', ripples: 'Water Ripple Dots', life: 'Conway’s Game of Life', circles: 'Pulse Dots', merge: 'Merging Dots', patternsStarting: 'Starting patterns…', patternsUnavailable: 'Audio capture unavailable — showing artwork. Switch background to retry.',
+  snow:'Snow Dots', rain:'Rain Dots', fireworks: 'Fireworks Dots', ripples: 'Water Ripple Dots', life: 'Conway’s Game of Life', circles: 'Pulse Dots', merge: 'Merging Dots', patternsStarting: 'Starting patterns…', patternsUnavailable: 'Audio capture unavailable — showing artwork. Switch background to retry.',
   torus: 'Donut helix', balls: 'Bouncing balls',
   spiral: 'Spiral', helix: '3D helix', rosette: 'Rosette',
   waveform: 'Horizontal waveform', xy: 'Stereo X–Y', orbit: 'Orbit', scopeStarting: 'Starting oscilloscope…', scopeUnavailable: 'Audio capture unavailable — showing artwork. Switch background to retry.',
@@ -63,7 +63,7 @@ const en = {
   openNowPlaying: 'Open full-screen music', exitNowPlaying: 'Exit full-screen music', artist: 'Artist', track: 'Track', visualizer: 'Background',
 };
 const ja: Record<keyof typeof en, string> = {
-  fireworks: '花火ドット', ripples: '水面波紋ドット', life: 'ライフゲーム', circles: 'パルスドット', merge: '融合ドット', patternsStarting: 'パターンを開始中…', patternsUnavailable: '音声を取得できません — アートを表示します。背景を切り替えて再試行してください。',
+  snow:'雪ドット', rain:'雨ドット', fireworks: '花火ドット', ripples: '水面波紋ドット', life: 'ライフゲーム', circles: 'パルスドット', merge: '融合ドット', patternsStarting: 'パターンを開始中…', patternsUnavailable: '音声を取得できません — アートを表示します。背景を切り替えて再試行してください。',
   torus: 'ドーナツらせん', balls: 'バウンドボール',
   spiral: 'スパイラル', helix: '3Dらせん', rosette: 'ロゼット',
   waveform: '水平波形', xy: 'ステレオX–Y', orbit: 'オービット', scopeStarting: 'オシロスコープを起動中…', scopeUnavailable: '音声を取得できません — アートを表示します。背景を切り替えて再試行してください。',

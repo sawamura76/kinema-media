@@ -9,7 +9,8 @@ export function seedLife(columns:number,rows:number,random:()=>number=Math.rando
 export function circleEnvelopes(previous:readonly number[],input:readonly number[],dt:number,fade:number,count=24):number[]{return Array.from({length:count},(_,index)=>{const value=previous[index]??0,target=Math.max(0,Math.min(1,input[index]??0)),time=target>value?.07:Math.max(.1,fade);return value+(target-value)*(1-Math.exp(-Math.max(0,dt)/time));});}
 
 /** Preserve the original circle radius, adding rows and columns to use the viewport. */
-export function circleLayout(width:number,height:number){
+export function circleLayout(width:number,height:number,gridColumns?:number){
+ if(gridColumns!==undefined){const columns=Math.max(8,Math.min(96,Math.round(gridColumns))),rows=Math.max(3,Math.round(columns*height/width));return {columns,rows,count:columns*rows,stepX:width/columns,stepY:height/rows,radius:Math.min(width/columns,height/rows)*.43};}
  const radius=Math.min(width*.9/6,height*.84/4)*.43;
  const columns=Math.max(1,Math.floor(width/(radius*2.1))),rows=Math.max(1,Math.floor(height/(radius*2.1)));
  return {radius,columns,rows,count:columns*rows,stepX:width/columns,stepY:height/rows};
@@ -19,7 +20,7 @@ export function circleBands(bins:Float64Array,count:number,floorDb=-66){
  const end=Math.min(bins.length,Math.floor(18000*1024/44100)+1),edges=[1];
  const total=Math.max(1,Math.min(count,end-1));
  for(let i=1;i<=total;i++)edges.push(Math.min(end-(total-i),Math.max(edges[i-1]+1,Math.round(end**(i/total)))));
- return Array.from({length:count},(_,index)=>{const i=Math.min(index,total-1),start=edges[i],stop=edges[i+1];let peak=0;for(let bin=start;bin<stop;bin++)peak=Math.max(peak,bins[bin]??0);return {amplitude:peak,frequency:(start+stop-1)/2*44100/1024,low:start,high:stop,level:Math.max(0,Math.min(1,(20*Math.log10(Math.max(1e-9,peak))-floorDb)/-floorDb))};});
+ return Array.from({length:count},(_,index)=>{const i=index%total,start=edges[i],stop=edges[i+1];let peak=0;for(let bin=start;bin<stop;bin++)peak=Math.max(peak,bins[bin]??0);return {amplitude:peak,frequency:(start+stop-1)/2*44100/1024,low:start,high:stop,level:Math.max(0,Math.min(1,(20*Math.log10(Math.max(1e-9,peak))-floorDb)/-floorDb))};});
 }
 export function circleHue(index:number,count:number,level:number,palette:'colorful'|'green'|'warm'){
  const base=palette==='warm'?10+index/Math.max(1,count-1)*35:palette==='green'?100+index/Math.max(1,count-1)*50:index/Math.max(1,count)*360;
