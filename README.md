@@ -77,3 +77,5 @@ Cube corners breathe outward independently with eight smoothed frequency bands. 
 Cube animation now chooses Edge waveform (rigid corners, waveform on twelve edges) or Vertex pulse (straight edges, music-driven moving corners). Spiked icosahedron adds a rotating regular icosahedral core with twelve independently animated five-sided vertex spikes, driven by frequency bands. Spike amount is adjustable 0%-200%; silence retracts spikes to the original solid.
 
 Cube vertex movement is now three times stronger at the same slider setting; Edge waveform stays rigid. The former spiked icosahedron is now Displaced sphere: a shared 642-vertex / 1280-triangle mesh with smooth spatial audio displacement, shaded facets and a front-facing wire overlay. Surface displacement reuses the saved amount; silence and 0% restore a round sphere.
+
+Terrain travelling camera has fixed clearance above the maximum permitted music-driven peak, preventing flight into the mesh during loud/full-band passages without camera bobbing. Rotate view is unchanged.
