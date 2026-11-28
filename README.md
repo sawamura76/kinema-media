@@ -64,3 +64,5 @@ Shared Dots motion speed (0.5x-2x) adjusts animation and fades across all seven 
 Snow / Rain amount is shared and saved, 10%-300% (100% original amount). It adjusts initial fill, automatic precipitation and beat bursts; lowering it thins existing drops/flakes immediately. Available in the weather Visualizer panel and Settings > Visualizations.
 
 Snow amount and Rain amount now save independently, both 10%-300%. Existing shared weather amount initializes both once. The weather panel shows the active effect’s slider; Settings shows both.
+
+Windows controllers: direct XInput polling supports X-mode devices even when WebView2 does not expose them. Settings > Navigation & controls offers Automatic / Windows direct / Browser and detected-controller/last-input status. All connected controllers in the chosen input path are read; duplicate buttons are combined. Input remains focused-app-only.

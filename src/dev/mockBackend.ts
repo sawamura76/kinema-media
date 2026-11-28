@@ -2603,6 +2603,7 @@ const handlers: Record<string, Handler> = {
     return 'The proxy works: TMDB answered through it.';
   },
   fetch_remote_image: () => new Uint8Array([137, 80, 78, 71]).buffer,
+  controller_states: () => JSON.parse(localStorage.getItem('kinemaMockControllers') || '[]'),
   provider_status: () => [['tvmaze', true], ['omdb', false], ['tmdb', true]],
   // Deliberately silent: devlog forwards console.* here, so logging from this
   // handler would recurse.

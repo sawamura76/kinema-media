@@ -1,3 +1,5 @@
+import {invoke} from '@tauri-apps/api/core';
+import {controllerSource,publishControllerStatus,controllerActions} from './controllerState';
 import { useEffect } from 'react';
 
 /** Standard Xbox layout, which the Ally exposes in Gamepad mode. */
@@ -18,32 +20,35 @@ export function gamepadKeys(buttons: boolean[], axes: readonly number[]): string
   return keys;
 }
 
-/** Feed the same navigation path as a keyboard; only while this app has focus. */
+export interface ControllerReading {id?:string;connected:boolean;mapping:string;axes:readonly number[];buttons:readonly {pressed:boolean;value?:number}[]}
+export function controllerKeys(pads:readonly (ControllerReading|null)[]):string[]{return [...new Set(pads.filter((p):p is ControllerReading=>!!p?.connected&&p.mapping==='standard').flatMap(p=>gamepadKeys(p.buttons.map(b=>b.pressed||(b.value??0)>.5),p.axes)))];}
+/** Keyboard navigation while focused; Windows input bypasses WebView controller visibility. */
 export function useGamepadNavigation() {
-  useEffect(() => {
-    let frame = 0;
-    const held = new Map<string, { since: number; last: number }>();
-    const poll = (now: number) => {
-      const pad = document.hasFocus() ? [...(navigator.getGamepads?.() ?? [])].find((p) => p?.connected && p.mapping === 'standard') : null;
-      // Both sticks wake the stage; ignore small controller drift.
-      if (pad && (pad.axes.some((axis) => Math.abs(axis) > 0.25) || pad.buttons.some((button) => button.pressed))) {
-        window.dispatchEvent(new Event('kinema-gamepad-activity'));
-      }
-      const keys = pad ? gamepadKeys(pad.buttons.map((b) => b.pressed), pad.axes) : [];
-      for (const key of held.keys()) if (!keys.includes(key)) held.delete(key);
-      for (const key of keys) {
-        const old = held.get(key);
-        const repeat = !!old;
-        // Confirm/back never repeat; held arrows have a normal initial delay.
-        if (old && (!key.startsWith('Arrow') || now - old.since < 400 || now - old.last < 150)) continue;
-        held.set(key, { since: old?.since ?? now, last: now });
-        const target = document.activeElement ?? window;
-        target.dispatchEvent(new KeyboardEvent('keydown', { key, code: key === ' ' ? 'Space' : key, bubbles: true, cancelable: true, repeat }));
-        target.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true }));
-      }
-      frame = requestAnimationFrame(poll);
-    };
-    frame = requestAnimationFrame(poll);
-    return () => cancelAnimationFrame(frame);
-  }, []);
+ useEffect(()=>{
+  let frame=0,alive=true,pending=false,lastNative=-Infinity,nativePads:ControllerReading[]=[],nativeError='',lastInput='None yet',lastSource='',handoffUntil=0,nativeChecked=false;
+  const held=new Map<string,{since:number;last:number}>();
+  const poll=(now:number)=>{
+   if(!alive)return;
+   const focused=document.hasFocus(),mode=controllerSource();
+   let browserPads:(ControllerReading|null)[]=[],browserError='';
+   if(focused){try{browserPads=[...(navigator.getGamepads?.()??[])];}catch{browserError='Browser controller access is unavailable.';}}
+   if(!focused){nativePads=[];held.clear();}
+   if(focused&&mode!=='browser'&&!pending&&now-lastNative>=(nativePads.length?33:250)){pending=true;lastNative=now;void invoke<ControllerReading[]>('controller_states').then(pads=>{if(alive&&document.hasFocus()){nativePads=pads;nativeError='';nativeChecked=true;}}).catch(()=>{nativePads=[];nativeError='Windows controller input unavailable.';nativeChecked=true;}).finally(()=>{pending=false;});}
+   const useNative=mode==='windows'||mode==='auto'&&nativePads.length>0;
+   const pads=focused&&(mode==='browser'||nativeChecked)?(useNative?nativePads:browserPads):[],keys=controllerKeys(pads),source=useNative?'Windows direct input':'Browser input';
+   // Switching sources must not turn the same held button into a second press.
+   if(source!==lastSource){handoffUntil=now+100;lastSource=source;}
+   if(pads.some(p=>p?.connected&&(p.axes.some(a=>Math.abs(a)>.25)||p.buttons.some(b=>b.pressed||(b.value??0)>.5))))window.dispatchEvent(new Event('kinema-gamepad-activity'));
+   for(const key of held.keys())if(!keys.includes(key)&&now>=handoffUntil)held.delete(key);
+   for(const key of keys){const old=held.get(key),repeat=!!old;if(old&&(!key.startsWith('Arrow')||now-old.since<400||now-old.last<150))continue;
+    held.set(key,{since:old?.since??now,last:now});lastInput=controllerActions[key]??key;
+    const target=document.activeElement??window;
+    target.dispatchEvent(new KeyboardEvent('keydown',{key,code:key,bubbles:true,cancelable:true,repeat}));target.dispatchEvent(new KeyboardEvent('keyup',{key,bubbles:true}));
+   }
+   publishControllerStatus({devices:pads.filter(p=>p?.connected&&p.mapping==='standard').map(p=>p!.id||'Game controller'),unsupported:browserPads.filter(p=>p?.connected&&p.mapping!=='standard').map(p=>p!.id||'Unmapped controller'),source,lastInput,focused,error:mode==='windows'?nativeError:!useNative?browserError:''});
+   frame=requestAnimationFrame(poll);
+  };
+  frame=requestAnimationFrame(poll);
+  return()=>{alive=false;cancelAnimationFrame(frame);};
+ },[]);
 }

@@ -3,6 +3,7 @@ mod applog;
 mod fetched_online;
 mod aspect;
 mod collections;
+mod controller;
 mod audio_reserve;
 mod capabilities;
 mod artwork;
@@ -468,6 +469,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            controller::controller_states,
             music_art::music_artist_art,
             album_art::music_find_album_art,
             album_art::music_find_artist_art,
