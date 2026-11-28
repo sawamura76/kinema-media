@@ -4,7 +4,7 @@ import { presets } from './butterchurnPresets';
 
 export const SCOPE_MODES = ['xy', 'orbit','spiral','helix','rosette','torus','balls','waveform','cube','terrain','icosa'] as const;
 export const PATTERN_MODES=['life','circles','merge','fireworks','ripples','snow','rain'] as const;
-export const ART_MODES = ['plain', 'blurred'] as const;
+export const ART_MODES = ['plain', 'blurred', 'collage'] as const;
 export const SPECTRUM_MODES = ['radial', 'led', 'spectrum'] as const;
 
 export interface ScopeView {scale:number;zoom:number}
@@ -13,6 +13,7 @@ export type VisualizerQuality = 'battery' | 'balanced' | 'high';
 export interface VisualizationSettings {
   mediaSources: { id: string; name: string; kind: 'images' | 'video'; path: string }[];
   mediaSource: string;
+  artBlur:number;collageSize:number;collageLayers:number;collageTiming:'beat'|'ambient'|'both';collageSeconds:number;collageSensitivity:number;
   slideshowSeconds: number; presetSeconds: number; imageFadeSeconds: number;
   presetBlendSeconds: number; controlsSeconds: number; quality: VisualizerQuality;
   keepDetailsVisible:boolean; detailsSize:'small'|'medium'|'large'; songCycleCategories:string[];
@@ -23,7 +24,7 @@ export interface VisualizationSettings {
   dotPalette:DotPalette; customDotPalettes:CustomDotPalette[];
   patternModes:string[]; patternRotate:boolean; patternSeconds:number; patternSensitivity:number; patternPalette:'colorful'|'green'|'warm'; mergePalette:'analogous'|'complementary'|'green'|'warm'; patternMusic:boolean; lifeColumns:number; lifeSpeed:number; circleFadeSeconds:number; circleLabels:boolean;
   cubeAnimation:'edges'|'vertices'; spikeAmount:number; cubeCornerAmount:number; terrainMotion:'travel'|'rotate'; scopeBallLimit: number; scopeScale: number; scopeZoom: number; scopeFadeSeconds: number; scopeLookVersion: number; scopeModes: string[]; scopeRotate: boolean; scopeSeconds: number; scopeSensitivity: number; scopeTrail: number; scopeGlow: boolean; scopeGrid: boolean; scope3d: boolean; scopeSpeed: number; scopeColor: 'teal' | 'green' | 'amber';
-  rotate: boolean; background: 'plain' | 'blurred' | 'butterchurn' | 'radial' | 'led' | 'spectrum' | 'xy' | 'orbit' | 'spiral' | 'helix' | 'rosette' | 'torus' | 'balls' | 'waveform' | 'cube' | 'terrain' | 'icosa' | 'life' | 'circles' | 'merge' | 'fireworks' | 'ripples' | 'snow' | 'rain';
+  rotate: boolean; background: 'plain' | 'blurred' | 'collage' | 'butterchurn' | 'radial' | 'led' | 'spectrum' | 'xy' | 'orbit' | 'spiral' | 'helix' | 'rosette' | 'torus' | 'balls' | 'waveform' | 'cube' | 'terrain' | 'icosa' | 'life' | 'circles' | 'merge' | 'fireworks' | 'ripples' | 'snow' | 'rain';
   artistArt: boolean; showDetails: boolean; imageFit: 'fill' | 'fit';
   artRotate: boolean; spectrumRotate: boolean; spectrumSeconds: number;
   artModes: string[]; spectrumModes: string[]; presetNames: string[];
@@ -38,6 +39,7 @@ export const DEFAULT_VISUALIZATIONS: VisualizationSettings = {
   dotPalette:'analogous',customDotPalettes:[],
   patternModes:[...PATTERN_MODES],patternRotate:false,patternSeconds:30,patternSensitivity:1,patternPalette:'colorful',mergePalette:'analogous',patternMusic:true,lifeColumns:72,lifeSpeed:8,circleFadeSeconds:.6,circleLabels:false,
   cubeAnimation:'edges',spikeAmount:1,cubeCornerAmount:1,terrainMotion:'travel',scopeBallLimit: 12, scopeScale: 1, scopeZoom: 1, scopeFadeSeconds: 2, scopeLookVersion: 2, scopeModes: [...SCOPE_MODES], scopeRotate: false, scopeSeconds: 30, scopeSensitivity: 1, scopeTrail: .3, scopeGlow: true, scopeGrid: true, scope3d: true, scopeSpeed: .15, scopeColor: 'teal',
+  artBlur:40,collageSize:.3,collageLayers:80,collageTiming:'beat',collageSeconds:.75,collageSensitivity:1,
   mediaSources: [], mediaSource: 'collection',
   slideshowSeconds: 15, presetSeconds: 30, imageFadeSeconds: 2, presetBlendSeconds: 2,
   controlsSeconds: 10, quality: 'balanced', rotate: true, background: 'blurred',
@@ -62,6 +64,7 @@ export function normalizeVisualizations(input: Partial<VisualizationSettings>): 
   const number = (n: number, fallback: number, min: number, max: number) => typeof n === 'number' && Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
   value.mediaSources = Array.isArray(value.mediaSources) ? value.mediaSources.filter((item) => item && typeof item.id === 'string' && typeof item.name === 'string' && typeof item.path === 'string' && ['images', 'video'].includes(item.kind)).slice(0, 100) : [];
   if (!['collection', 'artist', 'album', ...value.mediaSources.map((item) => item.id)].includes(value.mediaSource)) value.mediaSource = 'collection';
+  value.artBlur=number(value.artBlur,40,0,80);value.collageSize=number(value.collageSize,.3,.12,.6);value.collageLayers=Math.round(number(value.collageLayers,80,10,160));value.collageSeconds=number(value.collageSeconds,.75,.2,5);value.collageSensitivity=number(value.collageSensitivity,1,.5,3);if(!['beat','ambient','both'].includes(value.collageTiming))value.collageTiming='beat';
   value.slideshowSeconds = number(value.slideshowSeconds, 15, 5, 300);
   value.presetSeconds = number(value.presetSeconds, 30, 10, 300);
   value.imageFadeSeconds = number(value.imageFadeSeconds, 2, 0, Math.min(5, value.slideshowSeconds / 2));
@@ -116,7 +119,7 @@ export function normalizeVisualizations(input: Partial<VisualizationSettings>): 
   value.spectrumModes = selection(value.spectrumModes, SPECTRUM_MODES);
   value.presetNames = selection(value.presetNames, presets.map((p) => p.name));
   if (!['battery', 'balanced', 'high'].includes(value.quality)) value.quality = 'balanced';
-  if (!['plain', 'blurred', 'butterchurn', 'radial', 'led', 'spectrum','xy','orbit','spiral','helix','rosette','torus','balls','waveform','cube','terrain','icosa','life','circles','merge','fireworks','ripples','snow','rain'].includes(value.background)) value.background = 'blurred';
+  if (!['plain', 'blurred', 'collage', 'butterchurn', 'radial', 'led', 'spectrum','xy','orbit','spiral','helix','rosette','torus','balls','waveform','cube','terrain','icosa','life','circles','merge','fireworks','ripples','snow','rain'].includes(value.background)) value.background = 'blurred';
   if (!['fill', 'fit'].includes(value.imageFit)) value.imageFit = 'fill';
   for (const key of ['rotate', 'artistArt', 'showDetails', 'artRotate', 'spectrumRotate','scopeRotate','scopeGlow','scopeGrid','scope3d','patternRotate','patternMusic','circleLabels'] as const) if (typeof value[key] !== 'boolean') value[key] = DEFAULT_VISUALIZATIONS[key];
   return value;

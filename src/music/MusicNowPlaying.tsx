@@ -1,3 +1,5 @@
+import StickerCollage from './StickerCollage';
+import type {CSSProperties} from 'react';
 import { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { convertFileSrc } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
@@ -63,10 +65,10 @@ export default function MusicNowPlaying({ player, onClose, onQueue, onAlbum, sus
     return index;
   });
   useEffect(() => {
-    if (suspended || !settings.artRotate || hidden || !player.active || player.paused || !['plain', 'blurred'].includes(background)) return;
+    if (suspended || !settings.artRotate || hidden || !player.active || player.paused || !['plain', 'blurred', 'collage'].includes(background)) return;
     const timer = window.setInterval(() => {
       if (gallery.length > 1) setSlide((current) => ({ key: galleryKey, index: current.key === galleryKey ? (current.index + 1) % gallery.length : 1 }));
-      if (settings.artModes.length > 1) setVisualizationSettings({ background: settings.artModes[(settings.artModes.indexOf(background) + 1) % settings.artModes.length] as 'plain' | 'blurred' });
+      if (settings.artModes.length > 1) setVisualizationSettings({ background: settings.artModes[(settings.artModes.indexOf(background) + 1) % settings.artModes.length] as 'plain' | 'blurred' | 'collage' });
     }, settings.slideshowSeconds * 1000);
     return () => window.clearInterval(timer);
   }, [galleryKey, gallery.length, hidden, player.active, player.paused, background, settings.slideshowSeconds, settings.artRotate, settings.artModes, suspended]);
@@ -121,7 +123,7 @@ export default function MusicNowPlaying({ player, onClose, onQueue, onAlbum, sus
     if(!player.active||player.loading||!track)return;
     if(previousSong.current===player.playbackId)return;
     let live=true;queueMicrotask(()=>{if(!live)return;previousSong.current=player.playbackId;
-    const category=background==='butterchurn'?'butterchurn':['plain','blurred'].includes(background)?'art':['life','circles','merge','fireworks','ripples','snow','rain'].includes(background)?'patterns':['xy','orbit','spiral','helix','rosette','torus','balls','waveform','cube','terrain','icosa'].includes(background)?'scope':'spectrum';
+    const category=background==='butterchurn'?'butterchurn':['plain','blurred','collage'].includes(background)?'art':['life','circles','merge','fireworks','ripples','snow','rain'].includes(background)?'patterns':['xy','orbit','spiral','helix','rosette','torus','balls','waveform','cube','terrain','icosa'].includes(background)?'scope':'spectrum';
     if(!settings.songCycleCategories.includes(category))return;
     if(category==='butterchurn'){setPreset(index=>{for(let step=1;step<=presets.length;step++){const next=(index+step)%presets.length;if(settings.presetNames.includes(presets[next].name))return next;}return index;});return;}
     const modes=category==='art'?settings.artModes:category==='patterns'?settings.patternModes:category==='scope'?settings.scopeModes:settings.spectrumModes;
@@ -129,12 +131,13 @@ export default function MusicNowPlaying({ player, onClose, onQueue, onAlbum, sus
     if(category==='art'&&gallery.length>1)setSlide(current=>({key:galleryKey,index:current.key===galleryKey?(current.index+1)%gallery.length:1}));
     });return()=>{live=false;};
   },[player.playbackId,player.active,player.loading,track,background,settings,gallery.length,galleryKey]);
-  return <FocusScreen keys={controlsVisible && !suspended}><Landing /><main className={`music-now-playing background-${background}${settings.imageFit === 'fit' ? ' music-art-fit' : ''}${controlsVisible ? '' : ' music-controls-hidden'}${settings.keepDetailsVisible?' music-details-always':''} details-size-${settings.detailsSize}`} lang={language} data-paused={player.paused || !player.active || hidden || suspended ? 'true' : 'false'}>
+  return <FocusScreen keys={controlsVisible && !suspended}><Landing /><main className={`music-now-playing background-${background}${settings.imageFit === 'fit' ? ' music-art-fit' : ''}${controlsVisible ? '' : ' music-controls-hidden'}${settings.keepDetailsVisible?' music-details-always':''} details-size-${settings.detailsSize}`} lang={language} style={{'--art-blur':`${settings.artBlur}px`} as CSSProperties} data-paused={player.paused || !player.active || hidden || suspended ? 'true' : 'false'}>
     <div className="music-now-backdrop" aria-hidden="true">
       {gallery.map((path, index) => (
         index === slideIndex || index === (slideIndex + 1) % gallery.length || index === (slideIndex + gallery.length - 1) % gallery.length
       ) ? <img className={index === slideIndex ? 'music-slide current' : 'music-slide'} key={path} src={convertFileSrc(path)} style={{ transitionDuration: `${settings.imageFadeSeconds}s`, objectFit: settings.imageFit === 'fit' ? 'contain' : 'cover' }} alt="" /> : null)}
     </div>
+    {background==='collage'&&<StickerCollage key={galleryKey} images={gallery} running={player.active&&!player.paused&&!player.loading&&!hidden&&!suspended}/>}
     {(background==='life'||background==='circles'||background==='merge'||background==='fireworks'||background==='ripples'||background==='snow'||background==='rain')&&<LivingPatterns running={player.active&&!player.paused&&!player.loading&&!hidden&&!suspended} style={background} artwork={track?.artwork??null}/>}
     {(background==='xy'||background==='orbit'||background==='spiral'||background==='helix'||background==='rosette'||background==='torus'||background==='balls'||background==='waveform'||background==='cube'||background==='terrain'||background==='icosa')&&<Oscilloscope running={player.active&&!player.paused&&!player.loading&&!hidden&&!suspended} style={background}/>}
     {background === 'butterchurn' && <Butterchurn running={player.active && !player.paused && !player.loading && !hidden && !suspended} preset={preset} rotate={rotate} onNext={nextPreset} />}

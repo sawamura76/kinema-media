@@ -1,3 +1,4 @@
+import {ArtBlurSettings,CollageSettings} from './ArtEffectsSettings';
 import WeatherAmountSettings from './WeatherAmountSettings';
 import DotGridSettings from './DotGridSettings';
 import DotPaletteSettings from './DotPaletteSettings';
@@ -114,8 +115,10 @@ export default function VisualizerPanel({ preset, onPreset, onNext, onClose }: {
     </>}
     {category === 'art' && <>
       <BackgroundSourceSelect />
+      {settings.background==='blurred'&&<ArtBlurSettings/>}
+      {settings.background==='collage'&&<CollageSettings/>}
       <ChoiceRow label={ja ? '画像ソース' : 'Artwork source'} value={settings.artistArt ? 'artist' : 'album'} choices={[{ value: 'artist', label: t('artistBackground') }, { value: 'album', label: t('albumBackground') }]} onChange={(v) => setVisualizationSettings({ artistArt: v === 'artist' })} />
-      <ChoiceRow label={ja ? '画像サイズ' : 'Image sizing'} value={settings.imageFit} choices={[{ value: 'fit', label: ja ? '全体表示' : 'Fit' }, { value: 'fill', label: ja ? '画面を埋める' : 'Fill' }]} onChange={(imageFit) => setVisualizationSettings({ imageFit })} />
+      {settings.background!=='collage'&&<ChoiceRow label={ja ? '画像サイズ' : 'Image sizing'} value={settings.imageFit} choices={[{ value: 'fit', label: ja ? '全体表示' : 'Fit' }, { value: 'fill', label: ja ? '画面を埋める' : 'Fill' }]} onChange={(imageFit) => setVisualizationSettings({ imageFit })} />}
     </>}
     {category === 'butterchurn' && <FocusButton onSelect={onNext}>{t('nextPreset')}: {presets[preset].name}</FocusButton>}
     <VisualizerDetailSettings/>

@@ -81,3 +81,5 @@ Cube vertex movement is now three times stronger at the same slider setting; Edg
 Terrain travelling camera has fixed clearance above the maximum permitted music-driven peak, preventing flight into the mesh during loud/full-band passages without camera bobbing. Rotate view is unchanged.
 
 Scale and Zoom now save per oscilloscope visualization. Cube Edge waveform/Vertex pulse and Terrain Travel/Rotate each have independent profiles too. Existing shared sizing initializes every profile without changing current appearance; horizontal waveform retains its smaller ranges. Manual, song and timer switches restore each saved size. Reset visualizations resets these profiles.
+
+Art > Sticker collage layers randomly positioned/rotated images from the selected slideshow source on musical onsets. Transparent PNG cutouts are preserved. Beat-driven/Ambient/Both, size, bounded sticker count, interval, sensitivity and Clear collage are available. Blurred image adds saved Blur amount 0-80px in the panel and Settings, defaulting to the existing 40px.

@@ -346,3 +346,12 @@
 .music-controls-hidden.background-terrain:not(.music-details-always) .music-now-content{opacity:0;transition:opacity 1s ease}
 
 .music-controls-hidden.background-icosa:not(.music-details-always) .music-now-content{opacity:0;transition:opacity 1s ease}
+
+.background-blurred .music-now-backdrop .music-slide,.background-blurred .music-background-video{filter:blur(var(--art-blur,40px))}
+.music-collage{position:absolute;inset:0;overflow:hidden;background:#111219;pointer-events:none}
+.collage-sticker{position:absolute;object-fit:contain;translate:-50% -50%;filter:drop-shadow(2px 0 0 white) drop-shadow(-2px 0 0 white) drop-shadow(0 2px 0 white) drop-shadow(0 -2px 0 white) drop-shadow(3px 5px 3px #0008);animation:collage-stamp .18s ease-out}
+@keyframes collage-stamp{from{scale:1.12;opacity:.4}to{scale:1;opacity:1}}
+.background-collage .music-now-shade{background:linear-gradient(0deg,#0009,transparent 40%,#0002)}
+.music-controls-hidden.background-collage:not(.music-details-always) .music-now-content{opacity:0;transition:opacity 1s ease}
+.music-now-playing[data-paused=true] .collage-sticker{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.collage-sticker{animation:none}}
