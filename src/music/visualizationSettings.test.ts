@@ -48,3 +48,5 @@ it('accepts the new Dots modes and clamps adjustable effect grids',()=>{expect(n
 it('clamps shared Dots motion speed and accepts weather modes',()=>{expect(normalizeVisualizations({background:'snow',dotMotionSpeed:10})).toMatchObject({background:'snow',dotMotionSpeed:2});expect(normalizeVisualizations({background:'rain',dotMotionSpeed:0})).toMatchObject({background:'rain',dotMotionSpeed:.5});});
 
 it('normalizes saved precipitation amount',()=>{expect(normalizeVisualizations({}).weatherAmount).toBe(1);expect(normalizeVisualizations({weatherAmount:0}).weatherAmount).toBe(.1);expect(normalizeVisualizations({weatherAmount:99}).weatherAmount).toBe(3);expect(normalizeVisualizations({weatherAmount:NaN}).weatherAmount).toBe(1);});
+
+it('migrates shared weather amount and preserves independently saved snow/rain amounts',()=>{expect(normalizeVisualizations({weatherAmount:2})).toMatchObject({snowAmount:2,rainAmount:2});expect(normalizeVisualizations({weatherAmount:2,snowAmount:.3,rainAmount:3})).toMatchObject({snowAmount:.3,rainAmount:3});expect(normalizeVisualizations({snowAmount:0,rainAmount:100})).toMatchObject({snowAmount:.1,rainAmount:3});});

@@ -16,7 +16,7 @@ export interface VisualizationSettings {
   keepDetailsVisible:boolean; detailsSize:'small'|'medium'|'large'; songCycleCategories:string[];
   pulseSensitivity:number; waveformScale:number; waveformZoom:number; waveformSensitivity:number;
   mergeBeatDriven:boolean; mergeBeatSensitivity:number;
-  weatherAmount:number; dotMotionSpeed:number; effectColumns:number; effectTiming:'ambient'|'beat'|'both';
+  snowAmount:number; rainAmount:number; weatherAmount:number; dotMotionSpeed:number; effectColumns:number; effectTiming:'ambient'|'beat'|'both';
   dotPalette:DotPalette; customDotPalettes:CustomDotPalette[];
   patternModes:string[]; patternRotate:boolean; patternSeconds:number; patternSensitivity:number; patternPalette:'colorful'|'green'|'warm'; mergePalette:'analogous'|'complementary'|'green'|'warm'; patternMusic:boolean; lifeColumns:number; lifeSpeed:number; circleFadeSeconds:number; circleLabels:boolean;
   scopeBallLimit: number; scopeScale: number; scopeZoom: number; scopeFadeSeconds: number; scopeLookVersion: number; scopeModes: string[]; scopeRotate: boolean; scopeSeconds: number; scopeSensitivity: number; scopeTrail: number; scopeGlow: boolean; scopeGrid: boolean; scope3d: boolean; scopeSpeed: number; scopeColor: 'teal' | 'green' | 'amber';
@@ -30,7 +30,7 @@ export const DEFAULT_VISUALIZATIONS: VisualizationSettings = {
   keepDetailsVisible:false,detailsSize:'large',songCycleCategories:[],
   pulseSensitivity:4,waveformScale:.35,waveformZoom:.5,waveformSensitivity:.5,
   mergeBeatDriven:false,mergeBeatSensitivity:1,
-  weatherAmount:1,dotMotionSpeed:1,effectColumns:48,effectTiming:'both',
+  snowAmount:1,rainAmount:1,weatherAmount:1,dotMotionSpeed:1,effectColumns:48,effectTiming:'both',
   dotPalette:'analogous',customDotPalettes:[],
   patternModes:[...PATTERN_MODES],patternRotate:false,patternSeconds:30,patternSensitivity:1,patternPalette:'colorful',mergePalette:'analogous',patternMusic:true,lifeColumns:72,lifeSpeed:8,circleFadeSeconds:.6,circleLabels:false,
   scopeBallLimit: 12, scopeScale: 1, scopeZoom: 1, scopeFadeSeconds: 2, scopeLookVersion: 2, scopeModes: [...SCOPE_MODES], scopeRotate: false, scopeSeconds: 30, scopeSensitivity: 1, scopeTrail: .3, scopeGlow: true, scopeGrid: true, scope3d: true, scopeSpeed: .15, scopeColor: 'teal',
@@ -67,6 +67,8 @@ export function normalizeVisualizations(input: Partial<VisualizationSettings>): 
   value.scopeLookVersion=2;
   value.mergeBeatDriven=value.mergeBeatDriven===true;
   value.mergeBeatSensitivity=number(value.mergeBeatSensitivity,1,.5,3);
+  value.snowAmount=number(input.snowAmount??input.weatherAmount??1,1,.1,3);
+  value.rainAmount=number(input.rainAmount??input.weatherAmount??1,1,.1,3);
   value.weatherAmount=number(value.weatherAmount,1,.1,3);
   value.dotMotionSpeed=number(value.dotMotionSpeed,1,.5,2);
   value.effectColumns=Math.round(number(value.effectColumns,48,8,96));

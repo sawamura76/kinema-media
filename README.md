@@ -62,3 +62,5 @@ Snow Dots and Rain Dots share the Dots grid, palettes and effect timing with Fir
 Shared Dots motion speed (0.5x-2x) adjusts animation and fades across all seven modes without changing music playback.
 
 Snow / Rain amount is shared and saved, 10%-300% (100% original amount). It adjusts initial fill, automatic precipitation and beat bursts; lowering it thins existing drops/flakes immediately. Available in the weather Visualizer panel and Settings > Visualizations.
+
+Snow amount and Rain amount now save independently, both 10%-300%. Existing shared weather amount initializes both once. The weather panel shows the active effect’s slider; Settings shows both.
