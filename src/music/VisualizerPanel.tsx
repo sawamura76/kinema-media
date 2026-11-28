@@ -13,12 +13,12 @@ import FocusGroup from '../ui/FocusGroup';
 import { useFocusGroup } from '../ui/focusGroups';
 import ChoiceRow from '../ui/ChoiceRow';
 import { presets } from './butterchurnPresets';
-import { ART_MODES, SPECTRUM_MODES, SCOPE_MODES, PATTERN_MODES, setVisualizationSettings, useVisualizationSettings } from './visualizationSettings';
+import { ART_MODES, SPECTRUM_MODES, SCOPE_MODES, PATTERN_MODES, scopeView, setScopeView, setVisualizationSettings, useVisualizationSettings } from './visualizationSettings';
 import { useMusicLanguage } from './language';
 
 export default function VisualizerPanel({ preset, onPreset, onNext, onClose }: { preset: number; onPreset: (index: number) => void; onNext: () => void; onClose: () => void }) {
   const { language, t } = useMusicLanguage(), ja = language === 'ja';
-  const settings = useVisualizationSettings();
+  const settings = useVisualizationSettings(),sizing=scopeView(settings,settings.background);
   const { ref, focusKey } = useFocusGroup('menu', { current: 'viz-category', wrap: 'vertical' });
   const [dropdown, setDropdown] = useState(false);
   useOutsideDismiss(true, '.music-viz-panel, [aria-controls=music-visualizer-panel]', onClose);
@@ -101,8 +101,9 @@ export default function VisualizerPanel({ preset, onPreset, onNext, onClose }: {
       {settings.background==='cube'&&settings.cubeAnimation==='vertices'&&<ScopeSlider label={ja?'頂点の動き':'Corner movement'} value={settings.cubeCornerAmount} min={0} max={2} step={.1} onChange={cubeCornerAmount=>setVisualizationSettings({cubeCornerAmount})}/>}
       {settings.background==='terrain'&&<ChoiceRow label={ja?'地形の動き':'Terrain motion'} value={settings.terrainMotion} choices={[{value:'travel',label:ja?'前進':'Travel through'},{value:'rotate',label:ja?'回転':'Rotate'}]} onChange={v=>setVisualizationSettings({terrainMotion:v as typeof settings.terrainMotion})}/>}
       {settings.background==='balls'&&<ScopeSlider label={ja?'ボールの上限':'Maximum balls'} value={settings.scopeBallLimit} min={1} max={32} step={1} format="number" onChange={(scopeBallLimit)=>setVisualizationSettings({scopeBallLimit})}/>}
-      <ScopeSlider label={ja?'スケール':'Scale'} value={settings.background==='waveform'?settings.waveformScale:settings.scopeScale} min={settings.background==='waveform'?.1:.5} max={settings.background==='waveform'?.5:1.5} step={.05} onChange={v=>setVisualizationSettings(settings.background==='waveform'?{waveformScale:v}:{scopeScale:v})}/>
-      <ScopeSlider label={ja?'ズーム':'Zoom'} value={settings.background==='waveform'?settings.waveformZoom:settings.scopeZoom} min={settings.background==='waveform'?.1:.5} max={settings.background==='waveform'?.5:2} step={.05} onChange={v=>setVisualizationSettings(settings.background==='waveform'?{waveformZoom:v}:{scopeZoom:v})}/>
+      <ScopeSlider label={ja?'スケール':'Scale'} value={sizing.scale} min={settings.background==='waveform'?.1:.5} max={settings.background==='waveform'?.5:1.5} step={.05} onChange={v=>setScopeView(settings.background,{scale:v})}/>
+      <ScopeSlider label={ja?'ズーム':'Zoom'} value={sizing.zoom} min={settings.background==='waveform'?.1:.5} max={settings.background==='waveform'?.5:2} step={.05} onChange={v=>setScopeView(settings.background,{zoom:v})}/>
+      <p className="music-viz-hint">{ja?'スケールとズームは、この表示ごとに保存します。':'Scale and zoom save separately for this visualization.'}</p>
       <ChoiceRow label={ja?'切り替えフェード':'Mode crossfade'} value={String(settings.scopeFadeSeconds)} choices={[0,.5,1,2,3,5].map((n)=>({value:String(n),label:n===0?(ja?'なし':'Off'):`${n}s`}))} onChange={(v)=>setVisualizationSettings({scopeFadeSeconds:Number(v)})}/>
       <ChoiceRow label={settings.background==='terrain'?(ja?'3Dモーション':'3D motion'):(ja?'3D回転':'3D rotation')} value={settings.scope3d?'on':'off'} choices={[{value:'on',label:ja?'オン':'On'},{value:'off',label:ja?'オフ':'Off'}]} onChange={(v)=>setVisualizationSettings({scope3d:v==='on'})}/>
       <ChoiceRow label={settings.background==='terrain'?(ja?'動作速度':'Motion speed'):(ja?'回転速度':'Turn speed')} value={String(settings.scopeSpeed)} choices={[{value:'0.08',label:ja?'ゆっくり':'Slow'},{value:'0.15',label:ja?'標準':'Gentle'},{value:'0.3',label:ja?'速い':'Faster'}]} onChange={(v)=>setVisualizationSettings({scopeSpeed:Number(v)})}/>

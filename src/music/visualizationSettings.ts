@@ -7,6 +7,8 @@ export const PATTERN_MODES=['life','circles','merge','fireworks','ripples','snow
 export const ART_MODES = ['plain', 'blurred'] as const;
 export const SPECTRUM_MODES = ['radial', 'led', 'spectrum'] as const;
 
+export interface ScopeView {scale:number;zoom:number}
+export const SCOPE_VIEW_KEYS=[...SCOPE_MODES.filter(x=>x!=='cube'&&x!=='terrain'),'cube:edges','cube:vertices','terrain:travel','terrain:rotate'];
 export type VisualizerQuality = 'battery' | 'balanced' | 'high';
 export interface VisualizationSettings {
   mediaSources: { id: string; name: string; kind: 'images' | 'video'; path: string }[];
@@ -14,6 +16,7 @@ export interface VisualizationSettings {
   slideshowSeconds: number; presetSeconds: number; imageFadeSeconds: number;
   presetBlendSeconds: number; controlsSeconds: number; quality: VisualizerQuality;
   keepDetailsVisible:boolean; detailsSize:'small'|'medium'|'large'; songCycleCategories:string[];
+  scopeViews:Record<string,ScopeView>;
   pulseSensitivity:number; waveformScale:number; waveformZoom:number; waveformSensitivity:number;
   mergeBeatDriven:boolean; mergeBeatSensitivity:number;
   snowAmount:number; rainAmount:number; weatherAmount:number; dotMotionSpeed:number; effectColumns:number; effectTiming:'ambient'|'beat'|'both';
@@ -28,6 +31,7 @@ export interface VisualizationSettings {
 }
 export const DEFAULT_VISUALIZATIONS: VisualizationSettings = {
   keepDetailsVisible:false,detailsSize:'large',songCycleCategories:[],
+  scopeViews:{},
   pulseSensitivity:4,waveformScale:.35,waveformZoom:.5,waveformSensitivity:.5,
   mergeBeatDriven:false,mergeBeatSensitivity:1,
   snowAmount:1,rainAmount:1,weatherAmount:1,dotMotionSpeed:1,effectColumns:48,effectTiming:'both',
@@ -91,6 +95,8 @@ export function normalizeVisualizations(input: Partial<VisualizationSettings>): 
   value.scopeBallLimit=Math.round(number(value.scopeBallLimit,12,1,32));
   value.scopeScale=number(value.scopeScale,1,.5,1.5);
   value.scopeZoom=number(value.scopeZoom,1,.5,2);
+  const profiles=input.scopeViews&&typeof input.scopeViews==='object'&&!Array.isArray(input.scopeViews)?input.scopeViews:{};
+  value.scopeViews=Object.fromEntries(SCOPE_VIEW_KEYS.map(key=>{const waveform=key==='waveform',fallback={scale:waveform?value.waveformScale:value.scopeScale,zoom:waveform?value.waveformZoom:value.scopeZoom},raw=profiles[key],profile=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:fallback;return [key,{scale:number(profile.scale,fallback.scale,waveform?.1:.5,waveform?.5:1.5),zoom:number(profile.zoom,fallback.zoom,waveform?.1:.5,waveform?.5:2)}];}));
   value.scopeFadeSeconds=number(value.scopeFadeSeconds,2,0,5);
   value.scopeSpeed = number(value.scopeSpeed,.15,.05,.5);
   value.scopeSeconds = number(value.scopeSeconds,30,5,300);
@@ -148,3 +154,7 @@ export function setVisualizationSettings(change: Partial<VisualizationSettings>)
   listeners.forEach((listener) => listener());
 }
 export function useVisualizationSettings() { return useSyncExternalStore(subscribe, snapshot); }
+
+export function scopeViewKey(settings:Pick<VisualizationSettings,'cubeAnimation'|'terrainMotion'>,style:string){return style==='cube'?`cube:${settings.cubeAnimation}`:style==='terrain'?`terrain:${settings.terrainMotion}`:style;}
+export function scopeView(settings:VisualizationSettings,style:string):ScopeView{return settings.scopeViews[scopeViewKey(settings,style)]??{scale:style==='waveform'?settings.waveformScale:settings.scopeScale,zoom:style==='waveform'?settings.waveformZoom:settings.scopeZoom};}
+export function setScopeView(style:string,change:Partial<ScopeView>){const settings=snapshot(),key=scopeViewKey(settings,style);if(!SCOPE_VIEW_KEYS.includes(key))return;setVisualizationSettings({scopeViews:{...settings.scopeViews,[key]:{...scopeView(settings,style),...change}}});}

@@ -79,3 +79,5 @@ Cube animation now chooses Edge waveform (rigid corners, waveform on twelve edge
 Cube vertex movement is now three times stronger at the same slider setting; Edge waveform stays rigid. The former spiked icosahedron is now Displaced sphere: a shared 642-vertex / 1280-triangle mesh with smooth spatial audio displacement, shaded facets and a front-facing wire overlay. Surface displacement reuses the saved amount; silence and 0% restore a round sphere.
 
 Terrain travelling camera has fixed clearance above the maximum permitted music-driven peak, preventing flight into the mesh during loud/full-band passages without camera bobbing. Rotate view is unchanged.
+
+Scale and Zoom now save per oscilloscope visualization. Cube Edge waveform/Vertex pulse and Terrain Travel/Rotate each have independent profiles too. Existing shared sizing initializes every profile without changing current appearance; horizontal waveform retains its smaller ranges. Manual, song and timer switches restore each saved size. Reset visualizations resets these profiles.
