@@ -355,3 +355,7 @@
 .music-controls-hidden.background-collage:not(.music-details-always) .music-now-content{opacity:0;transition:opacity 1s ease}
 .music-now-playing[data-paused=true] .collage-sticker{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.collage-sticker{animation:none}}
+
+.music-player .music-favorite-heart{display:inline-grid;place-items:center;flex:none;width:2.5rem;height:2.5rem;min-width:2.5rem;padding:.5rem;border-radius:50%;border:1px solid #ffffff40;background:#11151bd9;color:#eee}
+.music-player .music-favorite-heart.saved{color:#ff7891;border-color:#ff789180;background:#341923dd}
+.music-player .music-favorite-error{position:absolute;bottom:100%;left:1rem;padding:.6rem .8rem;border-radius:.5rem;background:#381b25;max-width:min(30rem,90vw)}

@@ -1,3 +1,5 @@
+import FavoriteButton from './FavoriteButton';
+import {musicPathKey} from './path';
 import { useEffect, useRef, useState } from 'react';
 import FocusButton from '../ui/FocusButton';
 import FocusGroup from '../ui/FocusGroup';
@@ -52,6 +54,7 @@ export default function MusicBar({ player, onFullscreen, onAlbum, fullscreen = f
       <FocusGroup kind="row" className="player-buttons" current="music-play">
         <div className="player-group player-group-left music-track-info">
           <FocusButton focusKey="music-current-album" className="music-now-art" label={`${language === 'ja' ? 'アルバムを開く' : 'Open album'}: ${track.album}`} onSelect={onAlbum}><Cover key={track.artwork} path={track.artwork} label={track.album} /></FocusButton>
+          <FavoriteButton key={track.path} focusKey="music-current-favorite" kind="song" itemKey={musicPathKey(track.path)} name={track.title}/>
           <div className="music-now-title"><strong>{track.title}</strong><span>{track.artist}</span>{player.error && <small role="alert">{player.error}</small>}</div>
         </div>
         <div className="player-group player-group-centre">
