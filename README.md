@@ -66,3 +66,5 @@ Snow / Rain amount is shared and saved, 10%-300% (100% original amount). It adju
 Snow amount and Rain amount now save independently, both 10%-300%. Existing shared weather amount initializes both once. The weather panel shows the active effect’s slider; Settings shows both.
 
 Windows controllers: direct XInput polling supports X-mode devices even when WebView2 does not expose them. Settings > Navigation & controls offers Automatic / Windows direct / Browser and detected-controller/last-input status. All connected controllers in the chosen input path are read; duplicate buttons are combined. Input remains focused-app-only.
+
+Library title/sort rows now share a sticky blurred header attached below the main menu, with matching placement across Music, Movies, TV and Games. Handheld headers have safe horizontal padding and wrap sorting below the title/Queue row. Music adds controller-accessible artist/album/song hearts and a Favorites sidebar list; favorites save in the library database and library backups.

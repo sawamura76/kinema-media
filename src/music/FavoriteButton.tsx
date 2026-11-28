@@ -1,0 +1,5 @@
+import {useState} from 'react';
+import FocusButton from '../ui/FocusButton';
+import {useMusicFavorites,toggleMusicFavorite,type MusicFavoriteKind} from './favorites';
+import {useMusicLanguage} from './language';
+export default function FavoriteButton({kind,itemKey,name}:{kind:MusicFavoriteKind;itemKey:string;name:string}){const favorites=useMusicFavorites(),saved=favorites.some(x=>x.kind===kind&&x.key===itemKey),[busy,setBusy]=useState(false),[error,setError]=useState(''),ja=useMusicLanguage().language==='ja';return <><FocusButton className={'music-favorite-heart'+(saved?' saved':'')} pressed={saved} label={ja?`${name}${saved?'をお気に入りから削除':'をお気に入りに追加'}`:`${saved?'Remove':'Add'} ${name} ${saved?'from':'to'} favorites`} onSelect={()=>{if(busy)return;setBusy(true);setError('');void toggleMusicFavorite(kind,itemKey).catch(e=>setError(String(e))).finally(()=>setBusy(false));}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg></FocusButton>{error&&<span className="music-favorite-error" role="alert">{error}</span>}</>;}

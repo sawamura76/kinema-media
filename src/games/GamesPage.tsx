@@ -1,3 +1,4 @@
+import LibraryHeader from '../ui/LibraryHeader';
 import CollectionLayout from '../ui/CollectionLayout';
 import LibraryIcon from '../ui/LibraryIcon';
 import { returnFocusTo } from '../ui/focus';
@@ -59,7 +60,7 @@ export default function GamesPage() {
       const next=collections.find((item)=>item.id===id);if(!next)return;
       setCollectionKey(next.key);localStorage.setItem('kinema.games.collection',next.key);setSearch('');setSearchOpen(false);
     }}>{(toggle)=><main className={'games-page sidebar-games'+(dense?' games-dense':'')}>
-      <FocusGroup kind="row" className="library-toolbar">
+      <LibraryHeader><FocusGroup kind="row" className="library-toolbar">
         {toggle}
         <div className="library-title"><h1>{collection.key==='all' ? 'Games & apps' : collection.name}</h1><span className="muted">{shown.length} {shown.length===1?'shortcut':'shortcuts'}</span></div>
         <label className="library-sort-label">Sort <FocusSelect label="Sort games and apps by" value={sort} choices={[{value:'az',label:'A–Z'},{value:'za',label:'Z–A'},{value:'platform',label:'Platform'}]} onChange={(value)=>{setSort(value as GameSort);localStorage.setItem('kinema.games.sort',value);}} /></label>
@@ -67,7 +68,7 @@ export default function GamesPage() {
         <FocusButton className="library-icon-button" label="Search games and apps" expanded={searchOpen} onSelect={()=>{
           setSearchOpen(!searchOpen);if(searchOpen)setSearch('');else requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('.games-library-search input')?.focus());
         }}><LibraryIcon name={searchOpen?'close':'search'} /></FocusButton>
-      </FocusGroup>
+      </FocusGroup></LibraryHeader>
       {searchOpen&&<label className="library-search games-library-search">Search<FocusInput type="search" value={search} onChange={setSearch} placeholder="Game, app, or platform" /></label>}
       {error&&<p className="music-error" role="alert">{error}</p>}
       {!games.length&&<section className="games-empty"><h2>Your games and apps, together</h2><p>Add shortcuts and cover art in Manage games & apps. Platform labels such as Steam, Emulators, or Utilities become sidebar groups.</p><FocusButton focusKey="games-empty-manage" className="btn-secondary" onSelect={manage}>Manage games & apps</FocusButton></section>}

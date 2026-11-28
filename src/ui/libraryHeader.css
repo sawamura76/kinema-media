@@ -1,0 +1,16 @@
+/* Library headings form one sticky, blurred menu with the primary navigation. */
+.browse .top-nav{background:linear-gradient(180deg,#0a0a0cf5,#0a0a0cd9);backdrop-filter:blur(18px)}
+:root .browse :is(.music-page.sidebar-music,.collection-video.search,.games-page.sidebar-games,.music-page.music-detail-page){--page-inset:1.6rem;padding-top:0;padding-inline:var(--page-inset);margin-top:0}
+.browse .library-page-header.music-top-toolbar{position:sticky;top:var(--header-top);z-index:18;margin:0 calc(-1 * var(--page-inset,1.6rem)) 1.4rem;padding:.7rem var(--page-inset,1.6rem);border-bottom:1px solid #ffffff16;background:linear-gradient(180deg,#0a0a0ce6,#0a0a0cbf);backdrop-filter:blur(18px);box-sizing:border-box}
+.browse .library-page-header>.library-toolbar{margin:0;min-height:2.8rem;align-items:center;gap:.7rem}
+.browse .library-page-header .library-title{min-width:0;flex:1;flex-wrap:nowrap;align-items:center;min-height:2.8rem}
+.browse .library-page-header :is(.library-title h1,.library-title h2,.music-toolbar-title){font-size:1.8rem;line-height:1.2;margin:0;letter-spacing:-.03em;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.browse .library-page-header .library-title .muted{white-space:nowrap;flex:none}
+.browse .library-page-header .library-queue{margin-left:0;flex:none}
+:root[data-ui-mode=handheld] .browse :is(.music-page.sidebar-music,.collection-video.search,.games-page.sidebar-games,.music-page.music-detail-page){--page-inset:1.5rem;padding-inline:var(--page-inset)}
+:root[data-ui-mode=handheld] .browse .library-page-header :is(.library-title h1,.library-title h2,.music-toolbar-title){font-size:1.5rem}
+@media(max-width:1000px){.browse .library-page-header .library-view-tabs{order:3;flex-basis:100%;justify-content:center}.browse .library-page-header .library-title .muted{display:none}.browse .library-page-header>.library-toolbar{gap:.5rem}:root .browse :is(.music-page.sidebar-music,.collection-video.search,.games-page.sidebar-games,.music-page.music-detail-page){--page-inset:1.5rem}}
+:root[data-ui-mode=handheld] .browse .library-page-header .library-view-tabs{order:3;flex-basis:100%;justify-content:center}
+:root[data-ui-mode=handheld] .browse .library-page-header .library-title .muted{display:none}
+
+.browse .library-page-header .library-sort-label{display:flex;align-items:center;gap:.5rem}

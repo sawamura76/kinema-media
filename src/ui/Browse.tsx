@@ -1,3 +1,4 @@
+import LibraryHeader from './LibraryHeader';
 import CollectionLayout, { type CollectionItem } from './CollectionLayout';
 import LibraryIcon from './LibraryIcon';
 import { useOutsideDismiss } from './useOutsideDismiss';
@@ -1262,7 +1263,7 @@ function GridView({ heading, collection, titles, showBack, onSelect, onBack, onP
   }, [filters]);
   const content = (toggle: ReactNode) => <LibraryGridArea>{(ref) =>
     <div className={'search collection-video' + (dense ? ' library-dense' : '')} ref={ref}>
-      <FocusGroup kind="row" className="library-toolbar">
+      <LibraryHeader><FocusGroup kind="row" className="library-toolbar">
         {toggle}
         {showBack && <FocusButton className="back-button" onSelect={onBack}>← Back</FocusButton>}
         <div className="library-title"><h2 className="grid-heading">{collection?.title ?? heading}</h2><span className="muted">{shown.length} {collection?.scope === 'tv' ? 'shows' : collection?.scope === 'movies' ? 'movies' : 'titles'}</span></div>
@@ -1279,7 +1280,7 @@ function GridView({ heading, collection, titles, showBack, onSelect, onBack, onP
           </FocusGroup>}
         </div>
         <FocusButton className="library-icon-button" label={dense ? 'Use large posters' : 'Use compact posters'} pressed={dense} onSelect={() => { setDense(!dense); localStorage.setItem('kinema.media.compactPosters',dense ? 'no' : 'yes'); }}><LibraryIcon name="grid" /></FocusButton>
-      </FocusGroup>
+      </FocusGroup></LibraryHeader>
       {titles.length === 0 && <p className="muted">Nothing here yet. Add folders in Manage collections.</p>}
       {titles.length > 0 && shown.length === 0 && <p className="muted">Everything here has been watched. Switch off “Unwatched only” in Filters to see it all.</p>}
       {arrangement.sort === 'genre' ? <FocusGroup kind="list" focusKey="grid-cards" className="video-genre-groups">{[...new Set(shown.map(gridGenreName))].map((genre)=><section className="music-library-group" key={genre}><h2>{genre}</h2><CardGrid name="grid" groupKey={genre} entries={entries.filter(({title})=>gridGenreName(title)===genre)} onSelect={onSelect} fromAboveFirst /></section>)}</FocusGroup> : <CardGrid name="grid" entries={entries} onSelect={onSelect} fromAboveFirst />}
