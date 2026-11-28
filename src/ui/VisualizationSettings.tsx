@@ -1,3 +1,4 @@
+import WeatherAmountSettings from '../music/WeatherAmountSettings';
 import DotGridSettings from '../music/DotGridSettings';
 import {useState} from 'react';
 import DotPaletteSettings from '../music/DotPaletteSettings';
@@ -30,7 +31,7 @@ export default function VisualizationSettings() {
     <ChoiceRow label="Visualizer performance" value={value.quality} onChange={(quality) => setVisualizationSettings({ quality })} choices={[{ value: 'battery', label: 'Battery saver' }, { value: 'balanced', label: 'Balanced' }, { value: 'high', label: 'High quality' }]} note="Battery saver: 640×360 / 24 fps. Balanced: 960×540 / 30 fps. High quality: 1280×720 / 60 fps, with greater GPU and battery use." />
     {seconds('Hide playback controls after', 'controlsSeconds', [0, 5, 10, 15, 30])}
     <VisualizerDetailSettings/>
-    <h3>Shared Dots settings</h3><DotGridSettings/><DotPaletteSettings/>
+    <h3>Shared Dots settings</h3><DotGridSettings/><WeatherAmountSettings/><DotPaletteSettings/>
     <FocusButton className="btn-secondary" onSelect={() => setVisualizationSettings({...DEFAULT_VISUALIZATIONS,customDotPalettes:value.customDotPalettes} as Preferences)}>Reset visualization settings</FocusButton>
   </section>;
 }

@@ -3,18 +3,19 @@ export type DotEffectKind='fireworks'|'ripples'|'snow'|'rain';
 export interface Rocket{x:number;y:number;vx:number;vy:number;target:number;color:number;power:number}
 export interface Spark{x:number;y:number;vx:number;vy:number;life:number;total:number;color:number}
 export interface Wave{x:number;y:number;radius:number;age:number;life:number;speed:number;color:number;power:number}
-export interface DotEffectState{kind:DotEffectKind;aspect:number;time:number;next:number;rockets:Rocket[];sparks:Spark[];waves:Wave[];events:number;bursts:number}
-export function createDotEffect(kind:DotEffectKind):DotEffectState{return {kind,aspect:1,time:0,next:.15,rockets:[],sparks:[],waves:[],events:0,bursts:0};}
+export interface DotEffectState{kind:DotEffectKind;aspect:number;time:number;next:number;rockets:Rocket[];sparks:Spark[];waves:Wave[];events:number;bursts:number;weatherAmount:number;weatherCredit:number}
+export function createDotEffect(kind:DotEffectKind):DotEffectState{return {kind,aspect:1,time:0,next:.15,rockets:[],sparks:[],waves:[],events:0,bursts:0,weatherAmount:1,weatherCredit:0};}
 export function dotEffectGrid(width:number,height:number,columns:number){columns=Math.max(8,Math.min(96,Math.round(columns)));const rows=Math.max(3,Math.round(columns*height/width));return {columns,rows,count:columns*rows,stepX:width/columns,stepY:height/rows,radius:Math.min(width/columns,height/rows)*.3};}
-export function advanceDotEffect(s:DotEffectState,dt:number,aspect:number,beat:number,timing:'ambient'|'beat'|'both',colorCount:number,random:()=>number=Math.random){
+export function advanceDotEffect(s:DotEffectState,dt:number,aspect:number,beat:number,timing:'ambient'|'beat'|'both',colorCount:number,random:()=>number=Math.random,weatherAmount=1){
  dt=Math.max(0,Math.min(.1,dt));if(dt===0)return;
  if(s.aspect!==aspect){const ratio=aspect/s.aspect;for(const p of [...s.rockets,...s.sparks,...s.waves])p.x*=ratio;for(const p of [...s.rockets,...s.sparks])p.vx*=ratio;s.aspect=aspect;}
+ if(s.kind==='snow'||s.kind==='rain'){const amount=Number.isFinite(weatherAmount)?Math.max(.1,Math.min(3,weatherAmount)):1;if(amount<s.weatherAmount){const ratio=amount/s.weatherAmount;s.sparks=s.sparks.filter((_,i)=>Math.floor((i+1)*ratio)>Math.floor(i*ratio));}if(amount!==s.weatherAmount)s.weatherCredit=0;s.weatherAmount=amount;}
  s.time+=dt;const hit=timing!=='ambient'&&beat>0,ambient=timing!=='beat'&&s.time>=s.next;
  if(hit||ambient){s.next=s.time+(s.kind==='snow'?.08:s.kind==='rain'?.035:s.kind==='fireworks'?1.2:1)+random()*(s.kind==='snow'?.06:s.kind==='rain'?.025:.9);const power=hit?Math.min(1,beat):.35;
   for(let n=0;n<(hit&&beat>.75?2:1);n++){
    const color=Math.floor(random()*Math.max(1,colorCount));
    if(s.kind==='fireworks'){if(s.rockets.length>=4)break;s.rockets.push({x:(.12+random()*.76)*aspect,y:1.03,vx:(random()-.5)*.12,vy:-.7-random()*.25,target:.12+random()*.38,color,power});}
-   else if(s.kind==='snow'||s.kind==='rain'){const rain=s.kind==='rain',count=hit?8:s.events===0?(rain?24:48):2;for(let j=0;j<count;j++){const life=rain?1.5:9;s.sparks.push({x:random()*aspect,y:count>8?random():-.04-random()*.1,vx:rain?.16:(random()-.5)*.045,vy:rain?.75+random()*.35:.07+random()*.06,life,total:life,color});}}
+   else if(s.kind==='snow'||s.kind==='rain'){const rain=s.kind==='rain',initial=s.events===0&&!hit,base=hit?8:initial?(rain?24:48):2;s.weatherCredit+=base*s.weatherAmount;const count=Math.floor(s.weatherCredit);s.weatherCredit-=count;for(let j=0;j<count;j++){const life=rain?1.5:9;s.sparks.push({x:random()*aspect,y:initial?random():-.04-random()*.1,vx:rain?.16:(random()-.5)*.045,vy:rain?.75+random()*.35:.07+random()*.06,life,total:life,color});}}
    else{if(s.waves.length>=10)s.waves.shift();s.waves.push({x:(.08+random()*.84)*aspect,y:.1+random()*.8,radius:0,age:0,life:4.5+random()*1.5,speed:.19+power*.09,color,power});}
    s.events++;
   }
@@ -31,7 +32,7 @@ export function advanceDotEffect(s:DotEffectState,dt:number,aspect:number,beat:n
 export interface DotEffectField{key:string;rgb:Float32Array}
 export function createDotEffectField():DotEffectField{return {key:'',rgb:new Float32Array()};}
 export function drawDotEffect(ctx:CanvasRenderingContext2D,width:number,height:number,s:DotEffectState,field:DotEffectField,columns:number,colors:readonly RGB[],dt:number){
- const grid=dotEffectGrid(width,height,columns),key=`${s.kind}:${grid.columns}:${grid.rows}:${colors.map(c=>c.join(',')).join(';')}`;
+ const grid=dotEffectGrid(width,height,columns),key=`${s.kind}:${s.weatherAmount}:${grid.columns}:${grid.rows}:${colors.map(c=>c.join(',')).join(';')}`;
  if(field.key!==key){field.key=key;field.rgb=new Float32Array(grid.count*3);}const rgb=field.rgb;
  if(s.kind!=='ripples'){
   const decay=Math.exp(-dt/(s.kind==='rain'?.12:s.kind==='snow'?.045:.3));for(let i=0;i<rgb.length;i++)rgb[i]*=decay;

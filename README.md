@@ -60,3 +60,5 @@ See [integration notes](docs/UPSTREAM-MERGE.md), [upstream history](docs/HISTORY
 
 Snow Dots and Rain Dots share the Dots grid, palettes and effect timing with Fireworks and Ripples. All seven Patterns share grid presets (Large/Medium/Fine/Dense) and custom columns, available in the visualizer panel and Settings.
 Shared Dots motion speed (0.5x-2x) adjusts animation and fades across all seven modes without changing music playback.
+
+Snow / Rain amount is shared and saved, 10%-300% (100% original amount). It adjusts initial fill, automatic precipitation and beat bursts; lowering it thins existing drops/flakes immediately. Available in the weather Visualizer panel and Settings > Visualizations.

@@ -46,3 +46,5 @@ it('retains saved custom palette selections and falls back safely when the selec
 it('accepts the new Dots modes and clamps adjustable effect grids',()=>{expect(normalizeVisualizations({background:'fireworks',effectColumns:200})).toMatchObject({background:'fireworks',effectColumns:96,effectTiming:'both'});expect(normalizeVisualizations({background:'ripples',effectColumns:0,effectTiming:'beat'})).toMatchObject({background:'ripples',effectColumns:8,effectTiming:'beat'});});
 
 it('clamps shared Dots motion speed and accepts weather modes',()=>{expect(normalizeVisualizations({background:'snow',dotMotionSpeed:10})).toMatchObject({background:'snow',dotMotionSpeed:2});expect(normalizeVisualizations({background:'rain',dotMotionSpeed:0})).toMatchObject({background:'rain',dotMotionSpeed:.5});});
+
+it('normalizes saved precipitation amount',()=>{expect(normalizeVisualizations({}).weatherAmount).toBe(1);expect(normalizeVisualizations({weatherAmount:0}).weatherAmount).toBe(.1);expect(normalizeVisualizations({weatherAmount:99}).weatherAmount).toBe(3);expect(normalizeVisualizations({weatherAmount:NaN}).weatherAmount).toBe(1);});
