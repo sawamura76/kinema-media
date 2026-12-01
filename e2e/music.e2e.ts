@@ -11,7 +11,7 @@ test('approved artist and album layouts show clean details and hierarchical Back
   });
   await expect(page.getByRole('button',{name:'First album Test artist'}).locator('img')).toHaveCount(1);
   await page.getByRole('button', { name: 'Artist', exact: true }).click();
-  await page.locator('.music-artist-list > button').click();
+  await page.locator('.music-artist-list .music-album-tile').click();
   const artist=page.locator('.music-artist-detail');
   await expect(artist.getByRole('heading',{name:'Test artist',exact:true})).toBeVisible();
   await expect(artist.locator('.music-detail-image img')).toHaveAttribute('src',/artist-portrait.jpg/);
@@ -47,7 +47,7 @@ test('detail layouts fit handheld sizes and artist images fall back to album cov
   await page.evaluate(()=>{localStorage.setItem('kinemaMockMusicFirstArtwork','C:/mock/album-cover.jpg');window.dispatchEvent(new Event('kinema-music-library-changed'));});
   await expect(page.getByRole('button',{name:'First album Test artist'}).locator('img')).toHaveCount(1);
   await page.getByRole('button', { name: 'Artist', exact: true }).click();
-  await page.locator('.music-artist-list > button').click();
+  await page.locator('.music-artist-list .music-album-tile').click();
   await expect(page.locator('.music-detail-image img')).toHaveAttribute('src',/album-cover.jpg/);
   for(const size of [{width:1280,height:720},{width:854,height:480}]) {
     await page.setViewportSize(size);
@@ -63,11 +63,11 @@ test('detail layouts fit handheld sizes and artist images fall back to album cov
 
 test('top Music navigation returns from artist and album details without stopping playback', async ({ page }) => {
   await page.getByRole('button', { name: 'Artist', exact: true }).click();
-  await page.locator('.music-artist-list > button').click();
+  await page.locator('.music-artist-list .music-album-tile').click();
   await expect(page.getByRole('button',{name:'First album Test artist'})).toBeVisible();
   await page.getByRole('button',{name:'Music',exact:true}).click();
   await expect(page.getByRole('button',{name:'Artist',exact:true})).toHaveAttribute('aria-pressed','true');
-  await expect(page.locator('.music-artist-list > button')).toHaveCount(1);
+  await expect(page.locator('.music-artist-list .music-album-tile')).toHaveCount(1);
   await page.getByRole('button', { name: 'Album', exact: true }).click();
   await page.getByRole('button',{name:'First album Test artist'}).click();
   await page.getByRole('button',{name:'▶ Play',exact:true}).click();
@@ -148,7 +148,7 @@ test('visualizer drawer filters rotation, saves sensitivity and closes on idle o
   await expect(page.locator('.music-player')).toHaveAttribute('aria-busy', 'false');
   await page.clock.install();
   await page.getByRole('button', { name: 'Open full-screen music', exact: true }).click();
-  await expect(page.locator('.music-now-toolbar button')).toHaveText(['← Exit full-screen music', 'Visualizer']);
+  await expect(page.locator('.music-now-toolbar button')).toHaveText(['← Exit full-screen music', 'Visualizer', 'Queue (2) ☰']);
   await background(page, 'Radial spectrum');
   await openPanel(page);
   const panel = page.getByRole('dialog', { name: 'Visualizer', exact: true });
@@ -305,10 +305,11 @@ test('browse albums, play audio, keep it playing across pages, and manage queue'
   await expect(page.locator('.music-player')).toBeVisible();
   await page.getByRole('button', { name: 'Next song', exact: true }).click();
   await expect(page.locator('.music-now-title strong')).toHaveText('Song 2');
-  await page.getByRole('button', { name: 'Queue', exact: true }).click();
-  await expect(page.locator('.music-song')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Music', exact: true }).click();
+  await page.locator('.library-toolbar .music-queue-trigger').click();
+  await expect(page.locator('.music-queue-panel .music-song')).toHaveCount(2);
   await page.getByRole('button', { name: 'Remove Song 1 from queue' }).click();
-  await expect(page.locator('.music-song')).toHaveCount(1);
+  await expect(page.locator('.music-queue-panel .music-song')).toHaveCount(1);
   await expect(page.locator('.music-now-title strong')).toHaveText('Song 2');
   await page.getByRole('button', { name: 'Remove Song 2 from queue' }).click();
   await expect(page.locator('.music-player')).toHaveCount(0);
@@ -316,8 +317,8 @@ test('browse albums, play audio, keep it playing across pages, and manage queue'
 
 test('search and artist grouping work, and keyboard focus reaches music controls', async ({ page }) => {
   await page.getByRole('button', { name: 'Artist', exact: true }).click();
-  await expect(page.locator('.music-artist-list button')).toHaveCount(1);
-  await page.locator('.music-artist-list button').click();
+  await expect(page.locator('.music-artist-list .music-album-tile')).toHaveCount(1);
+  await page.locator('.music-artist-list .music-album-tile').click();
   await expect(page.locator('.music-album-tile')).toHaveCount(2);
   await page.getByRole('button', { name: 'Music', exact: true }).click();
   await page.getByRole('button', { name: 'Song title', exact: true }).click();
@@ -529,19 +530,23 @@ test('album and artist tiles follow visible rows and columns at handheld sizes',
     await page.setViewportSize({ width, height: 720 });
     for (const tab of ['Album', 'Artist']) {
       await page.getByRole('button', { name: tab, exact: true }).click();
-      const tiles = page.locator('.music-album-grid > button');
+      const tiles = page.locator('.music-album-grid .music-album-tile');
       await expect(tiles).toHaveCount(20);
       await settled(page);
       const first = (await tiles.nth(0).boundingBox())!;
-      const across = await tiles.evaluateAll((items) => items.filter((item) => (item as HTMLElement).offsetTop === (items[0] as HTMLElement).offsetTop).length);
+      const across = await tiles.evaluateAll((items) => items.filter((item) => Math.abs(item.getBoundingClientRect().top - items[0].getBoundingClientRect().top) < 2).length);
       expect(across).toBeGreaterThan(1);
       await tiles.nth(0).focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(page.locator('.music-favorite-tile').nth(0).locator('.music-favorite-heart')).toHaveClass(/focused/);
       await page.keyboard.press('ArrowRight');
       await expect(tiles.nth(1)).toHaveClass(/focused/);
       await page.keyboard.press('ArrowDown');
       await expect(tiles.nth(across + 1)).toHaveClass(/focused/);
       const below = (await tiles.nth(across + 1).boundingBox())!;
       expect(below.y).toBeGreaterThan(first.y);
+      await page.keyboard.press('ArrowLeft');
+      await expect(page.locator('.music-favorite-tile').nth(across).locator('.music-favorite-heart')).toHaveClass(/focused/);
       await page.keyboard.press('ArrowLeft');
       await expect(tiles.nth(across)).toHaveClass(/focused/);
       await page.keyboard.press('ArrowUp');
@@ -556,7 +561,7 @@ test('artist cards use first album covers and artist backgrounds fall back offli
   await page.reload();
   await page.getByRole('button', { name: 'Music', exact: true }).click();
   await page.getByRole('button', { name: 'Artist', exact: true }).click();
-  const card = page.locator('.music-artist-list > button').first();
+  const card = page.locator('.music-artist-list .music-album-tile').first();
   await expect(card.locator('strong')).toHaveText('Test artist');
   await expect(card.locator('img')).toHaveAttribute('src', /first-cover.jpg/);
   await card.click();
@@ -576,7 +581,7 @@ test('artist cards use first album covers and artist backgrounds fall back offli
   await page.evaluate(() => localStorage.setItem('kinemaMockArtOffline', '1'));
   await page.getByRole('button', { name: 'Music', exact: true }).click();
   await page.getByRole('button', { name: 'Artist', exact: true }).click();
-  await page.locator('.music-artist-list > button').click();
+  await page.locator('.music-artist-list .music-album-tile').click();
   await expect(page.locator('.music-artist-detail .music-detail-image img')).toHaveAttribute('src', /first-cover.jpg/);
   await expect(page.locator('.music-artist-credit')).toHaveCount(0);
   await expect(page.locator('.music-player')).toBeVisible();
@@ -735,7 +740,7 @@ test('a settings scan refreshes Music after returning before the scan completes'
   await page.getByRole('navigation', { name: 'Settings sections' }).getByRole('button', { name: 'Library', exact: true }).click();
   await page.locator('.music-folder-settings').getByRole('button', { name: 'Scan music now', exact: true }).click();
   await page.getByRole('button', { name: 'Music', exact: true }).click();
-  await expect(page.locator('.music-album-grid > button')).toHaveCount(20);
+  await expect(page.locator('.music-album-grid .music-album-tile')).toHaveCount(20);
 });
 
 
@@ -784,5 +789,5 @@ test('MP3 tag workflows stage matches and bulk edits until Save', async ({ page 
 });
 
 async function openMusicSearch(page: Page) {
-  if (!(await page.getByRole('searchbox').isVisible())) await page.locator('.sidebar-music .library-toolbar button[aria-expanded]').last().click();
+  if (!(await page.getByRole('searchbox').isVisible())) await page.locator('.sidebar-music .library-toolbar .library-icon-button[aria-expanded]').click();
 }

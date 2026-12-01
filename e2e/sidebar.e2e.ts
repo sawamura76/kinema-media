@@ -93,7 +93,7 @@ test('movie and TV collections use poster sidebars, with settings and filters tu
 test('controller moves between artwork and sidebar, while Handheld uses a dismissible drawer', async ({ page }) => {
   await page.evaluate(()=>localStorage.setItem('kinemaMockMusicGrid','1'));
   await nav(page,'Music');
-  const tiles=page.locator('.music-album-grid > button');
+  const tiles=page.locator('.music-album-grid .music-album-tile');
   await expect(tiles).toHaveCount(20);
   await tiles.first().focus(); await page.keyboard.press('ArrowLeft');
   await expect(sidebar(page).getByRole('button',{name:'Music (20)',exact:true})).toHaveClass(/focused/);

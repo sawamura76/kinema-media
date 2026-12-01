@@ -45,9 +45,11 @@ test('PC TV and Handheld modes resize the UI and save the selected preset', asyn
     await page.setViewportSize(size);
     await nav(page,'Music');
     await expect(page.locator('.library-view-tabs')).toBeVisible();
-    const tiles = page.locator('.music-album-grid > button');
+    const tiles = page.locator('.music-album-grid .music-album-tile');
     await expect(tiles).toHaveCount(20);
     await tiles.nth(0).focus(); await page.keyboard.press('ArrowRight');
+    await expect(page.locator('.music-favorite-tile').first().locator('.music-favorite-heart')).toHaveClass(/focused/);
+    await page.keyboard.press('ArrowRight');
     await expect(tiles.nth(1)).toHaveClass(/focused/);
     await page.screenshot({ path: 'work/handheld-music-' + size.width + '.png' });
     if (size.width === 854) {
