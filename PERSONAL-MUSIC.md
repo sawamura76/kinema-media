@@ -1,4 +1,4 @@
-# Kinema Media — Brian's personal Windows build
+# Kinema Media — personal Windows build
 
 ## Artist and album detail pages
 
@@ -72,7 +72,7 @@ Use Gamepad mode with the embedded controller enabled. D-pad or left stick navig
 
 ## Separate personal library
 
-The app identifier is `local.brian.kinema-music`; the binary is `kinema-media.exe`. The existing Kinema library/settings are not shared. Windows keeps this build's data under `%APPDATA%\local.brian.kinema-music`. The App-Media folder is self-contained apart from Windows/WebView2, but its data is not currently portable between computers.
+The app identifier is `local.kinema.media`; the binary is `kinema-media.exe`. The existing Kinema library/settings are not shared. Windows keeps this build's data under `%APPDATA%\local.kinema.media`. The App-Media folder is self-contained apart from Windows/WebView2, but its data is not currently portable between computers.
 
 Movie/TV metadata from a source build requires your own free TMDB API key in Settings. Embedded music tags and artwork require no key or account. Upstream update checking is disabled by default so the personal fork does not suggest replacing itself with stock Kinema.
 

@@ -2,8 +2,8 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Kinema Media",
   "mainBinaryName": "kinema-media",
-  "version": "0.22.45",
-  "identifier": "local.brian.kinema-music",
+  "version": "0.22.46",
+  "identifier": "local.kinema.media",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",

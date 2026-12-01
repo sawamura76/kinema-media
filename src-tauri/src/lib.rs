@@ -1,4 +1,5 @@
 mod analyse;
+mod data_migration;
 mod applog;
 mod fetched_online;
 mod aspect;
@@ -134,6 +135,10 @@ fn open_library(app: &tauri::AppHandle) -> Result<(), String> {
     // network shares stay read-only as far as this app is concerned.
     let dir = data_dir(app)
         .map_err(|e| format!("Kinema Media could not work out where to keep its library.\n\n{e}"))?;
+
+    if selftest::plan_path().is_none() {
+        data_migration::migrate(&dir)?;
+    }
 
     if selftest::plan_path().is_some() {
         let real = app

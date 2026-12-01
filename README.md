@@ -10,7 +10,7 @@ Independent MIT-licensed fork of [Basswaves/Skrin](https://github.com/basswaves/
 
 Extract the entire Windows release ZIP and run **kinema-media.exe**. Keep **libmpv-2.dll** and **libmpv-wrapper.dll** beside it. Create a desktop shortcut to the EXE; do not copy the EXE out of its folder.
 
-Requires Windows 11 x64 and WebView2. Data lives in `%APPDATA%/local.brian.kinema-music`, separate from Skrin. First-run setup can be skipped for music-only use.
+Requires Windows 11 x64 and WebView2. Data lives in `%APPDATA%/local.kinema.media`, separate from Skrin. First-run setup can be skipped for music-only use.
 
 ## Features
 
@@ -85,3 +85,5 @@ Scale and Zoom now save per oscilloscope visualization. Cube Edge waveform/Verte
 Art > Sticker collage layers randomly positioned/rotated images from the selected slideshow source on musical onsets. Transparent PNG cutouts are preserved. Beat-driven/Ambient/Both, size, bounded sticker count, interval, sensitivity and Clear collage are available. Blurred image adds saved Blur amount 0-80px in the panel and Settings, defaulting to the existing 40px.
 
 Music playback bar now has a current-song favorite heart in normal and full-screen views, beside the cover/title. It shares saved state with song-list hearts and the Music Favorites sidebar. Keyboard/controller activation is supported; changing tracks updates the heart to that song.
+
+The neutral app identifier is `local.kinema.media`. On first launch, a single older Kinema music library is copied automatically, including artwork, settings and backups. The original remains untouched as a safety copy. Existing absolute artwork paths may still refer to that copy; keep it until artwork has been refreshed. If several old libraries are found, startup asks you to resolve the ambiguity rather than choosing one. Existing libraries in the new folder are never replaced.
