@@ -1,10 +1,23 @@
 # Kinema Media
 
-A local media center for movies, TV, music, and game/app shortcuts. No media server is required.
+A local Windows media center with an extensive music visualization suite: living Dots, audio-reactive 3D scenes, oscilloscopes, spectrum analyzers, Butterchurn and artwork collages. Browse movies, TV, music and game/app shortcuts in one place. No media server is required.
 
 Independent MIT-licensed fork of [Basswaves/Skrin](https://github.com/basswaves/skrin), originally Kinema. Original authorship and third-party notices remain in LICENSE and NOTICE.md.
 
 **Fork development:** Developed by OpenAI Codex with assistance from Brian.
+
+## Music that fills the screen
+
+Kinema Media turns your local music collection into a full-screen visual experience, from classic Winamp-style visuals to our own evolving Dots patterns and audio-reactive 3D scenes.
+
+- **3D audio scenes:** a slowly rotating displaced sphere whose surface rises and falls with the music; a waveform cube with audio running along all 12 edges or pulsing its vertices; and a landscape you can travel through or rotate above.
+- **Oscilloscopes and geometric traces:** Horizontal waveform, Stereo X–Y, Orbit, Spiral, 3D helix, Rosette and Donut helix, with glow, trails, an optional grid, slow 3D rotation and adjustable transitions between scope modes.
+- **Living Dots:** frequency-reactive Pulse Dots; Merging Dots that join, capture neighbors and separate; Conway’s Game of Life; and Fireworks, Water Ripple, Snow and Rain Dots. Tune the shared grid and motion speed, use beat-driven timing where supported, and adjust snow and rain amounts independently.
+- **Classic music visuals:** Butterchurn’s MilkDrop-style presets, plus Radial spectrum, Retro LED and Color spectrum analyzers. Bouncing balls adds a branching, wall-bouncing screensaver-style effect with a configurable population limit.
+- **Artwork and image play:** sharp or blurred artist-art slideshows, your own image folders, muted video backgrounds, and Sticker collage that builds a layered wall of images on musical onsets or an ambient timer. Adjustable blur and collage controls let you shape the result.
+- **Make it yours:** seasonal palettes, Teal/Coral and Teal/Blue sets, album-art color sampling, and a palette editor for saving your own two-, three- or four-color Dots sets. Keep one effect, rotate selected effects on a timer or change with each song. Scope modes remember their own scale and zoom; album art and track information can stay visible in three sizes.
+
+Visualizers run inside Kinema’s full-screen music player, with controls in a collapsible panel. Butterchurn is a third-party visualizer; its credits and licenses are included.
 
 ## Windows portable
 
