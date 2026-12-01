@@ -70,14 +70,20 @@ test(`a held key shows the picture where the seek will land, and it goes when th
   await expect.poll(() => position(page)).toBeGreaterThan(at - 15);
   await expect(preview(page)).toHaveCount(0);
 
+  // Stop playback drift before comparing a backward target. A slow runner may
+  // have played beyond the first preview while delivering the key events.
+  await press(page, ' ');
+  await expect(page.locator('.player').getByRole('button', { name: 'Play', exact: true })).toBeAttached();
+  const backFrom = await position(page);
+
   // On the seek bar, a remote's taps: the same picture, the ring stays on the bar.
   await press(page, 'ArrowDown');
   await press(page, 'ArrowUp');
   await expect.poll(() => ringOn(page)).toBe('Position');
-  // Five taps back, well clear of where the film has played on to (a slow runner plays on).
+  // Compare with the current paused position, using the preview's ten-second buckets.
   await press(page, 'ArrowLeft', 5);
   await expect(preview(page)).toBeVisible();
-  await expect.poll(async () => Number(await preview(page).getAttribute('data-at'))).toBeLessThan(at);
+  await expect.poll(async () => Number(await preview(page).getAttribute('data-at'))).toBeLessThan(Math.floor(backFrom / 10) * 10);
   expect(await ringOn(page)).toBe('Position');
 });
 }

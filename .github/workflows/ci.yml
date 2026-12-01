@@ -25,10 +25,11 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build
-      - run: cargo test --manifest-path src-tauri/Cargo.toml --lib
       - run: npx playwright install chromium
       - run: npx playwright test -c playwright.single-music-bar.config.ts
       - run: npx playwright test -c playwright.integration.config.ts
+      # Catch interface regressions before the slower Windows native compile.
+      - run: cargo test --manifest-path src-tauri/Cargo.toml --lib
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
