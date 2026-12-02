@@ -3,6 +3,7 @@ import { isPaused, mpvCommand, onPlaybackEvent, openPath, readProperty, setPause
 import type { MusicTrack } from './api';
 import { getMusicLibrary, MUSIC_LIBRARY_CHANGED } from './api';
 import { nextIndex, shuffled, type Repeat } from './model';
+import {MUSIC_SESSION_KEY,readMusicSession,restoreMusicSession,saveMusicSession} from './musicSession';
 import { sameMusicPath } from './path';
 
 interface State { playbackId:number; playlistId: string | null; queue: MusicTrack[]; index: number; active: boolean; paused: boolean; muted: boolean; loading: boolean; position: number; duration: number; repeat: Repeat; error: string | null }
@@ -13,12 +14,26 @@ export function useMusicPlayer(videoActive: boolean) {
   const [state, setState] = useState<State>(EMPTY);
   const current = useRef(state);
   const generation = useRef(0);
+  const hydrated=useRef(false),pendingResume=useRef(false),sessionChanged=useRef(false),videoOwner=useRef(videoActive);
   const commands = useRef(Promise.resolve());
   const advance = useRef<(ended?: boolean) => void>(() => {});
   const patch = useCallback((change: Partial<State>) => {
     current.current = { ...current.current, ...change };
     setState(current.current);
   }, []);
+  useEffect(()=>{
+    let alive=true;
+    let saved=null;try{saved=readMusicSession(localStorage.getItem(MUSIC_SESSION_KEY));}catch{/* Storage can be unavailable. */}
+    if(!saved){hydrated.current=true;return;}
+    void getMusicLibrary().then(library=>{
+      if(!alive)return;
+      if(!current.current.queue.length&&!sessionChanged.current){const restored=restoreMusicSession(saved!,library.tracks);if(restored){restored.active=restored.active&&!videoOwner.current;pendingResume.current=restored.active;patch(restored);}}
+      hydrated.current=true;
+    }).catch(e=>{console.warn('music: could not restore the current queue',e);});
+    return()=>{alive=false;};
+  },[patch]);
+  useEffect(()=>{if(hydrated.current)saveMusicSession(current.current);},[state.queue,state.index,state.playlistId,state.repeat,state.active,state.paused]);
+  useEffect(()=>{const save=()=>{if(hydrated.current)saveMusicSession(current.current);};const timer=window.setInterval(save,1000);window.addEventListener('pagehide',save);window.addEventListener('beforeunload',save);return()=>{window.clearInterval(timer);window.removeEventListener('pagehide',save);window.removeEventListener('beforeunload',save);save();};},[]);
   useEffect(() => {
     let alive = true;
     const refresh = () => { void getMusicLibrary().then((library) => {
@@ -36,16 +51,18 @@ export function useMusicPlayer(videoActive: boolean) {
     commands.current = next.catch(() => {});
     return next;
   }, []);
-  const load = useCallback((queue: MusicTrack[], index: number) => {
+  const load = useCallback((queue: MusicTrack[], index: number, resumeAt=0) => {
+    sessionChanged.current=true;hydrated.current=true;pendingResume.current=false;
     const token = ++generation.current;
     const track = queue[index];
     if (!track) return;
-    patch({ playbackId:token, queue, index, active: true, paused: false, loading: true, position: 0, duration: track.duration, error: null });
+    const start=Number.isFinite(resumeAt)?Math.max(0,resumeAt):0;
+    patch({ playbackId:token, queue, index, active: true, paused: false, loading: true, position: start, duration: track.duration, error: null });
     void enqueue(async () => {
       await startEngine();
       if (token !== generation.current) return;
       // Per-file options: do not disable video globally for the next movie.
-      await mpvCommand('loadfile', [track.path, 'replace', '-1', 'vid=no,sid=no,aid=auto,start=0']);
+      await mpvCommand('loadfile', [track.path, 'replace', '-1', `vid=no,sid=no,aid=auto,start=${start}`]);
       await setPaused(false);
     }).catch((e) => { if (token === generation.current) patch({ loading: false, error: String(e) }); });
   }, [enqueue, patch]);
@@ -56,6 +73,7 @@ export function useMusicPlayer(videoActive: boolean) {
     return () => { live = false; };
   }, [state.active, patch]);
   const stop = useCallback(() => {
+    sessionChanged.current=true;hydrated.current=true;pendingResume.current=false;
     ++generation.current;
     const wasActive = current.current.active;
     patch({ active: false, loading: false, error: null });
@@ -68,6 +86,7 @@ export function useMusicPlayer(videoActive: boolean) {
     load(s.queue, next);
   }, [load, stop]);
   const togglePause = useCallback(() => {
+    if(pendingResume.current){load(current.current.queue,current.current.index,current.current.position);return;}
     if (!current.current.active) { load(current.current.queue, current.current.index); return; }
     const token = generation.current;
     void enqueue(async () => {
@@ -99,7 +118,8 @@ export function useMusicPlayer(videoActive: boolean) {
   useEffect(() => {
     // All video routes replace the shared engine themselves. Retire the audio
     // owner without issuing a delayed stop which could stop the new movie.
-    if (videoActive) { ++generation.current; patch({ active: false, loading: false }); }
+    videoOwner.current=videoActive;
+    if (videoActive) { pendingResume.current=false; ++generation.current; patch({ active: false, loading: false }); }
   }, [videoActive, patch]);
   useEffect(() => {
     let alive = true;
@@ -134,7 +154,7 @@ export function useMusicPlayer(videoActive: boolean) {
       const queue = shuffle ? shuffled(playable) : playable;
       if (queue.length) { patch({ playlistId }); load(queue, shuffle ? 0 : Math.max(0, queue.findIndex((t) => t.id === target?.id))); }
     },
-    add: (tracks: MusicTrack[]) => patch({ queue: [...current.current.queue, ...tracks.filter((t) => !t.missing)] }),
+    add: (tracks: MusicTrack[]) => {sessionChanged.current=true;hydrated.current=true;patch({ queue: [...current.current.queue, ...tracks.filter((t) => !t.missing)] });},
     remove: (index: number) => {
       const s = current.current;
       const queue = s.queue.filter((_, i) => i !== index);
@@ -148,7 +168,7 @@ export function useMusicPlayer(videoActive: boolean) {
     next: () => step(1), previous: () => step(-1), stop,
     pause: togglePause,
     unmute: () => { void enqueue(async () => { await setMuted(false); patch({ muted: false }); }).catch((error) => patch({ error: String(error) })); },
-    seek: (seconds: number) => { void mpvCommand('seek', [String(seconds), 'absolute']).catch((e) => patch({ error: String(e) })); },
+    seek: (seconds: number) => { if(pendingResume.current){patch({position:Math.max(0,Math.min(current.current.duration,seconds))});return;} void mpvCommand('seek', [String(seconds), 'absolute']).catch((e) => patch({ error: String(e) })); },
     cycleRepeat: () => patch({ repeat: current.current.repeat === 'off' ? 'all' : current.current.repeat === 'all' ? 'one' : 'off' }),
     shuffleQueue: () => {
       const s = current.current;

@@ -116,3 +116,57 @@ mod tests {
         fs::remove_dir_all(root).unwrap();
     }
 }
+
+/// Repair only application-owned cached art, never a cover beside the media.
+/// Older libraries store absolute paths; a copied cache must use its new root.
+pub(super) fn rebased_artwork_path(stored: &str, data: &Path) -> Option<String> {
+    let normalized = stored.replace('\\', "/");
+    let parts: Vec<_> = normalized.split('/').collect();
+    if parts.len() < 3 { return None; }
+    let name = parts[parts.len()-1];
+    let owner = parts[parts.len()-3];
+    if parts[parts.len()-2] != "artwork" || name.is_empty() || name == "." || name == ".."
+        || !(owner == "local.kinema.media" || (owner.starts_with("local.") && owner.ends_with(".kinema-music"))) { return None; }
+    let candidate = data.join("artwork").join(name);
+    if candidate == Path::new(stored) || !candidate.is_file() { return None; }
+    Some(candidate.to_string_lossy().into_owned())
+}
+
+pub(super) fn repair_music_artwork(conn: &Connection, data: &Path) -> Result<usize, String> {
+    let paths = conn.prepare("SELECT DISTINCT artwork FROM music_tracks WHERE artwork IS NOT NULL")
+        .map_err(|e| e.to_string())?.query_map([], |r| r.get::<_,String>(0))
+        .map_err(|e| e.to_string())?.collect::<Result<Vec<_>,_>>().map_err(|e| e.to_string())?;
+    let repairs:Vec<_> = paths.into_iter().filter_map(|old| rebased_artwork_path(&old,data).map(|new|(old,new))).collect();
+    if repairs.is_empty() { return Ok(0); }
+    let tx = conn.unchecked_transaction().map_err(|e| e.to_string())?;
+    tx.execute_batch("CREATE TEMP TABLE music_art_rebase(old TEXT PRIMARY KEY, new TEXT NOT NULL);").map_err(|e| e.to_string())?;
+    {
+        let mut insert=tx.prepare("INSERT INTO music_art_rebase VALUES (?1,?2)").map_err(|e| e.to_string())?;
+        for (old,new) in repairs { insert.execute([old,new]).map_err(|e| e.to_string())?; }
+    }
+    let count=tx.execute("UPDATE music_tracks SET artwork=(SELECT new FROM music_art_rebase WHERE old=music_tracks.artwork) WHERE artwork IN (SELECT old FROM music_art_rebase)",[]).map_err(|e| e.to_string())?;
+    tx.execute_batch("DROP TABLE music_art_rebase;").map_err(|e| e.to_string())?;
+    tx.commit().map_err(|e| e.to_string())?;
+    Ok(count)
+}
+
+#[cfg(test)]
+mod artwork_tests {
+    use super::*;
+    #[test]
+    fn copied_cache_rebases_music_covers_once_without_touching_external_or_missing_art() {
+        let root=std::env::temp_dir().join(format!("kinema-cache-rebase-{}",std::process::id()));
+        fs::create_dir_all(root.join("artwork")).unwrap();fs::write(root.join("artwork/cover.jpg"),b"cover").unwrap();
+        let old="C:\\Users\\Account\\AppData\\Roaming\\local.previous.kinema-music\\artwork\\cover.jpg";
+        let external="D:/Music/Album/cover.jpg";
+        let conn=Connection::open_in_memory().unwrap();conn.execute_batch("CREATE TABLE music_tracks(artwork TEXT);").unwrap();
+        for path in [old,old,external,"C:/Old/local.previous.kinema-music/artwork/missing.jpg"] {conn.execute("INSERT INTO music_tracks VALUES (?1)",[path]).unwrap();}
+        assert_eq!(repair_music_artwork(&conn,&root).unwrap(),2);
+        assert_eq!(repair_music_artwork(&conn,&root).unwrap(),0);
+        let first:String=conn.query_row("SELECT artwork FROM music_tracks LIMIT 1",[],|r|r.get(0)).unwrap();assert_eq!(Path::new(&first),root.join("artwork").join("cover.jpg"));
+        assert!(rebased_artwork_path(external,&root).is_none());
+        assert!(rebased_artwork_path("C:/unrelated/artwork/cover.jpg",&root).is_none());
+        assert!(rebased_artwork_path("C:/local.previous.kinema-music/artwork/../cover.jpg",&root).is_none());
+        fs::remove_dir_all(root).unwrap();
+    }
+}

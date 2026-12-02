@@ -227,6 +227,10 @@ pub(super) async fn lookup_cancellable(
         if let Some(ref saved) = cached {
             if saved.version >= 4 {
                 let mut art = saved.art.clone();
+                for picture in &mut art.gallery { if let Some(path) = crate::data_migration::rebased_artwork_path(picture, &dir) { *picture = path; } }
+                for picture in [&mut art.background, &mut art.thumb].into_iter().flatten() {
+                    if let Some(path) = crate::data_migration::rebased_artwork_path(picture, &dir) { *picture = path; }
+                }
                 usable(&mut art);
                 if art.background.is_some()
                     || art.thumb.is_some()

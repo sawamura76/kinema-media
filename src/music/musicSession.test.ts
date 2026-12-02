@@ -1,0 +1,12 @@
+import {describe,it,expect} from 'vitest';
+import {readMusicSession,restoreMusicSession,saveMusicSession,MUSIC_SESSION_KEY} from './musicSession';
+import type {MusicTrack} from './api';
+const track=(id:number,path=`D:/Music/${id}.mp3`):MusicTrack=>({id,path,title:`Song ${id}`,artist:'Artist',album_artist:'Artist',album:'Album',track:id,disc:1,duration:300,genre:'',year:null,artwork:'current-cover.jpg',missing:false});
+const saved=()=>({paths:['D:/Music/1.mp3','D:/Music/2.mp3','D:/Music/1.mp3'],index:2,position:123,duration:300,repeat:'all' as const,playlistId:'playlist',active:true});
+describe('music session persistence',()=>{
+ it('restores duplicate queue occurrences with current metadata and paused playback',()=>{const value=restoreMusicSession(saved(),[track(1),track(2)]);expect(value).toMatchObject({index:2,position:123,paused:true,active:true,repeat:'all',playlistId:'playlist'});expect(value!.queue.map(t=>t.id)).toEqual([1,2,1]);expect(value!.queue[0].artwork).toBe('current-cover.jpg');});
+ it('matches canonical Windows paths and rebases indices after removed songs',()=>{const s=saved();s.paths[0]='\\\\?\\D:\\Music\\1.mp3';expect(restoreMusicSession(s,[track(1)])).toMatchObject({index:1,position:123});s.index=1;expect(restoreMusicSession(s,[track(1)])).toMatchObject({index:1,position:0});expect(restoreMusicSession(s,[])).toBeNull();});
+ it('clamps duration and retains offline tracks without claiming active playback',()=>{const t=track(1);t.missing=true;expect(restoreMusicSession({...saved(),position:999},[t])).toMatchObject({active:false,position:299.5});});
+ it('rejects corrupt data and sanitizes position and selection',()=>{for(const raw of [null,'{','null','{"paths":[42]}','{"paths":[]}'])expect(readMusicSession(raw)).toBeNull();expect(readMusicSession(JSON.stringify({...saved(),index:999,position:-9}))).toMatchObject({index:2,position:0});});
+ it('writes only path references and clears empty queues; full storage is nonfatal',()=>{const data=new Map<string,string>(),storage={setItem:(k:string,v:string)=>data.set(k,v),removeItem:(k:string)=>data.delete(k)};saveMusicSession({...saved(),queue:[track(1)],index:0},storage);expect(readMusicSession(data.get(MUSIC_SESSION_KEY)!)).toMatchObject({paths:['D:/Music/1.mp3']});expect(data.get(MUSIC_SESSION_KEY)).not.toContain('current-cover.jpg');saveMusicSession({...saved(),queue:[]},storage);expect(data.size).toBe(0);});
+});

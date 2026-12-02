@@ -212,6 +212,11 @@ fn open_library(app: &tauri::AppHandle) -> Result<(), String> {
         Ok(conn) => conn,
         Err(e) => open_from_a_safety_copy(app, &dir, &path, e)?,
     };
+    match data_migration::repair_music_artwork(&primary, &dir) {
+        Ok(0) => {},
+        Ok(n) => log!("music artwork: {n} references moved to the current cache"),
+        Err(e) => return Err(format!("Kinema Media could not repair copied album artwork paths.\n\n{e}")),
+    }
     // The library's own files now exist (-wal, -shm): the same again, for them.
     if let Err(e) = util::keep_private(&dir) {
         log!("could not make the library files private to this account: {e}");
