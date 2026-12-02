@@ -366,3 +366,6 @@
 
 .background-twinkle .music-now-shade{background:linear-gradient(0deg,#0005,transparent 40%,#0001)}
 .music-controls-hidden.background-twinkle:not(.music-details-always) .music-now-content{opacity:0;transition:opacity 1s ease}
+
+.music-now-playing:is(.background-matrixRain,.background-matrixRoom,.background-matrixHallway,.background-matrixCity) .music-now-shade{background:linear-gradient(0deg,#0007,transparent 35%,#0001)}
+.music-controls-hidden:is(.background-matrixRain,.background-matrixRoom,.background-matrixHallway,.background-matrixCity):not(.music-details-always) .music-now-content{opacity:0;transition:opacity 1s ease}

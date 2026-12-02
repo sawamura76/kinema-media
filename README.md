@@ -10,6 +10,7 @@ Independent MIT-licensed fork of [Basswaves/Skrin](https://github.com/basswaves/
 
 Kinema Media turns your local music collection into a full-screen visual experience, from classic Winamp-style visuals to our own evolving Dots patterns and audio-reactive 3D scenes.
 
+- **Matrix:** classic Code Rain, code-covered Room, Endless Hallway and Code City. The 3D scenes map animated characters onto room surfaces and buildings, with optional slow camera movement. Adjust character size, speed, brightness, green/teal/amber/ice-white colors and audio response; hold a scene, rotate selected scenes or change per song.
 - **Pixel Art — Tetris Wall:** an autonomous full-width tetromino board with tiny blocks, musical-onset drops, animated falling pieces and flashing line clears. Choose Beat-driven, Ambient or Both; adjust the grid, pieces per drop, beat sensitivity and fallback interval. Uses the shared Dots palettes, including saved sets and album-art sampling.
 - **Twinkle Lights:** soft, scattered bokeh lights that breathe and twinkle in any palette. Optional music response adds gentle onset-driven brightness. Save the light count and softness; ambient animation continues without audio capture.
 - **3D audio scenes:** a slowly rotating displaced sphere whose surface rises and falls with the music; a waveform cube with audio running along all 12 edges or pulsing its vertices; and a landscape you can travel through or rotate above.
