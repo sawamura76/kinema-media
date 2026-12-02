@@ -1,3 +1,4 @@
+import PixelSettings from '../music/PixelSettings';
 import {ArtBlurSettings} from '../music/ArtEffectsSettings';
 import WeatherAmountSettings from '../music/WeatherAmountSettings';
 import DotGridSettings from '../music/DotGridSettings';
@@ -18,13 +19,13 @@ export default function VisualizationSettings() {
   return <section className="settings-section">
     <h2>Visualizations</h2>
     <p className="settings-intro">Music backgrounds, Butterchurn, spectrum analyzers and oscilloscopes. Changes save automatically. Pausing music or hiding the window pauses the slideshow and rendering; reduced motion remains respected.</p>
-    <ChoiceRow label="Default music background" value={value.background} onChange={(background) => setVisualizationSettings({ background })} choices={[{ value: 'plain', label: 'Plain image' }, { value: 'blurred', label: 'Blurred image' },{value:'collage',label:'Sticker collage'}, { value: 'butterchurn', label: 'Butterchurn' }, { value: 'radial', label: 'Radial spectrum' }, { value: 'led', label: 'Retro LED' }, { value: 'spectrum', label: 'Color spectrum' }, { value: 'waveform', label: 'Horizontal waveform' }, { value: 'xy', label: 'Stereo X–Y' }, { value: 'orbit', label: 'Orbit' },{value:'spiral',label:'Spiral'},{value:'helix',label:'3D helix'},{value:'rosette',label:'Rosette'},{value:'torus',label:'Donut helix'},{value:'cube',label:'3D waveform cube'},{value:'terrain',label:'3D audio terrain'},{value:'icosa',label:'Displaced sphere'},{value:'balls',label:'Bouncing balls'},{value:'life',label:'Conway’s Game of Life'},{value:'circles',label:'Pulse Dots'},{value:'merge',label:'Merging Dots'},{value:'fireworks',label:'Fireworks Dots'},{value:'ripples',label:'Water Ripple Dots'},{value:'snow',label:'Snow Dots'},{value:'rain',label:'Rain Dots'}]} />
+    <ChoiceRow label="Default music background" value={value.background} onChange={(background) => setVisualizationSettings({ background })} choices={[{value:'twinkle',label:'Twinkle Lights'},{value:'tetris',label:'Tetris Wall'},{ value: 'plain', label: 'Plain image' }, { value: 'blurred', label: 'Blurred image' },{value:'collage',label:'Sticker collage'}, { value: 'butterchurn', label: 'Butterchurn' }, { value: 'radial', label: 'Radial spectrum' }, { value: 'led', label: 'Retro LED' }, { value: 'spectrum', label: 'Color spectrum' }, { value: 'waveform', label: 'Horizontal waveform' }, { value: 'xy', label: 'Stereo X–Y' }, { value: 'orbit', label: 'Orbit' },{value:'spiral',label:'Spiral'},{value:'helix',label:'3D helix'},{value:'rosette',label:'Rosette'},{value:'torus',label:'Donut helix'},{value:'cube',label:'3D waveform cube'},{value:'terrain',label:'3D audio terrain'},{value:'icosa',label:'Displaced sphere'},{value:'balls',label:'Bouncing balls'},{value:'life',label:'Conway’s Game of Life'},{value:'circles',label:'Pulse Dots'},{value:'merge',label:'Merging Dots'},{value:'fireworks',label:'Fireworks Dots'},{value:'ripples',label:'Water Ripple Dots'},{value:'snow',label:'Snow Dots'},{value:'rain',label:'Rain Dots'}]} />
     <ChoiceRow label="Artwork source" value={value.artistArt ? 'artist' : 'album'} onChange={(v) => setVisualizationSettings({ artistArt: v === 'artist' })} choices={[{ value: 'artist', label: 'Artist artwork' }, { value: 'album', label: 'Album cover' }]} />
     <BackgroundSources /><ArtBlurSettings/>
     {seconds('Slideshow image duration', 'slideshowSeconds', [5, 10, 15, 30, 60, 120])}
     {seconds('Image crossfade', 'imageFadeSeconds', [0, 1, 2, 3, 5])}
     <ChoiceRow label="Image sizing" value={value.imageFit} onChange={(imageFit) => setVisualizationSettings({ imageFit })} choices={[{ value: 'fit', label: 'Fit whole image' }, { value: 'fill', label: 'Fill screen' }]} note="Fill screen may crop the image edges; Fit whole image keeps the complete picture." />
-    <label>Rotation category<FocusSelect label="Rotation category" value={rotationCategory} choices={[{value:'art',label:'Art'},{value:'butterchurn',label:'Butterchurn'},{value:'patterns',label:'Patterns'},{value:'scope',label:'Oscilloscope'},{value:'spectrum',label:'Spectrum analyzer'}]} onChange={setRotationCategory}/></label>
+    <label>Rotation category<FocusSelect label="Rotation category" value={rotationCategory} choices={[{value:'pixel',label:'Pixel Art'},{value:'art',label:'Art'},{value:'butterchurn',label:'Butterchurn'},{value:'patterns',label:'Patterns'},{value:'scope',label:'Oscilloscope'},{value:'spectrum',label:'Spectrum analyzer'}]} onChange={setRotationCategory}/></label>
     <VisualizerPlaybackSettings category={rotationCategory}/>
 
     {seconds('Visualization duration', 'presetSeconds', [10, 15, 30, 45, 60, 120], 'Time before moving to the next Butterchurn preset. Manual Next preset works in either rotation mode.')}
@@ -32,6 +33,7 @@ export default function VisualizationSettings() {
     <ChoiceRow label="Visualizer performance" value={value.quality} onChange={(quality) => setVisualizationSettings({ quality })} choices={[{ value: 'battery', label: 'Battery saver' }, { value: 'balanced', label: 'Balanced' }, { value: 'high', label: 'High quality' }]} note="Battery saver: 640×360 / 24 fps. Balanced: 960×540 / 30 fps. High quality: 1280×720 / 60 fps, with greater GPU and battery use." />
     {seconds('Hide playback controls after', 'controlsSeconds', [0, 5, 10, 15, 30])}
     <VisualizerDetailSettings/>
+    <h3>Pixel Art — Tetris Wall</h3><PixelSettings/>
     <h3>Shared Dots settings</h3><DotGridSettings/><WeatherAmountSettings/><DotPaletteSettings/>
     <FocusButton className="btn-secondary" onSelect={() => setVisualizationSettings({...DEFAULT_VISUALIZATIONS,customDotPalettes:value.customDotPalettes} as Preferences)}>Reset visualization settings</FocusButton>
   </section>;

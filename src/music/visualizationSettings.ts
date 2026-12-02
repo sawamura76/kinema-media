@@ -3,7 +3,8 @@ import {DOT_PALETTES,normalizeCustomPalettes,type CustomDotPalette,type DotPalet
 import { presets } from './butterchurnPresets';
 
 export const SCOPE_MODES = ['xy', 'orbit','spiral','helix','rosette','torus','balls','waveform','cube','terrain','icosa'] as const;
-export const PATTERN_MODES=['life','circles','merge','fireworks','ripples','snow','rain'] as const;
+export const PIXEL_MODES=['tetris'] as const;
+export const PATTERN_MODES=['life','circles','merge','fireworks','ripples','snow','rain','twinkle'] as const;
 export const ART_MODES = ['plain', 'blurred', 'collage'] as const;
 export const SPECTRUM_MODES = ['radial', 'led', 'spectrum'] as const;
 
@@ -13,6 +14,8 @@ export type VisualizerQuality = 'battery' | 'balanced' | 'high';
 export interface VisualizationSettings {
   mediaSources: { id: string; name: string; kind: 'images' | 'video'; path: string }[];
   mediaSource: string;
+  twinkleAmount:number;twinkleBlur:number;
+  pixelModes:string[];pixelRotate:boolean;pixelSeconds:number;pixelColumns:number;pixelTiming:'ambient'|'beat'|'both';pixelDrops:number;pixelSensitivity:number;pixelInterval:number;
   artBlur:number;collageSize:number;collageLayers:number;collageTiming:'beat'|'ambient'|'both';collageSeconds:number;collageSensitivity:number;
   slideshowSeconds: number; presetSeconds: number; imageFadeSeconds: number;
   presetBlendSeconds: number; controlsSeconds: number; quality: VisualizerQuality;
@@ -24,13 +27,15 @@ export interface VisualizationSettings {
   dotPalette:DotPalette; customDotPalettes:CustomDotPalette[];
   patternModes:string[]; patternRotate:boolean; patternSeconds:number; patternSensitivity:number; patternPalette:'colorful'|'green'|'warm'; mergePalette:'analogous'|'complementary'|'green'|'warm'; patternMusic:boolean; lifeColumns:number; lifeSpeed:number; circleFadeSeconds:number; circleLabels:boolean;
   cubeAnimation:'edges'|'vertices'; spikeAmount:number; cubeCornerAmount:number; terrainMotion:'travel'|'rotate'; scopeBallLimit: number; scopeScale: number; scopeZoom: number; scopeFadeSeconds: number; scopeLookVersion: number; scopeModes: string[]; scopeRotate: boolean; scopeSeconds: number; scopeSensitivity: number; scopeTrail: number; scopeGlow: boolean; scopeGrid: boolean; scope3d: boolean; scopeSpeed: number; scopeColor: 'teal' | 'green' | 'amber';
-  rotate: boolean; background: 'plain' | 'blurred' | 'collage' | 'butterchurn' | 'radial' | 'led' | 'spectrum' | 'xy' | 'orbit' | 'spiral' | 'helix' | 'rosette' | 'torus' | 'balls' | 'waveform' | 'cube' | 'terrain' | 'icosa' | 'life' | 'circles' | 'merge' | 'fireworks' | 'ripples' | 'snow' | 'rain';
+  rotate: boolean; background: 'plain' | 'blurred' | 'collage' | 'butterchurn' | 'radial' | 'led' | 'spectrum' | 'xy' | 'orbit' | 'spiral' | 'helix' | 'rosette' | 'torus' | 'balls' | 'waveform' | 'cube' | 'terrain' | 'icosa' | 'life' | 'circles' | 'merge' | 'fireworks' | 'ripples' | 'snow' | 'rain' | 'tetris' | 'twinkle';
   artistArt: boolean; showDetails: boolean; imageFit: 'fill' | 'fit';
   artRotate: boolean; spectrumRotate: boolean; spectrumSeconds: number;
   artModes: string[]; spectrumModes: string[]; presetNames: string[];
   butterchurnSensitivity: number; spectrumSensitivity: number;
 }
 export const DEFAULT_VISUALIZATIONS: VisualizationSettings = {
+  twinkleAmount:96,twinkleBlur:.8,
+  pixelModes:[...PIXEL_MODES],pixelRotate:false,pixelSeconds:30,pixelColumns:96,pixelTiming:'beat',pixelDrops:4,pixelSensitivity:1,pixelInterval:1.5,
   keepDetailsVisible:false,detailsSize:'large',songCycleCategories:[],
   scopeViews:{},
   pulseSensitivity:4,waveformScale:.35,waveformZoom:.5,waveformSensitivity:.5,
@@ -57,11 +62,13 @@ export function normalizeVisualizations(input: Partial<VisualizationSettings>): 
   const value = { ...DEFAULT_VISUALIZATIONS, ...input };
   value.keepDetailsVisible=value.keepDetailsVisible===true;
   if(!['small','medium','large'].includes(value.detailsSize))value.detailsSize='large';
-  value.songCycleCategories=Array.isArray(value.songCycleCategories)?[...new Set(value.songCycleCategories.filter(c=>['art','butterchurn','patterns','scope','spectrum'].includes(c)))]:[];
+  value.songCycleCategories=Array.isArray(value.songCycleCategories)?[...new Set(value.songCycleCategories.filter(c=>['art','butterchurn','patterns','scope','spectrum','pixel'].includes(c)))]:[];
   if(input.dotPalette===undefined)value.dotPalette=input.mergePalette??(input.patternPalette==='green'||input.patternPalette==='warm'?input.patternPalette:'analogous');
   value.customDotPalettes=normalizeCustomPalettes(value.customDotPalettes);
   if(!DOT_PALETTES.some(p=>p.value===value.dotPalette)&&!value.customDotPalettes.some(p=>p.id===value.dotPalette))value.dotPalette='analogous';
   const number = (n: number, fallback: number, min: number, max: number) => typeof n === 'number' && Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+  value.twinkleAmount=Math.round(number(value.twinkleAmount,96,24,240));value.twinkleBlur=number(value.twinkleBlur,.8,0,1);
+  value.pixelColumns=Math.round(number(value.pixelColumns,96,24,160));value.pixelDrops=Math.round(number(value.pixelDrops,4,1,8));value.pixelSensitivity=number(value.pixelSensitivity,1,.5,3);value.pixelSeconds=number(value.pixelSeconds,30,5,300);value.pixelInterval=number(value.pixelInterval,1.5,.5,5);if(!['ambient','beat','both'].includes(value.pixelTiming))value.pixelTiming='beat';
   value.mediaSources = Array.isArray(value.mediaSources) ? value.mediaSources.filter((item) => item && typeof item.id === 'string' && typeof item.name === 'string' && typeof item.path === 'string' && ['images', 'video'].includes(item.kind)).slice(0, 100) : [];
   if (!['collection', 'artist', 'album', ...value.mediaSources.map((item) => item.id)].includes(value.mediaSource)) value.mediaSource = 'collection';
   value.artBlur=number(value.artBlur,40,0,80);value.collageSize=number(value.collageSize,.3,.12,.6);value.collageLayers=Math.round(number(value.collageLayers,80,10,160));value.collageSeconds=number(value.collageSeconds,.75,.2,5);value.collageSensitivity=number(value.collageSensitivity,1,.5,3);if(!['beat','ambient','both'].includes(value.collageTiming))value.collageTiming='beat';
@@ -113,15 +120,16 @@ export function normalizeVisualizations(input: Partial<VisualizationSettings>): 
     const selected = Array.isArray(list) ? allowed.filter((name) => list.includes(name)) : [];
     return selected.length ? selected : [...allowed];
   };
+  value.pixelModes=selection(value.pixelModes,PIXEL_MODES);
   value.patternModes=selection(value.patternModes,PATTERN_MODES);
   value.scopeModes = selection(value.scopeModes,SCOPE_MODES);
   value.artModes = selection(value.artModes, ART_MODES);
   value.spectrumModes = selection(value.spectrumModes, SPECTRUM_MODES);
   value.presetNames = selection(value.presetNames, presets.map((p) => p.name));
   if (!['battery', 'balanced', 'high'].includes(value.quality)) value.quality = 'balanced';
-  if (!['plain', 'blurred', 'collage', 'butterchurn', 'radial', 'led', 'spectrum','xy','orbit','spiral','helix','rosette','torus','balls','waveform','cube','terrain','icosa','life','circles','merge','fireworks','ripples','snow','rain'].includes(value.background)) value.background = 'blurred';
+  if (!['plain', 'blurred', 'collage', 'butterchurn', 'radial', 'led', 'spectrum','xy','orbit','spiral','helix','rosette','torus','balls','waveform','cube','terrain','icosa','life','circles','merge','fireworks','ripples','snow','rain','tetris','twinkle'].includes(value.background)) value.background = 'blurred';
   if (!['fill', 'fit'].includes(value.imageFit)) value.imageFit = 'fill';
-  for (const key of ['rotate', 'artistArt', 'showDetails', 'artRotate', 'spectrumRotate','scopeRotate','scopeGlow','scopeGrid','scope3d','patternRotate','patternMusic','circleLabels'] as const) if (typeof value[key] !== 'boolean') value[key] = DEFAULT_VISUALIZATIONS[key];
+  for (const key of ['rotate', 'artistArt', 'showDetails', 'artRotate', 'spectrumRotate','scopeRotate','scopeGlow','scopeGrid','scope3d','patternRotate','patternMusic','circleLabels','pixelRotate'] as const) if (typeof value[key] !== 'boolean') value[key] = DEFAULT_VISUALIZATIONS[key];
   return value;
 }
 const KEY = 'kinema.media.visualizations';

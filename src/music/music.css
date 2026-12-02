@@ -359,3 +359,10 @@
 .music-player .music-favorite-heart{display:inline-grid;place-items:center;flex:none;width:2.5rem;height:2.5rem;min-width:2.5rem;padding:.5rem;border-radius:50%;border:1px solid #ffffff40;background:#11151bd9;color:#eee}
 .music-player .music-favorite-heart.saved{color:#ff7891;border-color:#ff789180;background:#341923dd}
 .music-player .music-favorite-error{position:absolute;bottom:100%;left:1rem;padding:.6rem .8rem;border-radius:.5rem;background:#381b25;max-width:min(30rem,90vw)}
+
+.music-tetris{image-rendering:pixelated;background:#020609}
+.background-tetris .music-now-shade{background:linear-gradient(0deg,#0007,transparent 30%,#0002)}
+.music-controls-hidden.background-tetris:not(.music-details-always) .music-now-content{opacity:0;transition:opacity 1s ease}
+
+.background-twinkle .music-now-shade{background:linear-gradient(0deg,#0005,transparent 40%,#0001)}
+.music-controls-hidden.background-twinkle:not(.music-details-always) .music-now-content{opacity:0;transition:opacity 1s ease}

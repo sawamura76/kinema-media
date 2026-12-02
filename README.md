@@ -10,6 +10,8 @@ Independent MIT-licensed fork of [Basswaves/Skrin](https://github.com/basswaves/
 
 Kinema Media turns your local music collection into a full-screen visual experience, from classic Winamp-style visuals to our own evolving Dots patterns and audio-reactive 3D scenes.
 
+- **Pixel Art — Tetris Wall:** an autonomous full-width tetromino board with tiny blocks, musical-onset drops, animated falling pieces and flashing line clears. Choose Beat-driven, Ambient or Both; adjust the grid, pieces per drop, beat sensitivity and fallback interval. Uses the shared Dots palettes, including saved sets and album-art sampling.
+- **Twinkle Lights:** soft, scattered bokeh lights that breathe and twinkle in any palette. Optional music response adds gentle onset-driven brightness. Save the light count and softness; ambient animation continues without audio capture.
 - **3D audio scenes:** a slowly rotating displaced sphere whose surface rises and falls with the music; a waveform cube with audio running along all 12 edges or pulsing its vertices; and a landscape you can travel through or rotate above.
 - **Oscilloscopes and geometric traces:** Horizontal waveform, Stereo X–Y, Orbit, Spiral, 3D helix, Rosette and Donut helix, with glow, trails, an optional grid, slow 3D rotation and adjustable transitions between scope modes.
 - **Living Dots:** frequency-reactive Pulse Dots; Merging Dots that join, capture neighbors and separate; Conway’s Game of Life; and Fireworks, Water Ripple, Snow and Rain Dots. Tune the shared grid and motion speed, use beat-driven timing where supported, and adjust snow and rain amounts independently.
