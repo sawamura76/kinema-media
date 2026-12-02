@@ -89,6 +89,7 @@ export default function VisualizerPanel({ preset, onPreset, onNext, onClose }: {
       {settings.background==='twinkle'?<>
        <ScopeSlider label={ja?'ライトの数':'Light count'} value={settings.twinkleAmount} min={24} max={240} step={8} format="number" onChange={twinkleAmount=>setVisualizationSettings({twinkleAmount})}/>
        <ScopeSlider label={ja?'ライトの大きさ':'Light size'} value={settings.twinkleSize} min={.4} max={2.5} step={.1} onChange={twinkleSize=>setVisualizationSettings({twinkleSize})}/>
+       <ScopeSlider label={ja?'奥行き':'Depth'} value={settings.twinkleDepth} min={0} max={1} step={.05} onChange={twinkleDepth=>setVisualizationSettings({twinkleDepth})}/>
        <ScopeSlider label={ja?'ライトのぼかし':'Light softness'} value={settings.twinkleBlur} min={0} max={1} step={.05} onChange={twinkleBlur=>setVisualizationSettings({twinkleBlur})}/>
        <ChoiceRow label={ja?'音楽への反応':'Music response'} value={settings.patternMusic?'on':'off'} choices={[{value:'on',label:ja?'オン':'On'},{value:'off',label:ja?'オフ':'Off'}]} onChange={v=>setVisualizationSettings({patternMusic:v==='on'})}/>
        <p className="music-viz-hint">{ja?'どのパレットでも、ぼかした光がゆっくりきらめきます。':'Soft, scattered lights breathe and twinkle in any palette. Musical onsets add gentle brightness; ambient twinkling continues without capture.'}</p>

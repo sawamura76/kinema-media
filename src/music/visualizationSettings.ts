@@ -14,7 +14,7 @@ export type VisualizerQuality = 'battery' | 'balanced' | 'high';
 export interface VisualizationSettings {
   mediaSources: { id: string; name: string; kind: 'images' | 'video'; path: string }[];
   mediaSource: string;
-  twinkleAmount:number;twinkleBlur:number;twinkleSize:number;
+  twinkleAmount:number;twinkleBlur:number;twinkleSize:number;twinkleDepth:number;
   pixelModes:string[];pixelRotate:boolean;pixelSeconds:number;pixelColumns:number;pixelTiming:'ambient'|'beat'|'both';pixelDrops:number;pixelSensitivity:number;pixelInterval:number;
   artBlur:number;collageSize:number;collageLayers:number;collageTiming:'beat'|'ambient'|'both';collageSeconds:number;collageSensitivity:number;
   slideshowSeconds: number; presetSeconds: number; imageFadeSeconds: number;
@@ -34,7 +34,7 @@ export interface VisualizationSettings {
   butterchurnSensitivity: number; spectrumSensitivity: number;
 }
 export const DEFAULT_VISUALIZATIONS: VisualizationSettings = {
-  twinkleAmount:96,twinkleBlur:.75,twinkleSize:1,
+  twinkleAmount:96,twinkleBlur:.75,twinkleSize:1,twinkleDepth:0,
   pixelModes:[...PIXEL_MODES],pixelRotate:false,pixelSeconds:30,pixelColumns:96,pixelTiming:'beat',pixelDrops:4,pixelSensitivity:1,pixelInterval:1.5,
   keepDetailsVisible:false,detailsSize:'large',songCycleCategories:[],
   scopeViews:{},
@@ -67,7 +67,7 @@ export function normalizeVisualizations(input: Partial<VisualizationSettings>): 
   value.customDotPalettes=normalizeCustomPalettes(value.customDotPalettes);
   if(!DOT_PALETTES.some(p=>p.value===value.dotPalette)&&!value.customDotPalettes.some(p=>p.id===value.dotPalette))value.dotPalette='analogous';
   const number = (n: number, fallback: number, min: number, max: number) => typeof n === 'number' && Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
-  value.twinkleAmount=Math.round(number(value.twinkleAmount,96,24,240));value.twinkleBlur=number(value.twinkleBlur,.75,0,1);value.twinkleSize=number(value.twinkleSize,1,.4,2.5);
+  value.twinkleAmount=Math.round(number(value.twinkleAmount,96,24,240));value.twinkleBlur=number(value.twinkleBlur,.75,0,1);value.twinkleSize=number(value.twinkleSize,1,.4,2.5);value.twinkleDepth=number(value.twinkleDepth,0,0,1);
   value.pixelColumns=Math.round(number(value.pixelColumns,96,24,160));value.pixelDrops=Math.round(number(value.pixelDrops,4,1,8));value.pixelSensitivity=number(value.pixelSensitivity,1,.5,3);value.pixelSeconds=number(value.pixelSeconds,30,5,300);value.pixelInterval=number(value.pixelInterval,1.5,.5,5);if(!['ambient','beat','both'].includes(value.pixelTiming))value.pixelTiming='beat';
   value.mediaSources = Array.isArray(value.mediaSources) ? value.mediaSources.filter((item) => item && typeof item.id === 'string' && typeof item.name === 'string' && typeof item.path === 'string' && ['images', 'video'].includes(item.kind)).slice(0, 100) : [];
   if (!['collection', 'artist', 'album', ...value.mediaSources.map((item) => item.id)].includes(value.mediaSource)) value.mediaSource = 'collection';

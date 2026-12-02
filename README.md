@@ -104,3 +104,5 @@ Music playback bar now has a current-song favorite heart in normal and full-scre
 The neutral app identifier is `local.kinema.media`. On first launch, a single older Kinema music library is copied automatically, including artwork, settings and backups. The original remains untouched as a safety copy. Cached artwork paths are repaired automatically to use the copied cache. If several old libraries are found, startup asks you to resolve the ambiguity rather than choosing one. Existing libraries in the new folder are never replaced.
 
 Recent refinements: Twinkle Lights has a crisp-to-gently-soft edge control and independent light size. Music restores its queued songs, selected track, repeat mode, source playlist and playback position after restart, ready to resume paused. Copied album-cover and artist-art references resolve against the current application cache automatically.
+
+Twinkle Lights also has a saved Depth slider: larger lights soften and smaller lights sharpen as depth increases. Zero keeps the uniform softness setting.
