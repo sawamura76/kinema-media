@@ -1,3 +1,4 @@
+import ChristmasForest from './ChristmasForest';
 import MatrixVisualizer from './MatrixVisualizer';
 import {MATRIX_MODES,type MatrixMode} from './matrixScene';
 import TwinkleLights from './TwinkleLights';
@@ -122,13 +123,13 @@ export default function MusicNowPlaying({ player, onClose, onQueue, onAlbum, sus
     if(suspended||!settings.scopeRotate||hidden||!player.active||player.paused||!['xy','orbit','spiral','helix','rosette','torus','balls','waveform','cube','terrain','icosa'].includes(background))return;
     const timer=window.setInterval(()=>setVisualizationSettings({background:settings.scopeModes[(settings.scopeModes.indexOf(background)+1)%settings.scopeModes.length] as 'xy'}),settings.scopeSeconds*1000);return()=>window.clearInterval(timer);
   },[background,settings.scopeModes,settings.scopeRotate,settings.scopeSeconds,player.active,player.paused,hidden,suspended]);
-  useEffect(()=>{if(suspended||!settings.patternRotate||hidden||!player.active||player.paused||!['life','circles','merge','fireworks','ripples','snow','rain','twinkle'].includes(background))return;const timer=window.setInterval(()=>setVisualizationSettings({background:settings.patternModes[(settings.patternModes.indexOf(background)+1)%settings.patternModes.length] as 'life'}),settings.patternSeconds*1000);return()=>window.clearInterval(timer);},[background,settings.patternModes,settings.patternRotate,settings.patternSeconds,player.active,player.paused,hidden,suspended]);
+  useEffect(()=>{if(suspended||!settings.patternRotate||hidden||!player.active||player.paused||!['life','circles','merge','fireworks','ripples','snow','rain','twinkle','forest'].includes(background))return;const timer=window.setInterval(()=>setVisualizationSettings({background:settings.patternModes[(settings.patternModes.indexOf(background)+1)%settings.patternModes.length] as 'life'}),settings.patternSeconds*1000);return()=>window.clearInterval(timer);},[background,settings.patternModes,settings.patternRotate,settings.patternSeconds,player.active,player.paused,hidden,suspended]);
   useEffect(()=>{if(suspended||!settings.matrixRotate||hidden||!player.active||player.paused||!MATRIX_MODES.some(v=>v===background))return;const timer=window.setInterval(()=>setVisualizationSettings({background:settings.matrixModes[(settings.matrixModes.indexOf(background)+1)%settings.matrixModes.length] as 'matrixRain'}),settings.matrixSeconds*1000);return()=>window.clearInterval(timer);},[background,settings.matrixModes,settings.matrixRotate,settings.matrixSeconds,player.active,player.paused,hidden,suspended]);
   useEffect(()=>{
     if(!player.active||player.loading||!track)return;
     if(previousSong.current===player.playbackId)return;
     let live=true;queueMicrotask(()=>{if(!live)return;previousSong.current=player.playbackId;
-    const category=MATRIX_MODES.some(v=>v===background)?'matrix':background==='tetris'?'pixel':background==='butterchurn'?'butterchurn':['plain','blurred','collage'].includes(background)?'art':['life','circles','merge','fireworks','ripples','snow','rain','twinkle'].includes(background)?'patterns':['xy','orbit','spiral','helix','rosette','torus','balls','waveform','cube','terrain','icosa'].includes(background)?'scope':'spectrum';
+    const category=MATRIX_MODES.some(v=>v===background)?'matrix':background==='tetris'?'pixel':background==='butterchurn'?'butterchurn':['plain','blurred','collage'].includes(background)?'art':['life','circles','merge','fireworks','ripples','snow','rain','twinkle','forest'].includes(background)?'patterns':['xy','orbit','spiral','helix','rosette','torus','balls','waveform','cube','terrain','icosa'].includes(background)?'scope':'spectrum';
     if(!settings.songCycleCategories.includes(category))return;
     if(category==='butterchurn'){setPreset(index=>{for(let step=1;step<=presets.length;step++){const next=(index+step)%presets.length;if(settings.presetNames.includes(presets[next].name))return next;}return index;});return;}
     const modes=category==='matrix'?settings.matrixModes:category==='pixel'?settings.pixelModes:category==='art'?settings.artModes:category==='patterns'?settings.patternModes:category==='scope'?settings.scopeModes:settings.spectrumModes;
@@ -143,6 +144,7 @@ export default function MusicNowPlaying({ player, onClose, onQueue, onAlbum, sus
       ) ? <img className={index === slideIndex ? 'music-slide current' : 'music-slide'} key={path} src={convertFileSrc(path)} style={{ transitionDuration: `${settings.imageFadeSeconds}s`, objectFit: settings.imageFit === 'fit' ? 'contain' : 'cover' }} alt="" /> : null)}
     </div>
     {MATRIX_MODES.some(v=>v===background)&&<MatrixVisualizer style={background as MatrixMode} running={player.active&&!player.paused&&!player.loading&&!hidden&&!suspended}/>}
+    {background==='forest'&&<ChristmasForest running={player.active&&!player.paused&&!player.loading&&!hidden&&!suspended}/>}
     {background==='twinkle'&&<TwinkleLights running={player.active&&!player.paused&&!player.loading&&!hidden&&!suspended} artwork={track?.artwork??null}/>}
     {background==='tetris'&&<TetrisWall running={player.active&&!player.paused&&!player.loading&&!hidden&&!suspended} artwork={track?.artwork??null}/>}
     {background==='collage'&&<StickerCollage key={galleryKey} images={gallery} running={player.active&&!player.paused&&!player.loading&&!hidden&&!suspended}/>}
