@@ -5,7 +5,7 @@ import {DOT_PALETTES,normalizeCustomPalettes,type CustomDotPalette,type DotPalet
 import { presets } from './butterchurnPresets';
 
 export const SCOPE_MODES = ['xy', 'orbit','spiral','helix','rosette','torus','balls','waveform','cube','terrain','icosa'] as const;
-export const PIXEL_MODES=['tetris'] as const;
+export const PIXEL_MODES=['tetris','missileDefense'] as const;
 export const LINE_MODES=['headroomPyramid','headroomHex','headroomLines'] as const;
 export const PATTERN_MODES=['life','circles','merge','fireworks','ripples','snow','rain','twinkle','forest'] as const;
 export const ART_MODES = ['plain', 'blurred', 'collage'] as const;
@@ -22,6 +22,7 @@ export interface VisualizationSettings {
   forestFly:boolean;forestSpeed:number;forestGroundSize:number;forestGroundBrightness:number;forestHillHeight:number;forestAngle:number;forestSpin:boolean;forestDotSize:number;forestSnow:boolean;forestSnowAmount:number;forestRows:number;forestGround:boolean;forestSky:boolean;forestHorizon:boolean;forestSkyBrightness:number;
   matrixModes:string[];matrixRotate:boolean;matrixSeconds:number;matrixColumns:number;matrixSpeed:number;matrixBrightness:number;matrixColor:'green'|'teal'|'amber'|'white';matrixMotion:boolean;matrixCameraSpeed:number;matrixMusic:boolean;matrixGlow:boolean;matrixSensitivity:number;
   twinkleAmount:number;twinkleBlur:number;twinkleSize:number;twinkleDepth:number;
+  missileSalvo:number;missileIncoming:number;missileSpeed:number;missileRadius:number;
   pixelModes:string[];pixelRotate:boolean;pixelSeconds:number;pixelColumns:number;pixelTiming:'ambient'|'beat'|'both';pixelDrops:number;pixelSensitivity:number;pixelInterval:number;
   artBlur:number;collageSize:number;collageLayers:number;collageTiming:'beat'|'ambient'|'both';collageSeconds:number;collageSensitivity:number;
   slideshowSeconds: number; presetSeconds: number; imageFadeSeconds: number;
@@ -34,7 +35,7 @@ export interface VisualizationSettings {
   dotPalette:DotPalette; customDotPalettes:CustomDotPalette[];
   patternModes:string[]; patternRotate:boolean; patternSeconds:number; patternSensitivity:number; patternPalette:'colorful'|'green'|'warm'; mergePalette:'analogous'|'complementary'|'green'|'warm'; patternMusic:boolean; lifeColumns:number; lifeSpeed:number; circleFadeSeconds:number; circleLabels:boolean;
   cubeAnimation:'edges'|'vertices'; spikeAmount:number; cubeCornerAmount:number; terrainMotion:'travel'|'rotate'; scopeBallLimit: number; scopeScale: number; scopeZoom: number; scopeFadeSeconds: number; scopeLookVersion: number; scopeModes: string[]; scopeRotate: boolean; scopeSeconds: number; scopeSensitivity: number; scopeTrail: number; scopeGlow: boolean; scopeGrid: boolean; scope3d: boolean; scopeSpeed: number; scopeColor: 'teal' | 'green' | 'amber';
-  rotate: boolean; background: 'plain' | 'blurred' | 'collage' | 'butterchurn' | 'radial' | 'led' | 'spectrum' | 'xy' | 'orbit' | 'spiral' | 'helix' | 'rosette' | 'torus' | 'balls' | 'waveform' | 'cube' | 'terrain' | 'icosa' | 'life' | 'circles' | 'merge' | 'fireworks' | 'ripples' | 'snow' | 'rain' | 'tetris' | 'twinkle' | 'matrixRain' | 'matrixRoom' | 'matrixHallway' | 'matrixCity' | 'forest' | 'headroomPyramid' | 'headroomHex' | 'headroomLines';
+  rotate: boolean; background: 'plain' | 'blurred' | 'collage' | 'butterchurn' | 'radial' | 'led' | 'spectrum' | 'xy' | 'orbit' | 'spiral' | 'helix' | 'rosette' | 'torus' | 'balls' | 'waveform' | 'cube' | 'terrain' | 'icosa' | 'life' | 'circles' | 'merge' | 'fireworks' | 'ripples' | 'snow' | 'rain' | 'tetris' | 'twinkle' | 'matrixRain' | 'matrixRoom' | 'matrixHallway' | 'matrixCity' | 'forest' | 'headroomPyramid' | 'headroomHex' | 'headroomLines' | 'missileDefense';
   artistArt: boolean; showDetails: boolean; imageFit: 'fill' | 'fit';
   artRotate: boolean; spectrumRotate: boolean; spectrumSeconds: number;
   artModes: string[]; spectrumModes: string[]; presetNames: string[];
@@ -46,6 +47,7 @@ export const DEFAULT_VISUALIZATIONS: VisualizationSettings = {
   forestFly:true,forestSpeed:.6,forestGroundSize:2,forestGroundBrightness:1.5,forestHillHeight:1,forestAngle:0,forestSpin:false,forestDotSize:3,forestSnow:true,forestSnowAmount:240,forestRows:14,forestGround:true,forestSky:true,forestHorizon:true,forestSkyBrightness:1,
   matrixModes:[...MATRIX_MODES],matrixRotate:false,matrixSeconds:30,matrixColumns:80,matrixSpeed:1,matrixBrightness:1,matrixColor:'green',matrixMotion:true,matrixCameraSpeed:.15,matrixMusic:true,matrixGlow:true,matrixSensitivity:1,
   twinkleAmount:96,twinkleBlur:.75,twinkleSize:1,twinkleDepth:0,
+  missileSalvo:3,missileIncoming:1,missileSpeed:1,missileRadius:1,
   pixelModes:[...PIXEL_MODES],pixelRotate:false,pixelSeconds:30,pixelColumns:96,pixelTiming:'beat',pixelDrops:4,pixelSensitivity:1,pixelInterval:1.5,
   keepDetailsVisible:false,detailsSize:'large',songCycleCategories:[],
   scopeViews:{},
@@ -84,6 +86,7 @@ export function normalizeVisualizations(input: Partial<VisualizationSettings>): 
   value.forestSpeed=number(value.forestSpeed,.6,.1,2);value.forestGroundSize=number(value.forestGroundSize,2,.5,6);value.forestGroundBrightness=number(value.forestGroundBrightness,1.5,.2,5);value.forestHillHeight=number(value.forestHillHeight,1,0,2);value.forestAngle=number(value.forestAngle,0,0,360);value.forestDotSize=number(value.forestDotSize,3,1,8);value.forestSnowAmount=Math.round(number(value.forestSnowAmount,240,0,600));value.forestRows=Math.round(number(value.forestRows,14,5,24));value.forestSkyBrightness=number(value.forestSkyBrightness,1,.2,3);
   value.matrixSeconds=number(value.matrixSeconds,30,5,300);value.matrixColumns=Math.round(number(value.matrixColumns,80,24,160));value.matrixSpeed=number(value.matrixSpeed,1,.25,3);value.matrixBrightness=number(value.matrixBrightness,1,.5,2);value.matrixCameraSpeed=number(value.matrixCameraSpeed,.15,.05,.5);value.matrixSensitivity=number(value.matrixSensitivity,1,.5,3);if(!['green','teal','amber','white'].includes(value.matrixColor))value.matrixColor='green';
   value.twinkleAmount=Math.round(number(value.twinkleAmount,96,24,240));value.twinkleBlur=number(value.twinkleBlur,.75,0,1);value.twinkleSize=number(value.twinkleSize,1,.4,2.5);value.twinkleDepth=number(value.twinkleDepth,0,0,1);
+  value.missileSalvo=Math.round(number(value.missileSalvo,3,1,6));value.missileIncoming=number(value.missileIncoming,1,.25,3);value.missileSpeed=number(value.missileSpeed,1,.5,2);value.missileRadius=number(value.missileRadius,1,.5,2);
   value.pixelColumns=Math.round(number(value.pixelColumns,96,24,160));value.pixelDrops=Math.round(number(value.pixelDrops,4,1,8));value.pixelSensitivity=number(value.pixelSensitivity,1,.5,3);value.pixelSeconds=number(value.pixelSeconds,30,5,300);value.pixelInterval=number(value.pixelInterval,1.5,.5,5);if(!['ambient','beat','both'].includes(value.pixelTiming))value.pixelTiming='beat';
   value.mediaSources = Array.isArray(value.mediaSources) ? value.mediaSources.filter((item) => item && typeof item.id === 'string' && typeof item.name === 'string' && typeof item.path === 'string' && ['images', 'video'].includes(item.kind)).slice(0, 100) : [];
   if (!['collection', 'artist', 'album', ...value.mediaSources.map((item) => item.id)].includes(value.mediaSource)) value.mediaSource = 'collection';
@@ -146,7 +149,7 @@ export function normalizeVisualizations(input: Partial<VisualizationSettings>): 
   value.spectrumModes = selection(value.spectrumModes, SPECTRUM_MODES);
   value.presetNames = selection(value.presetNames, presets.map((p) => p.name));
   if (!['battery', 'balanced', 'high'].includes(value.quality)) value.quality = 'balanced';
-  if (!['plain', 'blurred', 'collage', 'butterchurn', 'radial', 'led', 'spectrum','xy','orbit','spiral','helix','rosette','torus','balls','waveform','cube','terrain','icosa','life','circles','merge','fireworks','ripples','snow','rain','tetris','twinkle','forest','headroomPyramid','headroomHex','headroomLines',...MATRIX_MODES].includes(value.background)) value.background = 'blurred';
+  if (!['plain', 'blurred', 'collage', 'butterchurn', 'radial', 'led', 'spectrum','xy','orbit','spiral','helix','rosette','torus','balls','waveform','cube','terrain','icosa','life','circles','merge','fireworks','ripples','snow','rain','tetris','missileDefense','twinkle','forest','headroomPyramid','headroomHex','headroomLines',...MATRIX_MODES].includes(value.background)) value.background = 'blurred';
   if (!['fill', 'fit'].includes(value.imageFit)) value.imageFit = 'fill';
   for (const key of ['rotate', 'artistArt', 'showDetails', 'artRotate', 'spectrumRotate','scopeRotate','scopeGlow','scopeGrid','scope3d','patternRotate','patternMusic','circleLabels','pixelRotate','matrixRotate','matrixMotion','matrixMusic','matrixGlow','forestFly','forestSpin','forestGround','forestSnow','forestSky','forestHorizon','headroomVhs','lineRotate'] as const) if (typeof value[key] !== 'boolean') value[key] = DEFAULT_VISUALIZATIONS[key];
   return value;

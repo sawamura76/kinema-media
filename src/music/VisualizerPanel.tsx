@@ -1,3 +1,4 @@
+import MissileSettings from './MissileSettings';
 import HeadroomSettings from './HeadroomSettings';
 import ForestSettings from './ForestSettings';
 import MatrixSettings from './MatrixSettings';
@@ -29,7 +30,7 @@ export default function VisualizerPanel({ preset, onPreset, onNext, onClose }: {
   useOutsideDismiss(true, '.music-viz-panel, [aria-controls=music-visualizer-panel]', onClose);
   useOutsideDismiss(dropdown, '.music-viz-category, .music-viz-dropdown', () => setDropdown(false));
   const scroll = useRef<HTMLDivElement>(null);
-  const category = LINE_MODES.some(v=>v===settings.background)?'lines':MATRIX_MODES.some(v=>v===settings.background)?'matrix':settings.background === 'tetris' ? 'pixel' : settings.background === 'butterchurn' ? 'butterchurn' : ART_MODES.some((v) => v === settings.background) ? 'art' : SCOPE_MODES.some((v)=>v===settings.background) ? 'scope' : PATTERN_MODES.some((v)=>v===settings.background) ? 'patterns' : 'spectrum';
+  const category = LINE_MODES.some(v=>v===settings.background)?'lines':MATRIX_MODES.some(v=>v===settings.background)?'matrix':PIXEL_MODES.some(v=>v===settings.background) ? 'pixel' : settings.background === 'butterchurn' ? 'butterchurn' : ART_MODES.some((v) => v === settings.background) ? 'art' : SCOPE_MODES.some((v)=>v===settings.background) ? 'scope' : PATTERN_MODES.some((v)=>v===settings.background) ? 'patterns' : 'spectrum';
   useEffect(() => { if (scroll.current) scroll.current.scrollTop = 0; }, [category]);
   const title = ja ? 'ビジュアライザー' : 'Visualizer';
   const categories = [{ key: 'art', label: ja ? 'アート' : 'Art' }, { key: 'butterchurn', label: 'Butterchurn' }, {key:'lines',label:ja?'ライン':'Lines'}, { key: 'patterns', label: ja?'ドット':'Dots' }, { key: 'scope', label: ja ? 'オシロスコープ' : 'Oscilloscope' }, { key: 'spectrum', label: ja ? 'スペクトラムアナライザー' : 'Spectrum analyzer' }, {key:'pixel',label:ja?'ピクセル':'Pixels'}, {key:'matrix',label:ja?'マトリックス':'Matrix'}];
@@ -44,7 +45,7 @@ export default function VisualizerPanel({ preset, onPreset, onNext, onClose }: {
     window.addEventListener('keydown', back, true); return () => window.removeEventListener('keydown', back, true);
   }, [dropdown, onClose]);
   const changeCategory = (key: string) => {
-    setVisualizationSettings({ background: key === 'lines' ? settings.lineModes[0] as 'headroomPyramid' : key === 'matrix' ? settings.matrixModes[0] as 'matrixRain' : key === 'pixel' ? 'tetris' : key === 'art' ? settings.artModes[0] as 'plain' : key === 'butterchurn' ? 'butterchurn' : key === 'scope' ? settings.scopeModes[0] as 'xy' : key === 'patterns' ? settings.patternModes[0] as 'life' : settings.spectrumModes[0] as 'radial' });
+    setVisualizationSettings({ background: key === 'lines' ? settings.lineModes[0] as 'headroomPyramid' : key === 'matrix' ? settings.matrixModes[0] as 'matrixRain' : key === 'pixel' ? settings.pixelModes[0] as 'tetris' : key === 'art' ? settings.artModes[0] as 'plain' : key === 'butterchurn' ? 'butterchurn' : key === 'scope' ? settings.scopeModes[0] as 'xy' : key === 'patterns' ? settings.patternModes[0] as 'life' : settings.spectrumModes[0] as 'radial' });
     setDropdown(false);
   };
   const modes = category === 'lines' ? LINE_MODES : category === 'matrix' ? MATRIX_MODES : category === 'pixel' ? PIXEL_MODES : category === 'art' ? ART_MODES : category === 'scope' ? SCOPE_MODES : category === 'patterns' ? PATTERN_MODES : SPECTRUM_MODES;
@@ -88,7 +89,7 @@ export default function VisualizerPanel({ preset, onPreset, onNext, onClose }: {
 
     {category === 'lines' && <HeadroomSettings/>}
     {category === 'matrix' && <MatrixSettings/>}
-    {category === 'pixel' && <PixelSettings/>}
+    {category === 'pixel' && (settings.background==='missileDefense'?<MissileSettings/>:<PixelSettings/>)}
     {category === 'patterns' && <>
       {!settings.background.startsWith('headroom')&&settings.background!=='forest'&&<>{settings.background!=='twinkle'&&<DotGridSettings/>}<DotPaletteSettings/></>}
       {settings.background.startsWith('headroom')?<HeadroomSettings/>:settings.background==='forest'?<ForestSettings/>:settings.background==='twinkle'?<>
