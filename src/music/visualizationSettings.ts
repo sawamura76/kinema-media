@@ -6,7 +6,8 @@ import { presets } from './butterchurnPresets';
 
 export const SCOPE_MODES = ['xy', 'orbit','spiral','helix','rosette','torus','balls','waveform','cube','terrain','icosa'] as const;
 export const PIXEL_MODES=['tetris'] as const;
-export const PATTERN_MODES=['life','circles','merge','fireworks','ripples','snow','rain','twinkle','forest','headroomPyramid','headroomHex','headroomLines'] as const;
+export const LINE_MODES=['headroomPyramid','headroomHex','headroomLines'] as const;
+export const PATTERN_MODES=['life','circles','merge','fireworks','ripples','snow','rain','twinkle','forest'] as const;
 export const ART_MODES = ['plain', 'blurred', 'collage'] as const;
 export const SPECTRUM_MODES = ['radial', 'led', 'spectrum'] as const;
 
@@ -16,6 +17,7 @@ export type VisualizerQuality = 'battery' | 'balanced' | 'high';
 export interface VisualizationSettings {
   mediaSources: { id: string; name: string; kind: 'images' | 'video'; path: string }[];
   mediaSource: string;
+  lineModes:string[];lineRotate:boolean;lineSeconds:number;
   headroomZoom:Record<'pyramid'|'hex'|'lines',number>;headroomSpeed:number;headroomCameraSpeed:number;headroomMovement:number;headroomSpacing:number;headroomExtrusion:number;headroomGlow:number;headroomVhs:boolean;headroomDamage:number;headroomBleed:number;headroomGrain:number;
   forestFly:boolean;forestSpeed:number;forestGroundSize:number;forestGroundBrightness:number;forestHillHeight:number;forestAngle:number;forestSpin:boolean;forestDotSize:number;forestSnow:boolean;forestSnowAmount:number;forestRows:number;forestGround:boolean;forestSky:boolean;forestHorizon:boolean;forestSkyBrightness:number;
   matrixModes:string[];matrixRotate:boolean;matrixSeconds:number;matrixColumns:number;matrixSpeed:number;matrixBrightness:number;matrixColor:'green'|'teal'|'amber'|'white';matrixMotion:boolean;matrixCameraSpeed:number;matrixMusic:boolean;matrixGlow:boolean;matrixSensitivity:number;
@@ -39,6 +41,7 @@ export interface VisualizationSettings {
   butterchurnSensitivity: number; spectrumSensitivity: number;
 }
 export const DEFAULT_VISUALIZATIONS: VisualizationSettings = {
+  lineModes:[...LINE_MODES],lineRotate:false,lineSeconds:30,
   headroomZoom:{pyramid:1,hex:1,lines:1},headroomSpeed:.5,headroomCameraSpeed:.5,headroomMovement:1,headroomSpacing:36,headroomExtrusion:4,headroomGlow:5,headroomVhs:true,headroomDamage:.25,headroomBleed:2,headroomGrain:.2,
   forestFly:true,forestSpeed:.6,forestGroundSize:2,forestGroundBrightness:1.5,forestHillHeight:1,forestAngle:0,forestSpin:false,forestDotSize:3,forestSnow:true,forestSnowAmount:240,forestRows:14,forestGround:true,forestSky:true,forestHorizon:true,forestSkyBrightness:1,
   matrixModes:[...MATRIX_MODES],matrixRotate:false,matrixSeconds:30,matrixColumns:80,matrixSpeed:1,matrixBrightness:1,matrixColor:'green',matrixMotion:true,matrixCameraSpeed:.15,matrixMusic:true,matrixGlow:true,matrixSensitivity:1,
@@ -70,11 +73,12 @@ export function normalizeVisualizations(input: Partial<VisualizationSettings>): 
   const value = { ...DEFAULT_VISUALIZATIONS, ...input };
   value.keepDetailsVisible=value.keepDetailsVisible===true;
   if(!['small','medium','large'].includes(value.detailsSize))value.detailsSize='large';
-  value.songCycleCategories=Array.isArray(value.songCycleCategories)?[...new Set(value.songCycleCategories.filter(c=>['art','butterchurn','patterns','scope','spectrum','pixel','matrix'].includes(c)))]:[];
+  value.songCycleCategories=Array.isArray(value.songCycleCategories)?[...new Set(value.songCycleCategories.filter(c=>['art','butterchurn','patterns','scope','spectrum','pixel','matrix','lines'].includes(c)))]:[];
   if(input.dotPalette===undefined)value.dotPalette=input.mergePalette??(input.patternPalette==='green'||input.patternPalette==='warm'?input.patternPalette:'analogous');
   value.customDotPalettes=normalizeCustomPalettes(value.customDotPalettes);
   if(!DOT_PALETTES.some(p=>p.value===value.dotPalette)&&!value.customDotPalettes.some(p=>p.id===value.dotPalette))value.dotPalette='analogous';
   const number = (n: number, fallback: number, min: number, max: number) => typeof n === 'number' && Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+  value.lineSeconds=number(value.lineSeconds,30,5,300);
   value.headroomZoom=Object.fromEntries((['pyramid','hex','lines'] as const).map(k=>[k,number(value.headroomZoom?.[k],1,.4,2.5)])) as VisualizationSettings['headroomZoom'];
   for(const [key,min,max] of [['headroomSpeed',0,2],['headroomCameraSpeed',0,2],['headroomMovement',0,3],['headroomSpacing',14,90],['headroomExtrusion',0,6],['headroomGlow',0,20],['headroomDamage',0,1],['headroomBleed',0,12],['headroomGrain',0,1]] as const)value[key]=number(value[key],DEFAULT_VISUALIZATIONS[key],min,max);
   value.forestSpeed=number(value.forestSpeed,.6,.1,2);value.forestGroundSize=number(value.forestGroundSize,2,.5,6);value.forestGroundBrightness=number(value.forestGroundBrightness,1.5,.2,5);value.forestHillHeight=number(value.forestHillHeight,1,0,2);value.forestAngle=number(value.forestAngle,0,0,360);value.forestDotSize=number(value.forestDotSize,3,1,8);value.forestSnowAmount=Math.round(number(value.forestSnowAmount,240,0,600));value.forestRows=Math.round(number(value.forestRows,14,5,24));value.forestSkyBrightness=number(value.forestSkyBrightness,1,.2,3);
@@ -134,6 +138,8 @@ export function normalizeVisualizations(input: Partial<VisualizationSettings>): 
   };
   value.matrixModes=selection(value.matrixModes,MATRIX_MODES);
   value.pixelModes=selection(value.pixelModes,PIXEL_MODES);
+  if(input.lineModes===undefined&&Array.isArray(input.patternModes)){const old=input.patternModes.filter(m=>LINE_MODES.some(v=>v===m));if(old.length){value.lineModes=old;value.lineRotate=input.patternRotate===true;value.lineSeconds=value.patternSeconds;if(value.songCycleCategories.includes('patterns'))value.songCycleCategories=[...value.songCycleCategories,'lines'];}}
+  value.lineModes=selection(value.lineModes,LINE_MODES);
   value.patternModes=selection(value.patternModes,PATTERN_MODES);
   value.scopeModes = selection(value.scopeModes,SCOPE_MODES);
   value.artModes = selection(value.artModes, ART_MODES);
@@ -142,7 +148,7 @@ export function normalizeVisualizations(input: Partial<VisualizationSettings>): 
   if (!['battery', 'balanced', 'high'].includes(value.quality)) value.quality = 'balanced';
   if (!['plain', 'blurred', 'collage', 'butterchurn', 'radial', 'led', 'spectrum','xy','orbit','spiral','helix','rosette','torus','balls','waveform','cube','terrain','icosa','life','circles','merge','fireworks','ripples','snow','rain','tetris','twinkle','forest','headroomPyramid','headroomHex','headroomLines',...MATRIX_MODES].includes(value.background)) value.background = 'blurred';
   if (!['fill', 'fit'].includes(value.imageFit)) value.imageFit = 'fill';
-  for (const key of ['rotate', 'artistArt', 'showDetails', 'artRotate', 'spectrumRotate','scopeRotate','scopeGlow','scopeGrid','scope3d','patternRotate','patternMusic','circleLabels','pixelRotate','matrixRotate','matrixMotion','matrixMusic','matrixGlow','forestFly','forestSpin','forestGround','forestSnow','forestSky','forestHorizon','headroomVhs'] as const) if (typeof value[key] !== 'boolean') value[key] = DEFAULT_VISUALIZATIONS[key];
+  for (const key of ['rotate', 'artistArt', 'showDetails', 'artRotate', 'spectrumRotate','scopeRotate','scopeGlow','scopeGrid','scope3d','patternRotate','patternMusic','circleLabels','pixelRotate','matrixRotate','matrixMotion','matrixMusic','matrixGlow','forestFly','forestSpin','forestGround','forestSnow','forestSky','forestHorizon','headroomVhs','lineRotate'] as const) if (typeof value[key] !== 'boolean') value[key] = DEFAULT_VISUALIZATIONS[key];
   return value;
 }
 const KEY = 'kinema.media.visualizations';

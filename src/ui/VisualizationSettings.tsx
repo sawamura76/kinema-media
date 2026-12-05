@@ -28,7 +28,7 @@ export default function VisualizationSettings() {
     {seconds('Slideshow image duration', 'slideshowSeconds', [5, 10, 15, 30, 60, 120])}
     {seconds('Image crossfade', 'imageFadeSeconds', [0, 1, 2, 3, 5])}
     <ChoiceRow label="Image sizing" value={value.imageFit} onChange={(imageFit) => setVisualizationSettings({ imageFit })} choices={[{ value: 'fit', label: 'Fit whole image' }, { value: 'fill', label: 'Fill screen' }]} note="Fill screen may crop the image edges; Fit whole image keeps the complete picture." />
-    <label>Rotation category<FocusSelect label="Rotation category" value={rotationCategory} choices={[{value:'matrix',label:'Matrix'},{value:'pixel',label:'Pixel Art'},{value:'art',label:'Art'},{value:'butterchurn',label:'Butterchurn'},{value:'patterns',label:'Patterns'},{value:'scope',label:'Oscilloscope'},{value:'spectrum',label:'Spectrum analyzer'}]} onChange={setRotationCategory}/></label>
+    <label>Rotation category<FocusSelect label="Rotation category" value={rotationCategory} choices={[{value:'matrix',label:'Matrix'},{value:'pixel',label:'Pixels'},{value:'art',label:'Art'},{value:'butterchurn',label:'Butterchurn'},{value:'lines',label:'Lines'},{value:'patterns',label:'Dots'},{value:'scope',label:'Oscilloscope'},{value:'spectrum',label:'Spectrum analyzer'}]} onChange={setRotationCategory}/></label>
     <VisualizerPlaybackSettings category={rotationCategory}/>
 
     {seconds('Visualization duration', 'presetSeconds', [10, 15, 30, 45, 60, 120], 'Time before moving to the next Butterchurn preset. Manual Next preset works in either rotation mode.')}
@@ -36,10 +36,10 @@ export default function VisualizationSettings() {
     <ChoiceRow label="Visualizer performance" value={value.quality} onChange={(quality) => setVisualizationSettings({ quality })} choices={[{ value: 'battery', label: 'Battery saver' }, { value: 'balanced', label: 'Balanced' }, { value: 'high', label: 'High quality' }]} note="Battery saver: 640×360 / 24 fps. Balanced: 960×540 / 30 fps. High quality: 1280×720 / 60 fps, with greater GPU and battery use." />
     {seconds('Hide playback controls after', 'controlsSeconds', [0, 5, 10, 15, 30])}
     <VisualizerDetailSettings/>
-    <h3>Headroom backgrounds</h3><HeadroomSettings/>
+    <h3>Lines — Headroom backgrounds</h3><HeadroomSettings/>
     <h3>Christmas Forest</h3><ForestSettings/>
     <h3>Matrix</h3><MatrixSettings/>
-    <h3>Pixel Art — Tetris Wall</h3><PixelSettings/>
+    <h3>Pixels — Tetris Wall</h3><PixelSettings/>
     <h3>Shared Dots settings</h3><DotGridSettings/><WeatherAmountSettings/><DotPaletteSettings/>
     <FocusButton className="btn-secondary" onSelect={() => setVisualizationSettings({...DEFAULT_VISUALIZATIONS,customDotPalettes:value.customDotPalettes} as Preferences)}>Reset visualization settings</FocusButton>
   </section>;
