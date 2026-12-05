@@ -372,3 +372,6 @@
 
 .background-forest .music-now-shade{background:linear-gradient(0deg,#0007,transparent 35%,#0001)}
 .music-controls-hidden.background-forest:not(.music-details-always) .music-now-content{opacity:0;transition:opacity 1s ease}
+
+[class*='background-headroom'] .music-now-shade{background:linear-gradient(0deg,#0007,transparent 35%,#0001)}
+.music-controls-hidden[class*='background-headroom']:not(.music-details-always) .music-now-content{opacity:0;transition:opacity 1s ease}

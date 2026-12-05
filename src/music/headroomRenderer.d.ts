@@ -1,0 +1,2 @@
+export interface HeadroomConfig {mode:'pyramid'|'hex'|'lines';speed:number;cameraSpeed:number;cameraMove:number;spacing:number;extrusion:number;zoom:number;glow:number;color:string;accent:string;vhs:boolean;damage:number;bleed:number;grain:number;rotate:boolean}
+export function createHeadroomRenderer(canvas:HTMLCanvasElement,getConfig:()=>HeadroomConfig,motion:{time:number;cameraTime:number}):{draw(dt:number):void;dispose():void};
