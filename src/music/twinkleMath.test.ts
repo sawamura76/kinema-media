@@ -8,3 +8,5 @@ describe('Twinkle Lights',()=>{
 });
 
 it('depth changes softness monotonically with relative light size and can be disabled',()=>{expect(lightSoftness(.2,.75,0)).toBe(.75);expect(lightSoftness(1,.75,0)).toBe(.75);expect(lightSoftness(.2,.75,1)).toBe(0);expect(lightSoftness(1,.75,1)).toBe(1);let previous=-1;for(let i=0;i<=16;i++){const value=lightSoftness(.2+i*.05,.5,.7);expect(value).toBeGreaterThanOrEqual(previous);expect(value).toBeLessThanOrEqual(1);previous=value;}expect(normalizeVisualizations({twinkleDepth:9}).twinkleDepth).toBe(1);expect(normalizeVisualizations({twinkleDepth:NaN}).twinkleDepth).toBe(0);});
+
+it('enables large blurred lights by default and saves a bounded independent intensity',()=>{expect(normalizeVisualizations({}).twinkleLargeGlow).toBe(1);expect(normalizeVisualizations({twinkleLargeGlow:0}).twinkleLargeGlow).toBe(0);expect(normalizeVisualizations({twinkleLargeGlow:99}).twinkleLargeGlow).toBe(2);const s=normalizeVisualizations({twinkleLargeGlow:1.5,twinkleBlur:0,twinkleDepth:0});expect(normalizeVisualizations(JSON.parse(JSON.stringify(s)))).toEqual(s);expect(s.twinkleBlur).toBe(0);});

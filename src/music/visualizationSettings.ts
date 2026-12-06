@@ -21,7 +21,7 @@ export interface VisualizationSettings {
   headroomZoom:Record<'pyramid'|'hex'|'lines',number>;headroomSpeed:number;headroomCameraSpeed:number;headroomMovement:number;headroomSpacing:number;headroomExtrusion:number;headroomGlow:number;headroomVhs:boolean;headroomDamage:number;headroomBleed:number;headroomGrain:number;
   forestFly:boolean;forestSpeed:number;forestGroundSize:number;forestGroundBrightness:number;forestHillHeight:number;forestAngle:number;forestSpin:boolean;forestDotSize:number;forestSnow:boolean;forestSnowAmount:number;forestRows:number;forestGround:boolean;forestSky:boolean;forestHorizon:boolean;forestSkyBrightness:number;
   matrixModes:string[];matrixRotate:boolean;matrixSeconds:number;matrixColumns:number;matrixSpeed:number;matrixBrightness:number;matrixColor:'green'|'teal'|'amber'|'white';matrixMotion:boolean;matrixCameraSpeed:number;matrixMusic:boolean;matrixGlow:boolean;matrixSensitivity:number;
-  twinkleAmount:number;twinkleBlur:number;twinkleSize:number;twinkleDepth:number;
+  twinkleAmount:number;twinkleBlur:number;twinkleSize:number;twinkleDepth:number;twinkleLargeGlow:number;
   missileSalvo:number;missileIncoming:number;missileSpeed:number;missileRadius:number;
   pixelModes:string[];pixelRotate:boolean;pixelSeconds:number;pixelColumns:number;pixelTiming:'ambient'|'beat'|'both';pixelDrops:number;pixelSensitivity:number;pixelInterval:number;
   artBlur:number;collageSize:number;collageLayers:number;collageTiming:'beat'|'ambient'|'both';collageSeconds:number;collageSensitivity:number;
@@ -46,7 +46,7 @@ export const DEFAULT_VISUALIZATIONS: VisualizationSettings = {
   headroomZoom:{pyramid:1,hex:1,lines:1},headroomSpeed:.5,headroomCameraSpeed:.5,headroomMovement:1,headroomSpacing:36,headroomExtrusion:4,headroomGlow:5,headroomVhs:true,headroomDamage:.25,headroomBleed:2,headroomGrain:.2,
   forestFly:true,forestSpeed:.6,forestGroundSize:2,forestGroundBrightness:1.5,forestHillHeight:1,forestAngle:0,forestSpin:false,forestDotSize:3,forestSnow:true,forestSnowAmount:240,forestRows:14,forestGround:true,forestSky:true,forestHorizon:true,forestSkyBrightness:1,
   matrixModes:[...MATRIX_MODES],matrixRotate:false,matrixSeconds:30,matrixColumns:80,matrixSpeed:1,matrixBrightness:1,matrixColor:'green',matrixMotion:true,matrixCameraSpeed:.15,matrixMusic:true,matrixGlow:true,matrixSensitivity:1,
-  twinkleAmount:96,twinkleBlur:.75,twinkleSize:1,twinkleDepth:0,
+  twinkleAmount:96,twinkleBlur:.75,twinkleSize:1,twinkleDepth:0,twinkleLargeGlow:1,
   missileSalvo:3,missileIncoming:1,missileSpeed:1,missileRadius:1,
   pixelModes:[...PIXEL_MODES],pixelRotate:false,pixelSeconds:30,pixelColumns:96,pixelTiming:'beat',pixelDrops:4,pixelSensitivity:1,pixelInterval:1.5,
   keepDetailsVisible:false,detailsSize:'large',songCycleCategories:[],
@@ -85,6 +85,7 @@ export function normalizeVisualizations(input: Partial<VisualizationSettings>): 
   for(const [key,min,max] of [['headroomSpeed',0,2],['headroomCameraSpeed',0,2],['headroomMovement',0,3],['headroomSpacing',14,90],['headroomExtrusion',0,6],['headroomGlow',0,20],['headroomDamage',0,1],['headroomBleed',0,12],['headroomGrain',0,1]] as const)value[key]=number(value[key],DEFAULT_VISUALIZATIONS[key],min,max);
   value.forestSpeed=number(value.forestSpeed,.6,.1,2);value.forestGroundSize=number(value.forestGroundSize,2,.5,6);value.forestGroundBrightness=number(value.forestGroundBrightness,1.5,.2,5);value.forestHillHeight=number(value.forestHillHeight,1,0,2);value.forestAngle=number(value.forestAngle,0,0,360);value.forestDotSize=number(value.forestDotSize,3,1,8);value.forestSnowAmount=Math.round(number(value.forestSnowAmount,240,0,600));value.forestRows=Math.round(number(value.forestRows,14,5,24));value.forestSkyBrightness=number(value.forestSkyBrightness,1,.2,3);
   value.matrixSeconds=number(value.matrixSeconds,30,5,300);value.matrixColumns=Math.round(number(value.matrixColumns,80,24,160));value.matrixSpeed=number(value.matrixSpeed,1,.25,3);value.matrixBrightness=number(value.matrixBrightness,1,.5,2);value.matrixCameraSpeed=number(value.matrixCameraSpeed,.15,.05,.5);value.matrixSensitivity=number(value.matrixSensitivity,1,.5,3);if(!['green','teal','amber','white'].includes(value.matrixColor))value.matrixColor='green';
+  value.twinkleLargeGlow=number(value.twinkleLargeGlow,1,0,2);
   value.twinkleAmount=Math.round(number(value.twinkleAmount,96,24,240));value.twinkleBlur=number(value.twinkleBlur,.75,0,1);value.twinkleSize=number(value.twinkleSize,1,.4,2.5);value.twinkleDepth=number(value.twinkleDepth,0,0,1);
   value.missileSalvo=Math.round(number(value.missileSalvo,3,1,3));value.missileIncoming=number(value.missileIncoming,1,.25,3);value.missileSpeed=number(value.missileSpeed,1,.5,2);value.missileRadius=number(value.missileRadius,1,.5,2);
   value.pixelColumns=Math.round(number(value.pixelColumns,96,24,160));value.pixelDrops=Math.round(number(value.pixelDrops,4,1,8));value.pixelSensitivity=number(value.pixelSensitivity,1,.5,3);value.pixelSeconds=number(value.pixelSeconds,30,5,300);value.pixelInterval=number(value.pixelInterval,1.5,.5,5);if(!['ambient','beat','both'].includes(value.pixelTiming))value.pixelTiming='beat';

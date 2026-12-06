@@ -93,6 +93,7 @@ export default function VisualizerPanel({ preset, onPreset, onNext, onClose }: {
     {category === 'patterns' && <>
       {!settings.background.startsWith('headroom')&&settings.background!=='forest'&&<>{settings.background!=='twinkle'&&<DotGridSettings/>}<DotPaletteSettings/></>}
       {settings.background.startsWith('headroom')?<HeadroomSettings/>:settings.background==='forest'?<ForestSettings/>:settings.background==='twinkle'?<>
+       <ScopeSlider label={ja?'大きなぼかしライト':'Large blurred lights'} value={settings.twinkleLargeGlow} min={0} max={2} step={.1} onChange={twinkleLargeGlow=>setVisualizationSettings({twinkleLargeGlow})}/>
        <ScopeSlider label={ja?'ライトの数':'Light count'} value={settings.twinkleAmount} min={24} max={240} step={8} format="number" onChange={twinkleAmount=>setVisualizationSettings({twinkleAmount})}/>
        <ScopeSlider label={ja?'ライトの大きさ':'Light size'} value={settings.twinkleSize} min={.4} max={2.5} step={.1} onChange={twinkleSize=>setVisualizationSettings({twinkleSize})}/>
        <ScopeSlider label={ja?'奥行き':'Depth'} value={settings.twinkleDepth} min={0} max={1} step={.05} onChange={twinkleDepth=>setVisualizationSettings({twinkleDepth})}/>
