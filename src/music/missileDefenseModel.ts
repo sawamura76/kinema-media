@@ -21,10 +21,11 @@ export function blastRadius(b:Blast){const t=b.age/b.life;return b.size*Math.sin
 /** Nearby threats are more likely targets; low incoming missiles receive extra urgency. */
 export function fireDefense(w:DefenseWorld,count:number,beat=false,random:()=>number=Math.random){
  let fired=0;const chosen=new Set<Missile>();
- for(let i=0;i<Math.max(1,Math.min(6,Math.round(count)));i++){
-  if(w.missiles.filter(m=>m.defensive).length>=36)break;
+ for(let i=0;i<Math.max(1,Math.min(3,Math.round(count)));i++){
+  const available=w.bases.filter(base=>!w.missiles.some(m=>m.defensive&&m.start.x===base.x&&m.start.y===base.y));
+  if(!available.length)break;
   const options:{base:Point;threat:Missile;weight:number}[]=[];
-  for(const threat of w.missiles.filter(m=>!m.defensive&&!chosen.has(m)))for(const base of w.bases){const distance=Math.hypot(threat.x-base.x,threat.y-base.y);options.push({base,threat,weight:(1+threat.y/w.rows*2)/((distance+5)**2)});}
+  for(const threat of w.missiles.filter(m=>!m.defensive&&!chosen.has(m)))for(const base of available){const distance=Math.hypot(threat.x-base.x,threat.y-base.y);options.push({base,threat,weight:(1+threat.y/w.rows*2)/((distance+5)**2)});}
   if(!options.length)break;let roll=random()*options.reduce((v,o)=>v+o.weight,0),pick=options[options.length-1];for(const option of options){roll-=option.weight;if(roll<=0){pick=option;break}}
   const {base,threat}=pick;chosen.add(threat);const distance=Math.hypot(threat.target.x-threat.x,threat.target.y-threat.y),flight=Math.hypot(threat.x-base.x,threat.y-base.y)/(w.rows*.75),advance=Math.min(.8,flight*threat.speed/Math.max(.01,distance));
   const target={x:threat.x+(threat.target.x-threat.x)*advance,y:Math.min(w.rows-7,threat.y+(threat.target.y-threat.y)*advance)};
