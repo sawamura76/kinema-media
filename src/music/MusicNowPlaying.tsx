@@ -1,3 +1,5 @@
+import Memphis from './Memphis';
+import {MEMPHIS_MODES,type MemphisMode} from './memphisScene';
 import MissileDefense from './MissileDefense';
 import {LINE_MODES,PIXEL_MODES} from './visualizationSettings';
 import Headroom from './Headroom';
@@ -149,6 +151,7 @@ export default function MusicNowPlaying({ player, onClose, onQueue, onAlbum, sus
       ) ? <img className={index === slideIndex ? 'music-slide current' : 'music-slide'} key={path} src={convertFileSrc(path)} style={{ transitionDuration: `${settings.imageFadeSeconds}s`, objectFit: settings.imageFit === 'fit' ? 'contain' : 'cover' }} alt="" /> : null)}
     </div>
     {MATRIX_MODES.some(v=>v===background)&&<MatrixVisualizer style={background as MatrixMode} running={player.active&&!player.paused&&!player.loading&&!hidden&&!suspended}/>}
+    {MEMPHIS_MODES.some(m=>m===background)&&<Memphis mode={background as MemphisMode} running={player.active&&!player.paused&&!player.loading&&!hidden&&!suspended}/>}
     {background.startsWith('headroom')&&<Headroom running={player.active&&!player.paused&&!player.loading&&!hidden&&!suspended}/>}
     {background==='forest'&&<ChristmasForest running={player.active&&!player.paused&&!player.loading&&!hidden&&!suspended}/>}
     {background==='twinkle'&&<TwinkleLights running={player.active&&!player.paused&&!player.loading&&!hidden&&!suspended} artwork={track?.artwork??null}/>}
