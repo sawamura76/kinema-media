@@ -385,3 +385,6 @@
 
 .background-asteroids .music-now-shade{background:linear-gradient(0deg,#0007,transparent 35%)}
 .music-controls-hidden.background-asteroids:not(.music-details-always) .music-now-content{opacity:0;transition:opacity 1s ease}
+
+.background-tokyo .music-now-shade{background:linear-gradient(0deg,#0007,transparent 35%,#0001)}
+.music-controls-hidden.background-tokyo:not(.music-details-always) .music-now-content{opacity:0;transition:opacity 1s ease}

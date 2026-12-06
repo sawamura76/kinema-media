@@ -1,0 +1,13 @@
+import ScopeSlider from './ScopeSlider';
+import ChoiceRow from '../ui/ChoiceRow';
+import {useMusicLanguage} from './language';
+import {useVisualizationSettings,setVisualizationSettings} from './visualizationSettings';
+export default function TokyoSettings(){const s=useVisualizationSettings(),ja=useMusicLanguage().language==='ja';
+ const toggle=(key:'skylineWater'|'skylineMusic'|'skylineStars',label:string)=><ChoiceRow key={key} label={label} value={s[key]?'on':'off'} choices={[{value:'on',label:ja?'オン':'On'},{value:'off',label:ja?'オフ':'Off'}]} onChange={v=>setVisualizationSettings({[key]:v==='on'})}/>;
+ return <><ScopeSlider label={ja?'視差スクロール速度':'Parallax speed'} value={s.skylineSpeed} min={0} max={2} step={.05} onChange={skylineSpeed=>setVisualizationSettings({skylineSpeed})}/>
+ <ChoiceRow label={ja?'移動方向':'Scroll direction'} value={s.skylineDirection} choices={[{value:'left',label:ja?'左':'Left'},{value:'right',label:ja?'右':'Right'}]} onChange={skylineDirection=>setVisualizationSettings({skylineDirection})}/>
+ <ScopeSlider label={ja?'街の明るさ':'City light brightness'} value={s.skylineBrightness} min={.25} max={2} step={.05} onChange={skylineBrightness=>setVisualizationSettings({skylineBrightness})}/>
+ <ChoiceRow label={ja?'夜景の色':'Night palette'} value={s.skylineTone} choices={[{value:'midnight',label:ja?'真夜中':'Midnight'},{value:'bluehour',label:ja?'ブルーアワー':'Blue hour'},{value:'neon',label:ja?'ネオン':'Neon'}]} onChange={skylineTone=>setVisualizationSettings({skylineTone})}/>
+ {toggle('skylineWater',ja?'水面の反射':'Water reflections')}{toggle('skylineMusic',ja?'音楽に反応する光':'Music-reactive lights')}{toggle('skylineStars',ja?'星':'Stars')}
+ <p className="music-viz-hint">{ja?'オレンジ色の塔と水辺を備えた5層の夜景。':'Five original skyline layers scroll at different depths around an illuminated orange tower. Water reflects the moving city. Musical onsets gently brighten windows; ambient motion continues without audio capture.'}</p>
+ </>;}

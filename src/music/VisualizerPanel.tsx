@@ -1,3 +1,4 @@
+import TokyoSettings from './TokyoSettings';
 import AsteroidSettings from './AsteroidSettings';
 import MemphisSettings from './MemphisSettings';
 import MissileSettings from './MissileSettings';
@@ -91,7 +92,7 @@ export default function VisualizerPanel({ preset, onPreset, onNext, onClose }: {
 
     {category === 'lines' && (settings.background.startsWith('memphis')?<MemphisSettings/>:<HeadroomSettings/>)}
     {category === 'matrix' && <MatrixSettings/>}
-    {category === 'pixel' && (settings.background==='asteroids'?<AsteroidSettings/>:settings.background==='missileDefense'?<MissileSettings/>:<PixelSettings/>)}
+    {category === 'pixel' && (settings.background==='tokyo'?<TokyoSettings/>:settings.background==='asteroids'?<AsteroidSettings/>:settings.background==='missileDefense'?<MissileSettings/>:<PixelSettings/>)}
     {category === 'patterns' && <>
       {!settings.background.startsWith('headroom')&&settings.background!=='forest'&&<>{settings.background!=='twinkle'&&<DotGridSettings/>}<DotPaletteSettings/></>}
       {settings.background.startsWith('headroom')?<HeadroomSettings/>:settings.background==='forest'?<ForestSettings/>:settings.background==='twinkle'?<>

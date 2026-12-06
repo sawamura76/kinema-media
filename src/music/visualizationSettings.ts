@@ -6,7 +6,7 @@ import {DOT_PALETTES,normalizeCustomPalettes,type CustomDotPalette,type DotPalet
 import { presets } from './butterchurnPresets';
 
 export const SCOPE_MODES = ['xy', 'orbit','spiral','helix','rosette','torus','balls','waveform','cube','terrain','icosa'] as const;
-export const PIXEL_MODES=['tetris','missileDefense','asteroids'] as const;
+export const PIXEL_MODES=['tetris','missileDefense','asteroids','tokyo'] as const;
 export const LINE_MODES=['headroomPyramid','headroomHex','headroomLines',...MEMPHIS_MODES] as const;
 export const PATTERN_MODES=['life','circles','merge','fireworks','ripples','snow','rain','twinkle','forest'] as const;
 export const ART_MODES = ['plain', 'blurred', 'collage'] as const;
@@ -18,6 +18,7 @@ export type VisualizerQuality = 'battery' | 'balanced' | 'high';
 export interface VisualizationSettings {
   mediaSources: { id: string; name: string; kind: 'images' | 'video'; path: string }[];
   mediaSource: string;
+  skylineSpeed:number;skylineBrightness:number;skylineWater:boolean;skylineMusic:boolean;skylineStars:boolean;skylineTone:'midnight'|'bluehour'|'neon';skylineDirection:'left'|'right';
   memphisSpeed:number;memphisSpin:number;memphisSize:number;memphisCount:number;
   lineModes:string[];lineRotate:boolean;lineSeconds:number;
   headroomZoom:Record<'pyramid'|'hex'|'lines',number>;headroomSpeed:number;headroomCameraSpeed:number;headroomMovement:number;headroomSpacing:number;headroomExtrusion:number;headroomGlow:number;headroomVhs:boolean;headroomDamage:number;headroomBleed:number;headroomGrain:number;
@@ -38,13 +39,14 @@ export interface VisualizationSettings {
   dotPalette:DotPalette; customDotPalettes:CustomDotPalette[];
   patternModes:string[]; patternRotate:boolean; patternSeconds:number; patternSensitivity:number; patternPalette:'colorful'|'green'|'warm'; mergePalette:'analogous'|'complementary'|'green'|'warm'; patternMusic:boolean; lifeColumns:number; lifeSpeed:number; circleFadeSeconds:number; circleLabels:boolean;
   cubeAnimation:'edges'|'vertices'; spikeAmount:number; cubeCornerAmount:number; terrainMotion:'travel'|'rotate'; scopeBallLimit: number; scopeScale: number; scopeZoom: number; scopeFadeSeconds: number; scopeLookVersion: number; scopeModes: string[]; scopeRotate: boolean; scopeSeconds: number; scopeSensitivity: number; scopeTrail: number; scopeGlow: boolean; scopeGrid: boolean; scope3d: boolean; scopeSpeed: number; scopeColor: 'teal' | 'green' | 'amber';
-  rotate: boolean; background: 'plain' | 'blurred' | 'collage' | 'butterchurn' | 'radial' | 'led' | 'spectrum' | 'xy' | 'orbit' | 'spiral' | 'helix' | 'rosette' | 'torus' | 'balls' | 'waveform' | 'cube' | 'terrain' | 'icosa' | 'life' | 'circles' | 'merge' | 'fireworks' | 'ripples' | 'snow' | 'rain' | 'tetris' | 'twinkle' | 'matrixRain' | 'matrixRoom' | 'matrixHallway' | 'matrixCity' | 'forest' | 'headroomPyramid' | 'headroomHex' | 'headroomLines' | 'missileDefense' | 'asteroids' | MemphisMode;
+  rotate: boolean; background: 'plain' | 'blurred' | 'collage' | 'butterchurn' | 'radial' | 'led' | 'spectrum' | 'xy' | 'orbit' | 'spiral' | 'helix' | 'rosette' | 'torus' | 'balls' | 'waveform' | 'cube' | 'terrain' | 'icosa' | 'life' | 'circles' | 'merge' | 'fireworks' | 'ripples' | 'snow' | 'rain' | 'tetris' | 'twinkle' | 'matrixRain' | 'matrixRoom' | 'matrixHallway' | 'matrixCity' | 'forest' | 'headroomPyramid' | 'headroomHex' | 'headroomLines' | 'missileDefense' | 'asteroids' | 'tokyo' | MemphisMode;
   artistArt: boolean; showDetails: boolean; imageFit: 'fill' | 'fit';
   artRotate: boolean; spectrumRotate: boolean; spectrumSeconds: number;
   artModes: string[]; spectrumModes: string[]; presetNames: string[];
   butterchurnSensitivity: number; spectrumSensitivity: number;
 }
 export const DEFAULT_VISUALIZATIONS: VisualizationSettings = {
+  skylineSpeed:.5,skylineBrightness:1,skylineWater:true,skylineMusic:true,skylineStars:false,skylineTone:'midnight',skylineDirection:'left',
   memphisSpeed:.3,memphisSpin:.3,memphisSize:1,memphisCount:42,
   lineModes:[...LINE_MODES],lineRotate:false,lineSeconds:30,
   headroomZoom:{pyramid:1,hex:1,lines:1},headroomSpeed:.5,headroomCameraSpeed:.5,headroomMovement:1,headroomSpacing:36,headroomExtrusion:4,headroomGlow:5,headroomVhs:true,headroomDamage:.25,headroomBleed:2,headroomGrain:.2,
@@ -85,6 +87,7 @@ export function normalizeVisualizations(input: Partial<VisualizationSettings>): 
   value.customDotPalettes=normalizeCustomPalettes(value.customDotPalettes);
   if(!DOT_PALETTES.some(p=>p.value===value.dotPalette)&&!value.customDotPalettes.some(p=>p.id===value.dotPalette))value.dotPalette='analogous';
   const number = (n: number, fallback: number, min: number, max: number) => typeof n === 'number' && Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+  value.skylineSpeed=number(value.skylineSpeed,.5,0,2);value.skylineBrightness=number(value.skylineBrightness,1,.25,2);if(!['midnight','bluehour','neon'].includes(value.skylineTone))value.skylineTone='midnight';if(!['left','right'].includes(value.skylineDirection))value.skylineDirection='left';
   value.memphisSpeed=number(value.memphisSpeed,.3,0,2);value.memphisSpin=number(value.memphisSpin,.3,0,2);value.memphisSize=number(value.memphisSize,1,.4,2);value.memphisCount=Math.round(number(value.memphisCount,42,12,100));
   value.lineSeconds=number(value.lineSeconds,30,5,300);
   value.headroomZoom=Object.fromEntries((['pyramid','hex','lines'] as const).map(k=>[k,number(value.headroomZoom?.[k],1,.4,2.5)])) as VisualizationSettings['headroomZoom'];
@@ -157,9 +160,9 @@ export function normalizeVisualizations(input: Partial<VisualizationSettings>): 
   value.spectrumModes = selection(value.spectrumModes, SPECTRUM_MODES);
   value.presetNames = selection(value.presetNames, presets.map((p) => p.name));
   if (!['battery', 'balanced', 'high'].includes(value.quality)) value.quality = 'balanced';
-  if (!['plain', 'blurred', 'collage', 'butterchurn', 'radial', 'led', 'spectrum','xy','orbit','spiral','helix','rosette','torus','balls','waveform','cube','terrain','icosa','life','circles','merge','fireworks','ripples','snow','rain','tetris','missileDefense','asteroids','twinkle','forest','headroomPyramid','headroomHex','headroomLines',...MEMPHIS_MODES,...MATRIX_MODES].includes(value.background)) value.background = 'blurred';
+  if (!['plain', 'blurred', 'collage', 'butterchurn', 'radial', 'led', 'spectrum','xy','orbit','spiral','helix','rosette','torus','balls','waveform','cube','terrain','icosa','life','circles','merge','fireworks','ripples','snow','rain','tetris','missileDefense','asteroids','tokyo','twinkle','forest','headroomPyramid','headroomHex','headroomLines',...MEMPHIS_MODES,...MATRIX_MODES].includes(value.background)) value.background = 'blurred';
   if (!['fill', 'fit'].includes(value.imageFit)) value.imageFit = 'fill';
-  for (const key of ['rotate', 'artistArt', 'showDetails', 'artRotate', 'spectrumRotate','scopeRotate','scopeGlow','scopeGrid','scope3d','patternRotate','patternMusic','circleLabels','pixelRotate','matrixRotate','matrixMotion','matrixMusic','matrixGlow','forestFly','forestSpin','forestGround','forestSnow','forestSky','forestHorizon','headroomVhs','lineRotate','asteroidClassic'] as const) if (typeof value[key] !== 'boolean') value[key] = DEFAULT_VISUALIZATIONS[key];
+  for (const key of ['rotate', 'artistArt', 'showDetails', 'artRotate', 'spectrumRotate','scopeRotate','scopeGlow','scopeGrid','scope3d','patternRotate','patternMusic','circleLabels','pixelRotate','matrixRotate','matrixMotion','matrixMusic','matrixGlow','forestFly','forestSpin','forestGround','forestSnow','forestSky','forestHorizon','headroomVhs','lineRotate','asteroidClassic','skylineWater','skylineMusic','skylineStars'] as const) if (typeof value[key] !== 'boolean') value[key] = DEFAULT_VISUALIZATIONS[key];
   return value;
 }
 const KEY = 'kinema.media.visualizations';
