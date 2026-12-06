@@ -1,3 +1,4 @@
+import Asteroids from './Asteroids';
 import Memphis from './Memphis';
 import {MEMPHIS_MODES,type MemphisMode} from './memphisScene';
 import MissileDefense from './MissileDefense';
@@ -155,6 +156,7 @@ export default function MusicNowPlaying({ player, onClose, onQueue, onAlbum, sus
     {background.startsWith('headroom')&&<Headroom running={player.active&&!player.paused&&!player.loading&&!hidden&&!suspended}/>}
     {background==='forest'&&<ChristmasForest running={player.active&&!player.paused&&!player.loading&&!hidden&&!suspended}/>}
     {background==='twinkle'&&<TwinkleLights running={player.active&&!player.paused&&!player.loading&&!hidden&&!suspended} artwork={track?.artwork??null}/>}
+    {background==='asteroids'&&<Asteroids running={player.active&&!player.paused&&!player.loading&&!hidden&&!suspended} artwork={track?.artwork??null}/>}
     {background==='missileDefense'&&<MissileDefense running={player.active&&!player.paused&&!player.loading&&!hidden&&!suspended} artwork={track?.artwork??null}/>}
     {background==='tetris'&&<TetrisWall running={player.active&&!player.paused&&!player.loading&&!hidden&&!suspended} artwork={track?.artwork??null}/>}
     {background==='collage'&&<StickerCollage key={galleryKey} images={gallery} running={player.active&&!player.paused&&!player.loading&&!hidden&&!suspended}/>}

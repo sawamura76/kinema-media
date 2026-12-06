@@ -382,3 +382,6 @@
 [class*='background-memphis'] .music-now-shade{background:linear-gradient(0deg,#0009,transparent 32%,transparent 85%,#0003)}
 .music-controls-hidden[class*='background-memphis']:not(.music-details-always) .music-now-content{opacity:0;transition:opacity 1s ease}
 .music-controls-hidden[class*='background-memphis']:not(.music-details-always) .music-now-shade{background:transparent}
+
+.background-asteroids .music-now-shade{background:linear-gradient(0deg,#0007,transparent 35%)}
+.music-controls-hidden.background-asteroids:not(.music-details-always) .music-now-content{opacity:0;transition:opacity 1s ease}
