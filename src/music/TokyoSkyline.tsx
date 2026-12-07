@@ -1,6 +1,7 @@
+import {LANDMARK_SPACING} from './tokyoLandmarks';
 import {useEffect,useRef,useState} from 'react';
 import {invoke} from '@tauri-apps/api/core';
-import {createTokyoRenderer,type TokyoConfig} from './tokyoScene';
+import {createTokyoRenderer,TOKYO_DEPTHS,type TokyoConfig} from './tokyoScene';
 import {createBeatDetector,detectBeat} from './beatDetection';
 import {spectrum} from './spectrumAnalysis';
 import {useVisualizationSettings,VISUALIZER_QUALITY} from './visualizationSettings';
@@ -10,6 +11,7 @@ export default function TokyoSkyline({running}:{running:boolean}){
  const [reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
  useEffect(()=>{latest.current=settings;redraw.current();},[settings]);
  useEffect(()=>{const q=matchMedia('(prefers-reduced-motion: reduce)'),change=()=>setReduced(q.matches);q.addEventListener('change',change);return()=>q.removeEventListener('change',change);},[]);
+ useEffect(()=>{const next=()=>{const step=LANDMARK_SPACING/TOKYO_DEPTHS[2],sign=latest.current.skylineDirection==='left'?1:-1;motion.current.distance=(Math.round(motion.current.distance/step)+sign)*step;redraw.current()};window.addEventListener('kinema-tokyo-next',next);return()=>window.removeEventListener('kinema-tokyo-next',next);},[]);
  const quality=VISUALIZER_QUALITY[settings.quality];
  useEffect(()=>{const target=canvas.current;if(!target)return;let frame=0,last=0,frames=0,pulse=0,pending=false,alive=true,reset=true,lastAudio=motion.current.time;const detector=createBeatDetector(),renderer=createTokyoRenderer(target);
  const draw=()=>{const s=latest.current;renderer.draw(motion.current.distance,motion.current.time,s.skylineMusic?pulse:0,{brightness:s.skylineBrightness,water:s.skylineWater,stars:s.skylineStars,tone:s.skylineTone} satisfies TokyoConfig);target.dataset.beats=String(detector.count)};redraw.current=draw;
