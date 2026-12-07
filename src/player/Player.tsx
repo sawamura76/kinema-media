@@ -627,7 +627,7 @@ export default function Player({ target, onExit, onPlayTarget, mini = false }: P
         onFullscreen={onFullscreen}
       />
       </div>
-      {mini && <FloatingPlayer video title={`${target.label}${target.episodeName ? ` · ${target.episodeName}` : ''}`} paused={paused} loading={!session.frameShown} error={error} volume={muted ? 0 : volume} receiver={receiver}
+      {mini && <FloatingPlayer muted={muted} onToggleMute={toggleMute} video title={`${target.label}${target.episodeName ? ` · ${target.episodeName}` : ''}`} paused={paused} loading={!session.frameShown} error={error} volume={muted ? 0 : volume} receiver={receiver}
         onPause={() => { void togglePause(); }} onPrevious={() => { void seekRelative(-10); }} onNext={() => { void seekRelative(10); }} onVolume={(value) => setVolumeLevel(value)} />}
     </div>
     </NavParent>

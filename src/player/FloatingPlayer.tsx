@@ -14,14 +14,14 @@ import './floating.css';
 interface Props {
   video?: boolean; title: string; artist?: string; album?: string; artwork?: string | null;
   paused: boolean; loading?: boolean; error?: string | null; volume: number; receiver?: boolean;
-  onPause: () => void; onVolume: (volume: number) => void;
+  onToggleMute: () => void; muted:boolean; onPause: () => void; onVolume: (volume: number) => void;
   onPrevious?: () => void; onNext?: () => void;
 }
 function Landing() { useLanding('floating-play'); return null; }
-export default function FloatingPlayer({ video = false, title, artist, album, artwork, paused, loading, error, volume, receiver, onPause, onVolume, onPrevious, onNext }: Props) {
-  return <FocusScreen><Landing /><FloatingContent {...{ video, title, artist, album, artwork, paused, loading, error, volume, receiver, onPause, onVolume, onPrevious, onNext }} /></FocusScreen>;
+export default function FloatingPlayer({ video = false, title, artist, album, artwork, paused, loading, error, volume, receiver, onPause, onToggleMute, muted, onVolume, onPrevious, onNext }: Props) {
+  return <FocusScreen><Landing /><FloatingContent {...{ video, title, artist, album, artwork, paused, loading, error, volume, receiver, onPause, onToggleMute, muted, onVolume, onPrevious, onNext }} /></FocusScreen>;
 }
-function FloatingContent({ video, title, artist, album, artwork, paused, loading, error, volume, receiver, onPause, onVolume, onPrevious, onNext }: Props) {
+function FloatingContent({ video, title, artist, album, artwork, paused, loading, error, volume, receiver, onPause, onToggleMute, muted, onVolume, onPrevious, onNext }: Props) {
   const { language, t } = useMusicLanguage();
   const { ref, focusKey } = useFocusGroup('menu', { current: 'floating-play', wrap: 'none' });
   const ja = language === 'ja';
@@ -41,7 +41,7 @@ function FloatingContent({ video, title, artist, album, artwork, paused, loading
       <FocusButton label={video ? (ja ? '10秒戻る' : 'Back 10 seconds') : t('previous')} disabled={!onPrevious} onSelect={() => onPrevious?.()}><PreviousIcon /></FocusButton>
       <FocusButton focusKey="floating-play" label={video ? (ja ? (paused ? '動画を再生' : '動画を一時停止') : (paused ? 'Play video' : 'Pause video')) : t(paused ? 'resume' : 'pause')} className="floating-play" onSelect={onPause}>{paused ? <PlayIcon /> : <PauseIcon />}</FocusButton>
       <FocusButton label={video ? (ja ? '10秒進む' : 'Forward 10 seconds') : t('next')} disabled={!onNext} onSelect={() => onNext?.()}><NextIcon /></FocusButton>
-      <label className="floating-volume"><VolumeIcon muted={volume === 0} /><input type="range" aria-label={t('volume')} min="0" max="100" step={video ? 5 : 1} value={volume} disabled={receiver} onChange={(event) => onVolume(Number(event.target.value))} /><span>{receiver ? (ja ? '外部' : 'AVR') : Math.round(volume)}</span></label>
+      <div className="floating-volume"><FocusButton focusKey="floating-mute" disabled={receiver} pressed={muted} label={ja?(muted?'ミュートを解除':'ミュート'):`${muted?'Unmute':'Mute'} ${video?'video':'music'}`} onSelect={onToggleMute}><VolumeIcon muted={muted || volume === 0}/></FocusButton><input type="range" aria-label={t('volume')} min="0" max="100" step={video ? 5 : 1} value={volume} disabled={receiver} onChange={(event) => onVolume(Number(event.target.value))} /><span>{receiver ? (ja ? '外部' : 'AVR') : Math.round(volume)}</span></div>
     </FocusGroup>
   </section></FocusProvider>;
 }

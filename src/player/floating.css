@@ -16,3 +16,6 @@
 .floating-notice{font-size:12px;margin:0;padding:3px 12px;color:#ffd7c4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .floating-video{background:transparent;justify-content:space-between;pointer-events:none}.floating-video .floating-header,.floating-video .floating-controls{pointer-events:auto}.floating-video .floating-notice{background:#0009;pointer-events:auto}
 @media(max-width:370px){.floating-controls{gap:5px;padding:8px}.floating-volume{margin-left:0;gap:4px}.floating-volume>svg{display:none}.floating-track{gap:12px;padding:4px 12px}}
+
+.floating-volume button{flex:none;width:28px;height:32px;min-width:28px;padding:5px}
+.floating-volume button svg{width:18px;height:18px}

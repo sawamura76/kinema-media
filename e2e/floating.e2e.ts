@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
-interface Fake { path: string | null; paused: boolean; position: number; volume: number; commands: { name: string; args: unknown[] }[] }
+interface Fake { path: string | null; paused: boolean; position: number; mute:boolean; volume: number; commands: { name: string; args: unknown[] }[] }
 const mpv = (page: Page) => page.evaluate(() => {
   const value = (window as unknown as { __fakeMpv: Fake }).__fakeMpv;
-  return { path: value.path, paused: value.paused, position: value.position, volume: value.volume, loads: value.commands.filter((c) => c.name === 'loadfile').length };
+  return { path: value.path, paused: value.paused, position: value.position, mute:value.mute, volume: value.volume, loads: value.commands.filter((c) => c.name === 'loadfile').length };
 });
 const minimize = (page: Page) => page.evaluate(() => (window as unknown as { __kinemaMock: { minimizePlayer: () => void } }).__kinemaMock.minimizePlayer());
 async function music(page: Page) {
@@ -30,7 +30,7 @@ test('music mini-player keeps the queue, controls volume and restores without re
   await mini.getByRole('button', { name: 'Play music', exact: true }).click();
   await expect.poll(async () => (await mpv(page)).paused).toBe(false);
   await mini.getByRole('slider', { name: 'Volume', exact: true }).fill('35');
-  await expect.poll(async () => (await mpv(page)).volume).toBe(35);
+  await expect.poll(async () => (await mpv(page)).volume).toBe(35);await mini.getByRole('button',{name:'Mute music',exact:true}).click();await expect.poll(async()=>(await mpv(page)).mute).toBe(true);await expect(mini.getByRole('slider',{name:'Volume',exact:true})).toHaveValue('0');await mini.getByRole('button',{name:'Unmute music',exact:true}).click();await expect.poll(async()=>(await mpv(page)).mute).toBe(false);await expect(mini.getByRole('slider',{name:'Volume',exact:true})).toHaveValue('35');
   await expect.poll(async () => (await mpv(page)).loads).toBe(before.loads);
   await page.screenshot({ path: 'work/music-mini-player.png' });
   await page.setViewportSize({ width: 320, height: 200 });
@@ -98,7 +98,7 @@ test('video stays on the same playback session when floating, resizing and resto
   await mini.getByRole('button', { name: 'Forward 10 seconds', exact: true }).click();
   await expect.poll(async () => (await mpv(page)).position).toBeGreaterThan(before.position + 8);
   await mini.getByRole('slider', { name: 'Volume', exact: true }).fill('45');
-  await expect.poll(async () => (await mpv(page)).volume).toBe(45);
+  await expect.poll(async () => (await mpv(page)).volume).toBe(45);await mini.getByRole('button',{name:'Mute video',exact:true}).click();await expect.poll(async()=>(await mpv(page)).mute).toBe(true);await mini.getByRole('button',{name:'Unmute video',exact:true}).click();await expect.poll(async()=>(await mpv(page)).mute).toBe(false);
   await page.setViewportSize({ width: 320, height: 200 });
   expect(await mini.evaluate((node) => node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight)).toBe(true);
   await mini.getByRole('button', { name: 'Restore main window', exact: true }).click();

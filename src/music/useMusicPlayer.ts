@@ -97,13 +97,17 @@ export function useMusicPlayer(videoActive: boolean) {
       if (token === generation.current) patch({ paused: !paused });
     }).catch((e) => { if (token === generation.current) patch({ error: String(e) }); });
   }, [enqueue, patch, load]);
+  const toggleMute = useCallback(() => {
+    const token=generation.current;
+    void enqueue(async()=>{if(!current.current.active||token!==generation.current)return;const muted=!(await readProperty<boolean>('mute','flag')??current.current.muted);if(token!==generation.current)return;await setMuted(muted);if(token===generation.current)patch({muted});}).catch(error=>{if(token===generation.current)patch({error:String(error)});});
+  },[enqueue,patch]);
   useEffect(() => { advance.current = (ended = false) => step(1, ended); }, [step]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (!current.current.active || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
       if (e.key === 'AudioVolumeMute') {
         e.preventDefault(); e.stopPropagation();
-        void enqueue(async () => { const muted = !(await readProperty<boolean>('mute', 'flag') ?? false); await setMuted(muted); patch({ muted }); }).catch((error) => patch({ error: String(error) }));
+        toggleMute();
         return;
       }
       const target = e.target;
@@ -114,7 +118,7 @@ export function useMusicPlayer(videoActive: boolean) {
     };
     window.addEventListener('keydown', key, true);
     return () => window.removeEventListener('keydown', key, true);
-  }, [togglePause, step, enqueue, patch]);
+  }, [togglePause, step, toggleMute]);
   useEffect(() => {
     // All video routes replace the shared engine themselves. Retire the audio
     // owner without issuing a delayed stop which could stop the new movie.
@@ -166,7 +170,7 @@ export function useMusicPlayer(videoActive: boolean) {
     setQueuePlaylist: (playlistId: string | null) => patch({ playlistId }),
     jump: (index: number) => load(current.current.queue, index),
     next: () => step(1), previous: () => step(-1), stop,
-    pause: togglePause,
+    pause: togglePause, toggleMute,
     unmute: () => { void enqueue(async () => { await setMuted(false); patch({ muted: false }); }).catch((error) => patch({ error: String(error) })); },
     seek: (seconds: number) => { if(pendingResume.current){patch({position:Math.max(0,Math.min(current.current.duration,seconds))});return;} void mpvCommand('seek', [String(seconds), 'absolute']).catch((e) => patch({ error: String(e) })); },
     cycleRepeat: () => patch({ repeat: current.current.repeat === 'off' ? 'all' : current.current.repeat === 'all' ? 'one' : 'off' }),
