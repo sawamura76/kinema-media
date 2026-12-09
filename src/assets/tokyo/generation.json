@@ -1,0 +1,20 @@
+{
+  "tool": "OpenAI built-in image_gen",
+  "purpose": "Original pixel-art sprites for Tokyo Night, based on the user-requested arcade visual style",
+  "transparent_background": true,
+  "files": {
+    "kaiju": "exec-2062281c-bb65-49d9-a162-e814cddcec80.png",
+    "mecha": "exec-28d33d9e-0006-49a6-b6e0-76390e2516aa.png",
+    "eva": "exec-2ba5cb9f-ed54-43c9-94da-e6a778d6c3f7.png",
+    "angel": "exec-a588d3bf-9a1c-451c-8229-a9782bd09b8e.png"
+  },
+  "prompt_base": "Use case: illustration-story. Asset type: transparent sprite for a side-scrolling nighttime Tokyo skyline music visualizer. Create ONE full-body character sprite, isolated on truly transparent background, feet aligned near bottom, all limbs and details fully in frame with a little transparent margin. Detailed authentic 16-bit arcade pixel art: hand-placed chunky square pixels, about 128-160 logical pixels tall, hard pixel edges, carefully shaded clusters and limited colors, textured mechanical/scaly detail, strong readable silhouette. NOT flat vector art, NOT polygon placeholder, NOT smooth painted illustration, NOT 3D. Side-view or slight three-quarter view suitable for a side-scrolling game. Muted dark night colors with bright selective highlights; match a navy waterfront skyline. No buildings, terrain, ground platform, scenery, labels, text, watermark, border, or checkerboard texture. Keep pixels opaque within the character and transparent outside. ",
+  "subjects": {
+    "kaiju": "A classic Godzilla-like charcoal and dark forest-green giant reptile facing LEFT, heavy muscular legs, small arms, long sweeping tail extending to the right, jagged rocky dorsal plates, richly textured reptile scales, bright tiny eye. It is breathing a vivid ORANGE AND YELLOW jet of pixelated fire to the left, with white-hot center, red outer flame fragments. Fit the full tail AND the full fire into a wide landscape composition. Fire should be about half the body height, a little shorter than the tail, not fill the whole canvas. Arcade monster sprite, menacing rather than cute.",
+    "mecha": "A classic Gundam-inspired heroic giant combat robot, full-body standing guard, recognizable white/ivory and muted blue armor, red chest/feet details, gold V-fin helmet antennae, green illuminated eyes. Dense mechanical panel shading, substantial shoulders, articulated armored limbs, modest rifle held down at side. Three-quarter facing left. Serious arcade mecha sprite, no chibi proportions, no exaggerated illustration outlines.",
+    "eva": "An Evangelion Unit-01-inspired tall slim biomechanical giant, full body standing in a tense slightly crouched pose, deep purple armor and black mechanical joints, small acid-green accent strips, elongated horned head, luminous eyes, towering pointed shoulder pylons, very long slender athletic limbs. Rich shaded pixel clusters and small mechanical details. Three-quarter facing left. Menacing, restrained nighttime colors, not a simplified purple silhouette.",
+    "angel": "A Sachiel-like Evangelion Angel giant, full-body dark black-green slender muscular body, distinctive small ivory beak-shaped skull mask with two deep black eyeholes, broad dark shoulders with small bone-white ridges, a luminous red spherical core centered in the chest, elongated arms held down and slightly out, powerful tapering legs. Three-quarter facing left. Ominous detailed arcade boss pixel sprite with dithered shading, not a cute ghost, no angel wings, no halo."
+  },
+  "created": "2026-12-08",
+  "mode": "built-in image_gen"
+}

@@ -1,3 +1,4 @@
+import {spriteBounds} from './tokyoPixelSprites';
 import {TOKYO_LANDMARKS,LANDMARK_SPACING,landmarkPositions} from './tokyoLandmarks';
 import {it,expect} from 'vitest';
 import {TOKYO_DEPTHS,skylineOffset,skylineBuildingHeight} from './tokyoScene';
@@ -7,3 +8,5 @@ it('normalizes and restores independent Tokyo scene controls',()=>{const s=norma
 
 it('spaces distinct skyline landmarks one screen apart and loops in both directions',()=>{for(let cycle=-3;cycle<=3;cycle++)for(let i=0;i<TOKYO_LANDMARKS.length;i++){const positions=landmarkPositions((cycle*TOKYO_LANDMARKS.length+i)*LANDMARK_SPACING),center=positions.find(p=>Math.abs(p.x-.53)<.001);expect(center?.kind).toBe(TOKYO_LANDMARKS[i]);expect(positions.filter(p=>p.x>=0&&p.x<=1)).toHaveLength(1);}expect(landmarkPositions(-LANDMARK_SPACING).find(p=>Math.abs(p.x-.53)<.001)?.kind).toBe('angel');});
 it('adds sparse taller high-rises without raising every building or the waterfront',()=>{expect(skylineBuildingHeight(1,4,120,1000)).toBeGreaterThan(350);expect(skylineBuildingHeight(3,4,120,1000)).toBeGreaterThan(400);expect(skylineBuildingHeight(3,5,120,1000)).toBe(120);expect(skylineBuildingHeight(4,4,120,1000)).toBe(120);});
+
+it('fits sprites to their opaque art without editing source pixels or retaining transparent padding',()=>{const pixels=new Uint8ClampedArray(5*4*4);pixels[(1*5+2)*4+3]=254;pixels[(2*5+3)*4+3]=200;pixels[3]=10;const before=pixels.slice();expect(spriteBounds(pixels,5,4)).toEqual({x:2,y:1,width:2,height:2});expect(pixels).toEqual(before);expect(spriteBounds(new Uint8ClampedArray(16),2,2)).toEqual({x:0,y:0,width:2,height:2});});

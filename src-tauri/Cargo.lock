@@ -2593,7 +2593,7 @@ dependencies = [
 
 [[package]]
 name = "kinema"
-version = "0.22.61"
+version = "0.22.62"
 dependencies = [
  "alsa",
  "bytes",
