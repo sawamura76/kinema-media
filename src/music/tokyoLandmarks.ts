@@ -5,7 +5,7 @@ export const LANDMARK_SPACING=1.2;
 export function landmarkPositions(travelScreens:number){const period=TOKYO_LANDMARKS.length*LANDMARK_SPACING,offset=((travelScreens%period)+period)%period;return TOKYO_LANDMARKS.map((kind,i)=>{let x=.53+i*LANDMARK_SPACING-offset;while(x<-.4)x+=period;return {kind,x}})}
 /** Pixel-grid render cache; only the tower uses procedural drawing. */
 export function landmarkSprite(kind:TokyoLandmark,height:number,images:TokyoPixelSprites|null):HTMLCanvasElement[]|null{
- if(kind!=='tower'){const sprite=images?.[kind];if(!sprite)return null;return sprite.frames.map(f=>{const art=document.createElement('canvas');art.height=height;art.width=Math.max(1,Math.round(height*sprite.width/sprite.height));const c=art.getContext('2d')!;c.imageSmoothingEnabled=false;c.drawImage(sprite.image,f.x,f.y,f.width,f.height,0,(f.offsetY??0)/sprite.height*height,art.width,f.height/sprite.height*height);return art});}
+ if(kind!=='tower'){const sprite=images?.[kind];if(!sprite)return null;return sprite.frames.map(f=>{const art=document.createElement('canvas');art.height=height;art.width=Math.max(1,Math.round(height*sprite.width/sprite.height));const c=art.getContext('2d')!;c.imageSmoothingEnabled=false;c.drawImage(sprite.image,f.x,f.y,f.width,f.height,(f.offsetX??0)/sprite.width*art.width,(f.offsetY??0)/sprite.height*height,f.width/sprite.width*art.width,f.height/sprite.height*height);return art});}
  const art=document.createElement('canvas');art.height=height;
  art.width=Math.round(height*.22);const c=art.getContext('2d')!;c.translate(art.width/2,0);c.scale(height/100,height/100);
  const half=(y:number)=>.3+y*.078,top=16;const line=(d:string,color:string,width=.6)=>{c.strokeStyle=color;c.lineWidth=width;c.stroke(new Path2D(d))};

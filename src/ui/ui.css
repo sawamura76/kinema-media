@@ -205,11 +205,12 @@ button {
   margin-right: 0.625rem;
 }
 
-/* The app's icon beside its name, as on skrin.org. */
+/* Crop the master icon's white canvas padding in the navigation brand. */
 .brand-icon {
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: 0.375rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  clip-path: inset(5.5% 0.8% 3.2% round 14%);
 }
 
 .top-nav button {

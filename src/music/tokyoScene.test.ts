@@ -1,4 +1,4 @@
-import {spriteBounds,spriteSheetLayout,actionFrame} from './tokyoPixelSprites';
+import {spriteBounds,spriteSheetLayout,actionFrame,MECHA_WINDOWS} from './tokyoPixelSprites';
 import {TOKYO_LANDMARKS,LANDMARK_SPACING,landmarkPositions} from './tokyoLandmarks';
 import {it,expect} from 'vitest';
 import {TOKYO_DEPTHS,skylineOffset,skylineBuildingHeight} from './tokyoScene';
@@ -13,3 +13,5 @@ it('fits sprites to their opaque art without editing source pixels or retaining 
 
 it('uses a common six-frame layout and foot baseline without stretching duck poses',()=>{const pixels=new Uint8ClampedArray(12*8*4);for(let i=0;i<6;i++){const ox=i%3*4,oy=Math.floor(i/3)*4;for(let y=(i===3?2:0);y<(i===1?3:4);y++)for(let x=1;x<3;x++)pixels[((oy+y)*12+ox+x)*4+3]=254;}const layout=spriteSheetLayout(pixels,12,8);expect(layout.width).toBe(2);expect(layout.height).toBe(4);expect(layout.frames).toHaveLength(6);expect(layout.frames[1].offsetY).toBe(1);expect(layout.frames[1].height).toBe(3);expect(layout.frames[3].height).toBe(4);expect(layout.frames[3].y).toBe(4);expect(()=>spriteSheetLayout(pixels,11,8)).toThrow('Invalid animation sheet grid');});
 it('cycles action frames and holds frame zero when animation is disabled',()=>{expect(actionFrame(0,1,6)).toBe(0);expect(actionFrame(.5,1,6)).toBe(1);expect(actionFrame(3,1,6)).toBe(0);expect(actionFrame(.5,2,6)).toBe(2);expect(actionFrame(10,2,6,false)).toBe(0);expect(actionFrame(NaN,1,6)).toBe(0);});
+
+it('keeps crossing muzzle tips in their owning frame without sampling the neighbor',()=>{const pixels=new Uint8ClampedArray(1536*1024*4);for(const [x,y] of [[1050,200],[1008,130],[490,770]])pixels[(y*1536+x)*4+3]=255;const layout=spriteSheetLayout(pixels,1536,1024,3,2,MECHA_WINDOWS);const includes=(i:number,x:number,y:number)=>{const f=layout.frames[i];return x>=f.x&&x<f.x+f.width&&y>=f.y&&y<f.y+f.height};expect(includes(1,1008,130)).toBe(false);expect(includes(2,1008,130)).toBe(true);expect(includes(3,490,770)).toBe(false);expect(includes(4,490,770)).toBe(true);expect(layout.frames[1].offsetX).toBeGreaterThanOrEqual(0);});
