@@ -18,7 +18,7 @@ export type VisualizerQuality = 'battery' | 'balanced' | 'high';
 export interface VisualizationSettings {
   mediaSources: { id: string; name: string; kind: 'images' | 'video'; path: string }[];
   mediaSource: string;
-  skylineSpeed:number;skylineBrightness:number;skylineWater:boolean;skylineMusic:boolean;skylineStars:boolean;skylineTone:'midnight'|'bluehour'|'neon';skylineDirection:'left'|'right';
+  skylineAnimate:boolean;skylineAnimationSpeed:number;skylineSpeed:number;skylineBrightness:number;skylineWater:boolean;skylineMusic:boolean;skylineStars:boolean;skylineTone:'midnight'|'bluehour'|'neon';skylineDirection:'left'|'right';
   memphisSpeed:number;memphisSpin:number;memphisSize:number;memphisCount:number;
   lineModes:string[];lineRotate:boolean;lineSeconds:number;
   headroomZoom:Record<'pyramid'|'hex'|'lines',number>;headroomSpeed:number;headroomCameraSpeed:number;headroomMovement:number;headroomSpacing:number;headroomExtrusion:number;headroomGlow:number;headroomVhs:boolean;headroomDamage:number;headroomBleed:number;headroomGrain:number;
@@ -46,7 +46,7 @@ export interface VisualizationSettings {
   butterchurnSensitivity: number; spectrumSensitivity: number;
 }
 export const DEFAULT_VISUALIZATIONS: VisualizationSettings = {
-  skylineSpeed:.5,skylineBrightness:1,skylineWater:true,skylineMusic:true,skylineStars:false,skylineTone:'midnight',skylineDirection:'left',
+  skylineAnimate:true,skylineAnimationSpeed:1,skylineSpeed:.5,skylineBrightness:1,skylineWater:true,skylineMusic:true,skylineStars:false,skylineTone:'midnight',skylineDirection:'left',
   memphisSpeed:.3,memphisSpin:.3,memphisSize:1,memphisCount:42,
   lineModes:[...LINE_MODES],lineRotate:false,lineSeconds:30,
   headroomZoom:{pyramid:1,hex:1,lines:1},headroomSpeed:.5,headroomCameraSpeed:.5,headroomMovement:1,headroomSpacing:36,headroomExtrusion:4,headroomGlow:5,headroomVhs:true,headroomDamage:.25,headroomBleed:2,headroomGrain:.2,
@@ -87,6 +87,7 @@ export function normalizeVisualizations(input: Partial<VisualizationSettings>): 
   value.customDotPalettes=normalizeCustomPalettes(value.customDotPalettes);
   if(!DOT_PALETTES.some(p=>p.value===value.dotPalette)&&!value.customDotPalettes.some(p=>p.id===value.dotPalette))value.dotPalette='analogous';
   const number = (n: number, fallback: number, min: number, max: number) => typeof n === 'number' && Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+  value.skylineAnimationSpeed=number(value.skylineAnimationSpeed,1,.25,3);
   value.skylineSpeed=number(value.skylineSpeed,.5,0,2);value.skylineBrightness=number(value.skylineBrightness,1,.25,2);if(!['midnight','bluehour','neon'].includes(value.skylineTone))value.skylineTone='midnight';if(!['left','right'].includes(value.skylineDirection))value.skylineDirection='left';
   value.memphisSpeed=number(value.memphisSpeed,.3,0,2);value.memphisSpin=number(value.memphisSpin,.3,0,2);value.memphisSize=number(value.memphisSize,1,.4,2);value.memphisCount=Math.round(number(value.memphisCount,42,12,100));
   value.lineSeconds=number(value.lineSeconds,30,5,300);
@@ -162,7 +163,7 @@ export function normalizeVisualizations(input: Partial<VisualizationSettings>): 
   if (!['battery', 'balanced', 'high'].includes(value.quality)) value.quality = 'balanced';
   if (!['plain', 'blurred', 'collage', 'butterchurn', 'radial', 'led', 'spectrum','xy','orbit','spiral','helix','rosette','torus','balls','waveform','cube','terrain','icosa','life','circles','merge','fireworks','ripples','snow','rain','tetris','missileDefense','asteroids','tokyo','twinkle','forest','headroomPyramid','headroomHex','headroomLines',...MEMPHIS_MODES,...MATRIX_MODES].includes(value.background)) value.background = 'blurred';
   if (!['fill', 'fit'].includes(value.imageFit)) value.imageFit = 'fill';
-  for (const key of ['rotate', 'artistArt', 'showDetails', 'artRotate', 'spectrumRotate','scopeRotate','scopeGlow','scopeGrid','scope3d','patternRotate','patternMusic','circleLabels','pixelRotate','matrixRotate','matrixMotion','matrixMusic','matrixGlow','forestFly','forestSpin','forestGround','forestSnow','forestSky','forestHorizon','headroomVhs','lineRotate','asteroidClassic','skylineWater','skylineMusic','skylineStars'] as const) if (typeof value[key] !== 'boolean') value[key] = DEFAULT_VISUALIZATIONS[key];
+  for (const key of ['rotate', 'artistArt', 'showDetails', 'artRotate', 'spectrumRotate','scopeRotate','scopeGlow','scopeGrid','scope3d','patternRotate','patternMusic','circleLabels','pixelRotate','matrixRotate','matrixMotion','matrixMusic','matrixGlow','forestFly','forestSpin','forestGround','forestSnow','forestSky','forestHorizon','headroomVhs','lineRotate','asteroidClassic','skylineWater','skylineMusic','skylineStars','skylineAnimate'] as const) if (typeof value[key] !== 'boolean') value[key] = DEFAULT_VISUALIZATIONS[key];
   return value;
 }
 const KEY = 'kinema.media.visualizations';
