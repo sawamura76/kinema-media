@@ -101,7 +101,7 @@ test('controller moves between artwork and sidebar, while Handheld uses a dismis
   await expect(tiles.first()).toHaveClass(/focused/);
   await nav(page,'Settings');
   await page.getByRole('navigation',{name:'Settings sections'}).getByRole('button',{name:'Playback',exact:true}).click();
-  await page.getByRole('radiogroup',{name:'Where Kinema is used',exact:true}).getByRole('button',{name:'Handheld',exact:true}).click();
+  await page.getByRole('radiogroup',{name:'Where Rewind:Replay is used',exact:true}).getByRole('button',{name:'Handheld',exact:true}).click();
   await page.setViewportSize({width:854,height:480});
   await nav(page,'Music');
   await expect(sidebar(page)).toHaveCount(0);

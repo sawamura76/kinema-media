@@ -67,7 +67,7 @@ test('controller navigation reaches the sidebar and Handheld management opens ab
   await page.keyboard.press('ArrowRight');await expect(tiles.nth(1)).toHaveClass(/focused/);
   await nav(page,'Settings');
   await page.getByRole('navigation',{name:'Settings sections'}).getByRole('button',{name:'Playback',exact:true}).click();
-  await page.getByRole('radiogroup',{name:'Where Kinema is used',exact:true}).getByRole('button',{name:'Handheld',exact:true}).click();
+  await page.getByRole('radiogroup',{name:'Where Rewind:Replay is used',exact:true}).getByRole('button',{name:'Handheld',exact:true}).click();
   await page.setViewportSize({width:854,height:480});await nav(page,'Games');
   await expect(sidebar(page)).toHaveCount(0);
   const toggle=page.getByRole('button',{name:'Collections',exact:true});

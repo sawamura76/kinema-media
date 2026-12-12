@@ -479,7 +479,11 @@ test('Japanese full-screen controls fit the minimum handheld window', async ({ p
   await page.getByRole('button', { name: '音楽', exact: true }).click();
   await page.getByRole('button', { name: '音楽を全画面表示', exact: true }).click();
   await expect(page.locator('.music-now-playing')).toBeVisible();
-  for (const control of await page.locator('.music-player button').all()) {
+  for (const selector of ['.play-button','.music-close','.player-group-centre button']) {
+    for (const control of await page.locator(`.music-player ${selector}`).all()) await expect(control).toBeVisible();
+  }
+  await expect(page.locator('.music-player .music-volume-control')).toBeHidden(); // Compact layout uses hardware volume.
+  for (const control of await page.locator('.music-player button:visible').all()) {
     const box = (await control.boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(854);
@@ -726,7 +730,9 @@ test('Music restores the saved mode with a clean toolbar and settings manage mus
   await row.getByRole('button', { name: 'Remove music folder', exact: true }).click();
   await expect(folders.getByText('C:/New Music', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Music', exact: true }).click();
-  await expect(page.locator('.brand')).toHaveText('Rewind:Replay Media Center');
+  await expect(page.locator('.brand')).toHaveAttribute('aria-label','Rewind:Replay Media Center');
+  await expect(page.locator('.brand-name')).toHaveText('Rewind:Replay');
+  await expect(page.locator('.brand-subtitle')).toHaveText('Media Center');
   await expect(page.locator('.music-tabs')).toHaveCount(0);
   await expect(page.locator('.library-view-tabs button')).toHaveText(['Artist', 'Album', 'Year', 'Genre', 'Song title']);
   await expect(page.getByRole('button',{name:'Album',exact:true})).toHaveAttribute('aria-pressed','true');

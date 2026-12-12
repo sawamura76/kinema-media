@@ -36,7 +36,7 @@ test('movie and TV collection selections stay independent after folder assignmen
 test('PC TV and Handheld modes resize the UI and save the selected preset', async ({ page }) => {
   await page.evaluate(() => { localStorage.setItem('kinemaMockMusic','1'); localStorage.setItem('kinemaMockMusicGrid','1'); });
   await settings(page,'Playback');
-  const modes = page.getByRole('radiogroup', { name: 'Where Kinema is used', exact: true });
+  const modes = page.getByRole('radiogroup', { name: 'Where Rewind:Replay is used', exact: true });
   await modes.getByRole('button', { name: 'Handheld', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-ui-mode','handheld');
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('20px');
@@ -57,7 +57,7 @@ test('PC TV and Handheld modes resize the UI and save the selected preset', asyn
       await page.getByRole('button', { name: 'Album 01 Artist 01', exact: true }).click();
       await page.getByRole('button', { name: '▶ Play', exact: true }).click();
       await page.getByRole('button', { name: 'Open full-screen music', exact: true }).click();
-      for (const button of await page.locator('.music-player button').all()) {
+      for (const button of await page.locator('.music-player button:visible').all()) {
         const box = (await button.boundingBox())!;
         expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(855);
         expect(box.y + box.height).toBeLessThanOrEqual(481);

@@ -45,7 +45,7 @@ test('box art previews, crops and cancels without replacing a saved draft',async
 for(const mode of ['Handheld','TV']) test(`${mode}: highlighting primary tabs opens them and bumpers keep the ring on the menu`,async({page})=>{
  await page.locator('.top-nav').getByRole('button',{name:'Settings',exact:true}).click();
  await page.getByRole('navigation',{name:'Settings sections'}).getByRole('button',{name:'Playback',exact:true}).click();
- await page.getByRole('radiogroup',{name:'Where Kinema is used'}).getByRole('button',{name:mode,exact:true}).click();
+ await page.getByRole('radiogroup',{name:'Where Rewind:Replay is used'}).getByRole('button',{name:mode,exact:true}).click();
  await page.locator('.top-nav').getByRole('button',{name:'Music',exact:true}).click();
  await page.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:'KinemaNextTab',bubbles:true})));
  await expect(page.locator('.top-nav .active')).toHaveAttribute('aria-label','Games');
