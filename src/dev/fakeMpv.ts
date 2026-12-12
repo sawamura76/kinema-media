@@ -101,6 +101,7 @@ export interface FakeMpvState {
 export type DurationLookup = (path: string) => number;
 
 let lookupDuration: DurationLookup = () => 1500;
+let loadGeneration = 0;
 
 const state: FakeMpvState = {
   initialised: false,
@@ -182,6 +183,7 @@ function startOption(args: unknown[]): number | null {
 }
 
 function loadfile(args: unknown[]): void {
+  const generation = ++loadGeneration;
   // The native Windows engine strips Rust's extended-length path prefix.
   const path = String(args[0]).replace(/^\\\\\?\\UNC\\/i, '\\\\').replace(/^\\\\\?\\/, '');
   const start = startOption(args);
@@ -189,6 +191,7 @@ function loadfile(args: unknown[]): void {
   // The outgoing file keeps reporting until the new one is open — the
   // behaviour that GOTCHAS "Clearing an observed property" is about.
   window.setTimeout(() => {
+    if (generation !== loadGeneration) return;
     if (state.failNextLoad !== null) {
       // mpv accepted the command; the failure only arrives as the file closes.
       send({ event: 'start-file', playlist_entry_id: 1 });
@@ -253,6 +256,7 @@ export function command(name: string, args: unknown[]): null {
       break;
     }
     case 'stop':
+      ++loadGeneration;
       window.clearInterval(ticker);
       if (state.path !== null) send({ event: 'end-file', reason: 'stop', error: 0 });
       state.path = null;
@@ -420,6 +424,8 @@ export function init(durations: DurationLookup): string {
 
 /** `plugin:libmpv|destroy`. */
 export function destroy(): void {
+  ++loadGeneration;
+  window.clearInterval(ticker);
   state.initialised = false;
   state.destroyed += 1;
 }
