@@ -477,16 +477,16 @@ mod tests {
         ));
         assert!(has(r"Software\Classes\.mkv\OpenWithProgids", Some("KinemaMusic.Video"), ""));
         assert!(has(r"Software\Classes\.mp4\OpenWithProgids", Some("KinemaMusic.Video"), ""));
-        assert!(has(r"Software\Rewind:Replay Media Center\Capabilities\FileAssociations", Some(".mkv"), "KinemaMusic.Video"));
+        assert!(has(r"Software\Kinema Music\Capabilities\FileAssociations", Some(".mkv"), "KinemaMusic.Video"));
         assert!(has(
             r"Software\RegisteredApplications",
-            Some("Rewind:Replay Media Center"),
-            r"Software\Rewind:Replay Media Center\Capabilities"
+            Some("Kinema Music"),
+            r"Software\Kinema Music\Capabilities"
         ));
         // Keys keep the old name (an offer made by Kinema is the same offer);
         // what Windows shows is the new one.
         assert!(has(r"Software\Classes\Applications\kinema-media.exe", Some("FriendlyAppName"), "Rewind:Replay Media Center"));
-        assert!(has(r"Software\Rewind:Replay Media Center\Capabilities", Some("ApplicationName"), "Rewind:Replay Media Center"));
+        assert!(has(r"Software\Kinema Music\Capabilities", Some("ApplicationName"), "Rewind:Replay Media Center"));
     }
 
     /// The real calls, on a scratch key of this account that names no type

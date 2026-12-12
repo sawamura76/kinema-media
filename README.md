@@ -27,6 +27,20 @@ Rewind:Replay Media Center turns your local music collection into a full-screen 
 
 Visualizers run inside Rewind:Replay’s full-screen music player, with controls in a collapsible panel. Butterchurn is a third-party visualizer; its credits and licenses are included.
 
+## Screenshots
+
+Captured from the app with a demo library. Visualizer views show the live playback controls; no personal media paths or keys are included.
+
+![Main screen](docs/screenshots/main-screen.png)
+
+| Tokyo Night | Christmas Forest |
+| --- | --- |
+| ![Tokyo Night](docs/screenshots/tokyo-night.png) | ![Christmas Forest](docs/screenshots/christmas-forest.png) |
+| Matrix Hallway | Displaced Sphere |
+| ![Matrix Hallway](docs/screenshots/matrix-hallway.png) | ![Displaced Sphere](docs/screenshots/displaced-sphere.png) |
+| Merging Dots | Headroom Walls |
+| ![Merging Dots](docs/screenshots/merging-dots.png) | ![Headroom Walls](docs/screenshots/headroom-walls.png) |
+
 ## Windows portable
 
 Extract the entire Windows release ZIP and run **rewind-replay.exe**. Keep **libmpv-2.dll** and **libmpv-wrapper.dll** beside it. Create a desktop shortcut to the EXE; do not copy the EXE out of its folder.

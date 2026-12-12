@@ -3,7 +3,7 @@
   "app": {
     "windows": [
       {
-        "title": "Kinema Media",
+        "title": "Rewind:Replay Media Center",
         "width": 1280,
         "height": 720,
         "minWidth": 854,
