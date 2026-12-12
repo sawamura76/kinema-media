@@ -20,8 +20,8 @@ jobs:
       - run: npx tauri-plugin-libmpv-api setup-lib
       - run: npm run app:build -- -NoShortcut
       - run: Copy-Item BUTTERCHURN-LICENSES.txt dist-app
-      - run: Compress-Archive -Path dist-app/* -DestinationPath kinema-media-windows-x64.zip
+      - run: Compress-Archive -Path dist-app/* -DestinationPath rewind-replay-media-center-windows-x64.zip
       - uses: actions/upload-artifact@v7
         with:
-          name: kinema-media-windows-x64
-          path: kinema-media-windows-x64.zip
+          name: rewind-replay-media-center-windows-x64
+          path: rewind-replay-media-center-windows-x64.zip

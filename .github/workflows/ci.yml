@@ -1,4 +1,4 @@
-name: Kinema Media checks
+name: Rewind Replay checks
 on:
   push:
     branches: [main, master, kinema-media]

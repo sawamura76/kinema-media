@@ -6,10 +6,14 @@ Independent MIT-licensed fork of [Basswaves/Skrin](https://github.com/basswaves/
 
 **Fork development:** Developed by OpenAI Codex with assistance from Brian.
 
+![Rewind:Replay Media Center](public/rewind-replay-brand.png)
+
 ## Music that fills the screen
 
 Rewind:Replay Media Center turns your local music collection into a full-screen visual experience, from classic Winamp-style visuals to our own evolving Dots patterns and audio-reactive 3D scenes.
 
+- **Tokyo Night:** five layers of scrolling pixel-art skyline, water reflections and looping landmark scenes: Tokyo Tower, fire-breathing kaiju, a robot firing and ducking, and an animated Eva-versus-Angel battle. Save camera direction, speed, lighting and character animation controls.
+- **Retro games and graphics:** autonomous Asteroids and beat-driven Missile Defense, plus slow Memphis shapes and Headroom-style perspective walls, pyramids and extruded hexagons with optional VHS distortion.
 - **Christmas Forest:** a dotted five-tier Christmas-tree forest with random widths and heights, small trees in the flight path, black depth-occluding cones, blinking red/white ornaments and steady green lights/star dots. Includes falling dot snow, rolling dotted terrain, blue sky dots, white stars and a dotted horizon glow. Switch to a single tree or tune the flight speed, dot sizes, hill height, ground/sky brightness and snowfall.
 - **Matrix:** classic Code Rain, code-covered Room, Endless Hallway and Code City. The 3D scenes map animated characters onto room surfaces and buildings, with optional slow camera movement. Adjust character size, speed, brightness, green/teal/amber/ice-white colors and audio response; hold a scene, rotate selected scenes or change per song.
 - **Pixel Art — Tetris Wall:** an autonomous full-width tetromino board with tiny blocks, musical-onset drops, animated falling pieces and flashing line clears. Choose Beat-driven, Ambient or Both; adjust the grid, pieces per drop, beat sensitivity and fallback interval. Uses the shared Dots palettes, including saved sets and album-art sampling.

@@ -168,7 +168,7 @@ if ($NoShortcut -or $onCI) {
 }
 else {
     $desktop  = [Environment]::GetFolderPath('Desktop')
-    $linkPath = Join-Path $desktop 'Kinema Media.lnk'
+    $linkPath = Join-Path $desktop 'Rewind Replay Media Center.lnk'
 
     $oldLink = Join-Path $desktop 'Personal Netflix.lnk'
     if (Test-Path $oldLink) { Remove-Item $oldLink -Force }
