@@ -58,7 +58,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   // Playback
   {
     section: 'playback',
-    label: 'Where Kinema is used',
+    label: 'Where Rewind:Replay is used',
     about: 'PC TV handheld mode desk window full screen F11 bigger text touch controls',
     values: ['PC', 'TV', 'Handheld'],
     when: (can) => can.windowed,
@@ -159,7 +159,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   {
     section: 'picture',
     label: 'Your equipment',
-    about: 'TV receiver screens sound what Kinema Media found',
+    about: 'TV receiver screens sound what Rewind:Replay Media Center found',
     when: (can) => can.equipment_detection,
   },
 
@@ -322,7 +322,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
   },
   {
     section: 'privacy',
-    label: 'Send Kinema Media’s lookups through a proxy',
+    label: 'Send Rewind:Replay Media Center’s lookups through a proxy',
     find: 'Proxy',
     about: 'proxy VPN Tor SOCKS5 HTTP address hide IP private',
     values: ['On', 'Off'],
@@ -338,7 +338,7 @@ export const SETTINGS_INDEX: SettingEntry[] = [
     section: 'advanced',
     label: 'Version',
     find: 'Look for new versions',
-    about: 'about which version number release build what version am I running Kinema Media',
+    about: 'about which version number release build what version am I running Rewind:Replay Media Center',
   },
   {
     section: 'advanced',

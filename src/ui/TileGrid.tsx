@@ -1,6 +1,6 @@
 /**
  * Tiles that wrap (playlists, Videos folders, a folder's videos) as a grid on
- * Kinema Media's own engine (focusModel.ts): moved by index, so a window narrower or
+ * Rewind:Replay Media Center's own engine (focusModel.ts): moved by index, so a window narrower or
  * a tile wider changes how many fit across and nothing else. The count across
  * is read from the tiles when the box is resized, never per press.
  */

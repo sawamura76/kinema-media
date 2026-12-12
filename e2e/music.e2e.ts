@@ -726,7 +726,7 @@ test('Music restores the saved mode with a clean toolbar and settings manage mus
   await row.getByRole('button', { name: 'Remove music folder', exact: true }).click();
   await expect(folders.getByText('C:/New Music', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Music', exact: true }).click();
-  await expect(page.locator('.brand')).toHaveText('Kinema Media');
+  await expect(page.locator('.brand')).toHaveText('Rewind:Replay Media Center');
   await expect(page.locator('.music-tabs')).toHaveCount(0);
   await expect(page.locator('.library-view-tabs button')).toHaveText(['Artist', 'Album', 'Year', 'Genre', 'Song title']);
   await expect(page.getByRole('button',{name:'Album',exact:true})).toHaveAttribute('aria-pressed','true');

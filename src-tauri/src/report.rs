@@ -1,8 +1,8 @@
 //! Send a report: the logs and the equipment check, packed into one zip for
 //! a bug report (Settings → Developer tools, and the crash screen).
 //!
-//! Kinema Media sends nothing itself. The zip goes to the Downloads folder and
-//! Kinema Media says where; the file manager and the bug-report form open only when
+//! Rewind:Replay Media Center sends nothing itself. The zip goes to the Downloads folder and
+//! Rewind:Replay Media Center says where; the file manager and the bug-report form open only when
 //! the user presses for them, so neither covers the note saying which file to
 //! attach (owner, 2026-10-24: the form opening at once hid it). Before anything is packed, the home folder's path is
 //! replaced by `~` everywhere, so the user name in it stays out of a public
@@ -110,7 +110,7 @@ fn show(app: &tauri::AppHandle, path: &Path) {
 
 fn equipment_text(app: &tauri::AppHandle, view: &crate::equipment::EquipmentView) -> String {
     let mut text = format!(
-        "Kinema Media {} on {} {}\n\n",
+        "Rewind:Replay Media Center {} on {} {}\n\n",
         app.package_info().version,
         std::env::consts::OS,
         std::env::consts::ARCH

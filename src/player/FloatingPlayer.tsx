@@ -29,7 +29,7 @@ function FloatingContent({ video, title, artist, album, artwork, paused, loading
     <header className="floating-header" onPointerDown={(event) => {
       if (event.button === 0 && !(event.target as HTMLElement).closest('button')) void getCurrentWindow().startDragging().catch(console.warn);
     }}>
-      <span>{video ? title : 'Kinema Media'}</span>
+      <span>{video ? title : 'Rewind:Replay Media Center'}</span>
       <FocusButton label={ja ? 'メイン画面に戻る' : 'Restore main window'} title={ja ? 'メイン画面に戻る' : 'Restore main window'} onSelect={() => { void restoreFloating().catch(console.warn); }}><FullscreenIcon /></FocusButton>
     </header>
     {!video && <div className="floating-track">

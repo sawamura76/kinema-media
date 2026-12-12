@@ -7,7 +7,7 @@
  * Two pieces rather than one block, because Home's notices keep their words
  * and their buttons in separate columns.
  *
- * Where Kinema Media cannot install it (not Windows), or winget turned out to be
+ * Where Rewind:Replay Media Center cannot install it (not Windows), or winget turned out to be
  * missing, the button is the link to ffmpeg's download page, as it always
  * was — under the same focus key, so a remote's focus stays where it was.
  *
@@ -89,22 +89,22 @@ export function FfmpegInstallStatus() {
   if (ffmpegInstalled(report)) {
     return (
       <p className="settings-ok" role="status">
-        ffmpeg is installed. Kinema Media is reading your files with it in the background.
+        ffmpeg is installed. Rewind:Replay Media Center is reading your files with it in the background.
       </p>
     );
   }
   if (report.outcome === 'no_winget') {
     return (
       <p className="settings-warn" role="status">
-        Windows’ app installer (winget) is not on this computer, so Kinema Media cannot install ffmpeg
-        for you. Its download page has it for Windows; Kinema Media finds it once it is installed.
+        Windows’ app installer (winget) is not on this computer, so Rewind:Replay Media Center cannot install ffmpeg
+        for you. Its download page has it for Windows; Rewind:Replay Media Center finds it once it is installed.
       </p>
     );
   }
   return (
     <div className="ffmpeg-install-failed" role="status">
       <p className="settings-warn">
-        Could not install ffmpeg. {report.reason ?? ''} The details are in Kinema Media&rsquo;s log.
+        Could not install ffmpeg. {report.reason ?? ''} The details are in Rewind:Replay Media Center&rsquo;s log.
       </p>
       {report.tail.length > 0 && (
         <pre className="ffmpeg-install-tail">{report.tail.slice(-4).join('\n')}</pre>

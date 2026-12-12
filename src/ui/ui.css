@@ -5097,3 +5097,12 @@ kbd {
 .rail-empty {padding-inline:var(--gutter);}
 
 .settings-key-reveal{display:flex;align-items:flex-end;gap:.75rem;flex-wrap:wrap}.settings-key-reveal>.settings-field{flex:1;min-width:min(22rem,100%)}.settings-key-reveal>button{flex:none;margin-bottom:.75rem}
+
+/* Live text preserves the approved dark logo at every DPI. */
+.top-nav .brand {gap:.65rem;white-space:nowrap;flex-shrink:0;}
+.brand-copy {display:flex;flex-direction:column;gap:.12rem;line-height:1;}
+.brand-name {font-size:1.2rem;font-weight:800;letter-spacing:-.045em;color:#fff;}
+.brand-colon {color:#ff715b;}
+.brand-subtitle {font-size:.55rem;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:#a7a7af;}
+.rewind-brand-preview {display:block;width:min(100%,600px);height:auto;border-radius:12px;margin:0 0 1.25rem;}
+@media(max-width:900px){.brand-name{font-size:1.05rem}.brand-subtitle{font-size:.5rem;letter-spacing:.25em}.top-nav .brand{gap:.4rem;margin-right:.2rem}}

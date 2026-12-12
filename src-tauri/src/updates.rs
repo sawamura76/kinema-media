@@ -1,4 +1,4 @@
-//! Whether a newer Kinema Media has been released, and the one-press update.
+//! Whether a newer Rewind:Replay Media Center has been released, and the one-press update.
 //!
 //! The check asks GitHub for the latest release, once per launch: a failure of
 //! any kind — offline, rate limited, a response that no longer parses — is
@@ -6,13 +6,13 @@
 //! nothing breaks. Settings can switch it off; the frontend does not call this
 //! then.
 //!
-//! The update itself happens only when the user presses "Update to Kinema Media X"
+//! The update itself happens only when the user presses "Update to Rewind:Replay Media Center X"
 //! (never silently, never on its own: "automatic updates stay out" holds). It
 //! downloads the same kind of file this copy was installed from, checks it
 //! against the release's own `.sha256`, and hands it to the system's own
 //! installer, which asks the user before anything changes:
 //! - Windows, installed with the setup (an `uninstall.exe` beside the program):
-//!   the setup is started and Kinema Media closes so it can be replaced.
+//!   the setup is started and Rewind:Replay Media Center closes so it can be replaced.
 //! - Linux, a .deb or .rpm the system's package database says owns this
 //!   program, with `pkexec` and `apt-get` / `dnf` present: the package goes to
 //!   `pkexec apt-get|dnf install`, which asks for the password.
@@ -215,7 +215,7 @@ fn client() -> Option<tauri_plugin_http::reqwest::Client> {
         .ok()?
         .connect_timeout(TIMEOUT)
         // GitHub refuses API requests without one.
-        .user_agent(concat!("Kinema Media/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("Rewind:Replay Media Center/", env!("CARGO_PKG_VERSION")))
         .build()
         .ok()
 }
@@ -326,7 +326,7 @@ async fn download(
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Handed {
-    /// "closing" (Windows: the setup is open, Kinema Media closes), "installed"
+    /// "closing" (Windows: the setup is open, Rewind:Replay Media Center closes), "installed"
     /// (Linux: restart to use it), "opened" (Android: its installer is open),
     /// "permission" (Android: allow installing apps first, then press again).
     state: &'static str,
@@ -341,8 +341,8 @@ pub async fn install_update(app: tauri::AppHandle) -> Result<Handed, String> {
         .lock()
         .unwrap_or_else(|e| e.into_inner())
         .clone()
-        .ok_or("No newer version was found this time Kinema Media started.")?;
-    let kind = install_kind().ok_or("This copy of Kinema Media cannot update itself; use the download page.")?;
+        .ok_or("No newer version was found this time Rewind:Replay Media Center started.")?;
+    let kind = install_kind().ok_or("This copy of Rewind:Replay Media Center cannot update itself; use the download page.")?;
     let testing = test_feed().is_some();
     let (file, sum) = files_for(&release, kind, testing).ok_or("The release has no file for this copy.")?;
     let client = client().ok_or("Could not start a download.")?;
@@ -384,7 +384,7 @@ async fn hand_over(app: &tauri::AppHandle, _kind: &str, path: &std::path::Path) 
         .spawn()
         .map_err(|e| format!("Could not start the installer: {e}"))?;
     // Closed a moment later, so the page can say why first; the setup then
-    // finds no Kinema Media running and replaces it, keeping the library.
+    // finds no Rewind:Replay Media Center running and replaces it, keeping the library.
     let app = app.clone();
     std::thread::spawn(move || {
         std::thread::sleep(std::time::Duration::from_millis(1500));
@@ -437,10 +437,10 @@ async fn hand_over(_app: &tauri::AppHandle, _kind: &str, path: &std::path::Path)
 
 #[cfg(not(any(windows, target_os = "linux", target_os = "android")))]
 async fn hand_over(_app: &tauri::AppHandle, _kind: &str, _path: &std::path::Path) -> Result<Handed, String> {
-    Err("This system cannot update Kinema Media itself.".into())
+    Err("This system cannot update Rewind:Replay Media Center itself.".into())
 }
 
-/// Starts the newly installed Kinema Media (Linux, after "installed").
+/// Starts the newly installed Rewind:Replay Media Center (Linux, after "installed").
 #[tauri::command]
 pub fn restart_after_update(app: tauri::AppHandle) {
     crate::log!("updates: restarting into the new version");

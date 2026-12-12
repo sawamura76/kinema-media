@@ -179,8 +179,8 @@ export default function Browse() {
   const [musicHomeVisit, setMusicHomeVisit] = useState(0);
   const floating = useFloatingPlayer(view.name === 'player' ? 'video' : music.active ? 'music' : null);
   /**
-   * Kinema Media was started to play a file: when it is done — it ends, or Back —
-   * Kinema Media closes rather than showing Home (LOCAL-MEDIA.md, decision 2).
+   * Rewind:Replay Media Center was started to play a file: when it is done — it ends, or Back —
+   * Rewind:Replay Media Center closes rather than showing Home (LOCAL-MEDIA.md, decision 2).
    * Already running when a file came, it goes back to where it was.
    */
   const closeWhenDone = useRef(launchRequest()?.launched ?? false);
@@ -221,7 +221,7 @@ export default function Browse() {
   const [scanFailed, setScanFailed] = useState<ScanTrouble | null>(null);
   /** The startup scan's problems, put into words as they stand (scanTrouble.ts). */
   const [scanErrors, setScanErrors] = useState<string[]>([]);
-  /** Videos Kinema Media would not guess at, for the notice on Home and the badge. */
+  /** Videos Rewind:Replay Media Center would not guess at, for the notice on Home and the badge. */
   const reviewCount = useReviewCount();
   const scanTrouble = scanFailed ?? describeScanTrouble(scanErrors, reviewCount > 0);
   const dismissScanTrouble = useCallback(() => {
@@ -239,7 +239,7 @@ export default function Browse() {
   const [ffmpegMissing, setFfmpegMissing] = useState(false);
   /** Installed with the notice's own button: the notice goes at once. */
   const ffmpegJustInstalled = ffmpegInstalled(useFfmpegInstall().report);
-  /** A newer Kinema Media, for the dot on Settings. */
+  /** A newer Rewind:Replay Media Center, for the dot on Settings. */
   const [hasUpdate, setHasUpdate] = useState(false);
   /** The setup pages are up on Home (SetupPages.tsx). */
   const [setupOpen, setSetupOpen] = useState(false);
@@ -270,7 +270,7 @@ export default function Browse() {
   );
 
   /**
-   * A video opened while Kinema Media runs — passed on by a second Kinema Media started
+   * A video opened while Rewind:Replay Media Center runs — passed on by a second Rewind:Replay Media Center started
    * for it, or dropped on the window. It plays on top of whatever is open, and
    * Back returns there; over a film already playing, it takes its place.
    */
@@ -313,7 +313,7 @@ export default function Browse() {
     [titles]
   );
 
-  /** Leaving the player: Back, or Kinema Media closes if it was started for the file. */
+  /** Leaving the player: Back, or Rewind:Replay Media Center closes if it was started for the file. */
   const exitPlayer = useCallback(() => {
     if (closeWhenDone.current) setClosing(true);
     else goBack();
@@ -321,11 +321,11 @@ export default function Browse() {
 
   // The player has gone by now, and with it the save of where the video was
   // left (useProgressSave's cleanup). A moment for that to be written, then
-  // Kinema Media closes.
+  // Rewind:Replay Media Center closes.
   useEffect(() => {
     if (!closing) return;
     const id = window.setTimeout(() => {
-      void powerAction('close').catch((e) => console.warn('could not close Kinema Media', e));
+      void powerAction('close').catch((e) => console.warn('could not close Rewind:Replay Media Center', e));
     }, 300);
     return () => window.clearTimeout(id);
   }, [closing]);
@@ -411,8 +411,8 @@ export default function Browse() {
           });
         } else if (outcome.status === 'done' && lookupsUnreachable(outcome.summary.errors)) {
           setScanFailed({
-            text: 'Kinema Media could not reach the services that name films and shows. Check the internet connection',
-            note: 'Kinema Media asks again at the next scan and every time it starts',
+            text: 'Rewind:Replay Media Center could not reach the services that name films and shows. Check the internet connection',
+            note: 'Rewind:Replay Media Center asks again at the next scan and every time it starts',
             offline: true,
           });
         }
@@ -472,7 +472,7 @@ export default function Browse() {
     let cancelled = false;
     // A self-test works on a copy of the library and must not download
     // anything into it or spend time on it — see src/selftest.ts.
-    // Nor when started for a video: Kinema Media closes once it is done.
+    // Nor when started for a video: Rewind:Replay Media Center closes once it is done.
     selfTestPlan()
       .then((plan) =>
         plan || closeWhenDone.current ? { stored: 0, failed: 0 } : cacheArtwork()
@@ -514,7 +514,7 @@ export default function Browse() {
     // Never under a self-test: the scan would end by running Skiptro and
     // ffmpeg over the real media, which is the opposite of a harmless test.
     // Nor when started for a video: it would read every library folder for
-    // a Kinema Media that closes as soon as the video is done.
+    // a Rewind:Replay Media Center that closes as soon as the video is done.
     selfTestPlan()
       .then((plan) => (plan || closeWhenDone.current ? null : runScanPipeline()))
       .then((outcome) => {
@@ -568,7 +568,7 @@ export default function Browse() {
     let cancelled = false;
     void selfTestPlan().then((plan) => {
       if (!plan || cancelled) return;
-      // An interactive run (the Kinema Media MCP) names its own file on each `play`.
+      // An interactive run (the Rewind:Replay Media Center MCP) names its own file on each `play`.
       const play = (target?: Partial<PlaybackTarget>) =>
         openView(
           {
@@ -764,7 +764,7 @@ export default function Browse() {
     return () => setPlaybackActive(false);
   }, [inPlayer]);
 
-  // Black, as the player's own cover is, for the moment before Kinema Media closes.
+  // Black, as the player's own cover is, for the moment before Rewind:Replay Media Center closes.
   if (closing) return <div className="player-cover" />;
 
   if (view.name === 'player') {
@@ -775,7 +775,7 @@ export default function Browse() {
         onPlayTarget={playOn}
         // Back to the page Play was pressed on. Home re-reads the library
         // whenever it is shown, so what just played is reflected there too.
-        // Started for the file, Kinema Media closes instead.
+        // Started for the file, Rewind:Replay Media Center closes instead.
         onExit={exitPlayer}
       />
     );
@@ -975,7 +975,7 @@ export default function Browse() {
         )}
 
         {view.name === 'grid' && (
-          // On Kinema Media's own engine (focusEngine.tsx, round 7). Each shelf a
+          // On Rewind:Replay Media Center's own engine (focusEngine.tsx, round 7). Each shelf a
           // screen of its own: from Movies to TV shows lands again.
           <FocusScreen key={view.heading}>
           <GridView
@@ -1002,7 +1002,7 @@ export default function Browse() {
           </FocusScreen>
         )}
 
-        {/* On Kinema Media's own engine (focusEngine.tsx, round 7, F2), each a
+        {/* On Rewind:Replay Media Center's own engine (focusEngine.tsx, round 7, F2), each a
             screen of its own: a page opened from another lands again. */}
         {view.name === 'collection' && (
           <FocusScreen key={`collection:${view.id ?? 'new'}`}>
@@ -1170,7 +1170,7 @@ function TopNav({
     <FocusProvider value={focusKey}>
       {/* `data-sticky-top`: what the one scroll rule keeps clear (focusScroll.ts). */}
       <nav className="top-nav" ref={ref} data-sticky-top="">
-        <span className="brand"><img className="brand-icon" src="/icon.png" alt="" />Kinema Media</span>
+        <span className="brand" aria-label="Rewind:Replay Media Center"><img className="brand-icon" src="/icon.png" alt="" /><span className="brand-copy"><span className="brand-name">Rewind<span className="brand-colon">:</span>Replay</span><span className="brand-subtitle">Media Center</span></span></span>
         {NAV_ITEMS.map(([name, label]) => (
           <FocusButton
             key={name}

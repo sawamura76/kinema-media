@@ -1,4 +1,4 @@
-# Kinema Media
+# Rewind:Replay Media Center
 
 A local Windows media center with an extensive music visualization suite: living Dots, audio-reactive 3D scenes, oscilloscopes, spectrum analyzers, Butterchurn and artwork collages. Browse movies, TV, music and game/app shortcuts in one place. No media server is required.
 
@@ -8,7 +8,7 @@ Independent MIT-licensed fork of [Basswaves/Skrin](https://github.com/basswaves/
 
 ## Music that fills the screen
 
-Kinema Media turns your local music collection into a full-screen visual experience, from classic Winamp-style visuals to our own evolving Dots patterns and audio-reactive 3D scenes.
+Rewind:Replay Media Center turns your local music collection into a full-screen visual experience, from classic Winamp-style visuals to our own evolving Dots patterns and audio-reactive 3D scenes.
 
 - **Christmas Forest:** a dotted five-tier Christmas-tree forest with random widths and heights, small trees in the flight path, black depth-occluding cones, blinking red/white ornaments and steady green lights/star dots. Includes falling dot snow, rolling dotted terrain, blue sky dots, white stars and a dotted horizon glow. Switch to a single tree or tune the flight speed, dot sizes, hill height, ground/sky brightness and snowfall.
 - **Matrix:** classic Code Rain, code-covered Room, Endless Hallway and Code City. The 3D scenes map animated characters onto room surfaces and buildings, with optional slow camera movement. Adjust character size, speed, brightness, green/teal/amber/ice-white colors and audio response; hold a scene, rotate selected scenes or change per song.
@@ -21,7 +21,7 @@ Kinema Media turns your local music collection into a full-screen visual experie
 - **Artwork and image play:** sharp or blurred artist-art slideshows, your own image folders, muted video backgrounds, and Sticker collage that builds a layered wall of images on musical onsets or an ambient timer. Adjustable blur and collage controls let you shape the result.
 - **Make it yours:** seasonal palettes, Teal/Coral and Teal/Blue sets, album-art color sampling, and a palette editor for saving your own two-, three- or four-color Dots sets. Keep one effect, rotate selected effects on a timer or change with each song. Scope modes remember their own scale and zoom; album art and track information can stay visible in three sizes.
 
-Visualizers run inside Kinema’s full-screen music player, with controls in a collapsible panel. Butterchurn is a third-party visualizer; its credits and licenses are included.
+Visualizers run inside Rewind:Replay’s full-screen music player, with controls in a collapsible panel. Butterchurn is a third-party visualizer; its credits and licenses are included.
 
 ## Windows portable
 

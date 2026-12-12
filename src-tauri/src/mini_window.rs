@@ -63,7 +63,7 @@ fn restore(window: &tauri::Window) -> Result<(), String> {
             if saved.maximized { window.maximize().map_err(err)?; }
             if saved.fullscreen { window.set_fullscreen(true).map_err(err)?; }
         } else { window.set_always_on_top(false).map_err(err)?; }
-        window.set_title("Kinema Media").map_err(err)?;
+        window.set_title("Rewind:Replay Media Center").map_err(err)?;
         Ok(())
     })();
     {
@@ -111,7 +111,7 @@ fn enter(window: tauri::Window) {
                 window.set_position(tauri::PhysicalPosition::new(x as i32, y as i32)).map_err(err)?;
             }
         }
-        window.set_title("Kinema Media — Mini-player").map_err(err)?;
+        window.set_title("Rewind:Replay Media Center — Mini-player").map_err(err)?;
         window.show().map_err(err)?;
         Ok(())
     })();

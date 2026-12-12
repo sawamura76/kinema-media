@@ -50,7 +50,7 @@ test('Developer tools: Send a report says which file to attach, and opens the fo
   await page.locator('.top-bar button, nav button', { hasText: 'Settings' }).first().click();
   await page.locator('.settings-nav button', { hasText: 'Advanced' }).click();
   const tools = page.locator('.settings-section', { hasText: 'Developer tools' });
-  await expect(tools).toContainText('Kinema Media sends nothing');
+  await expect(tools).toContainText('Rewind:Replay Media Center sends nothing');
   await expect(tools).toContainText('replaced by ~');
   await tools.locator('button', { hasText: 'Send a report' }).click();
   await expect(tools.locator('.settings-ok')).toContainText(

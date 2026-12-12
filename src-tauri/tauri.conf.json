@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Kinema Media",
+  "productName": "Rewind Replay Media Center",
   "mainBinaryName": "kinema-media",
-  "version": "0.22.64",
+  "version": "0.22.65",
   "identifier": "local.kinema.media",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -13,7 +13,7 @@
   "app": {
     "windows": [
       {
-        "title": "Kinema Media",
+        "title": "Rewind:Replay Media Center",
         "width": 1280,
         "height": 720,
         "minWidth": 854,

@@ -41,7 +41,7 @@ pub fn migrate(destination: &Path) -> Result<(), String> {
         fs::rename(&pending, destination.join("library.db")).map_err(|e| e.to_string())?;
         Ok(())
     })();
-    result.map_err(|e| format!("Kinema Media could not copy the older library into its new data folder. The original library is unchanged. Close older Kinema versions and try again.\n\n{e}"))
+    result.map_err(|e| format!("Rewind:Replay Media Center could not copy the older library into its new data folder. The original library is unchanged. Close older Kinema versions and try again.\n\n{e}"))
 }
 
 fn copy_tree(source: &Path, destination: &Path) -> Result<(), String> {

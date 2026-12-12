@@ -21,5 +21,5 @@ export default function ChristmasForest({running}:{running:boolean}){
   return()=>{alive=false;cancelAnimationFrame(animation);observer?.disconnect();redraw.current=()=>{};renderer?.dispose();target.removeEventListener('webglcontextlost',lost);target.removeEventListener('webglcontextrestored',restored);};
  },[running,reduced,quality,recovery,settings.forestRows]);
  useEffect(()=>{if(!running||reduced)redraw.current();},[running,reduced,settings]);
- return <><canvas ref={canvas} className="music-spectrum music-christmas-forest" role="img" aria-label={ja?'クリスマスの森':'Christmas Forest'} data-status={failed?'error':running&&!reduced?'live':'paused'} style={{visibility:failed?'hidden':'visible'}}/>{failed&&<p role="status" className="music-viz-status">{ja?'森を表示できません。別の表示を選択してください。':'Forest rendering is unavailable. Choose another visualization or restart Kinema.'}</p>}</>;
+ return <><canvas ref={canvas} className="music-spectrum music-christmas-forest" role="img" aria-label={ja?'クリスマスの森':'Christmas Forest'} data-status={failed?'error':running&&!reduced?'live':'paused'} style={{visibility:failed?'hidden':'visible'}}/>{failed&&<p role="status" className="music-viz-status">{ja?'森を表示できません。別の表示を選択してください。':'Forest rendering is unavailable. Choose another visualization or restart Rewind:Replay.'}</p>}</>;
 }

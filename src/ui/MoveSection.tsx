@@ -12,7 +12,7 @@ import { userError } from './errors';
 import { useCapabilities } from '../capabilities';
 import { applyMovedMatches, exportMove, importMove, moveWords } from '../metadata/moving';
 
-const FILES = [{ name: 'Kinema Media library', extensions: ['json'] }];
+const FILES = [{ name: 'Rewind:Replay Media Center library', extensions: ['json'] }];
 
 export default function MoveSection() {
   const can = useCapabilities();
@@ -55,7 +55,7 @@ export default function MoveSection() {
     <section className="settings-section">
       <h2>Move to a new computer</h2>
       <p className="settings-intro">
-        One file with what Kinema Media cannot find again by scanning: what you watched and where you
+        One file with what Rewind:Replay Media Center cannot find again by scanning: what you watched and where you
         stopped, the matches you corrected by hand, your playlists, My list and your settings. No
         sign-in, key or password goes in it, nor this computer&rsquo;s screens and sound devices.
       </p>

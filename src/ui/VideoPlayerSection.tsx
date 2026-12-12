@@ -1,11 +1,11 @@
 /**
- * Settings → Playback → Opening videos: offering Kinema Media to Windows as a video
+ * Settings → Playback → Opening videos: offering Rewind:Replay Media Center to Windows as a video
  * player (default_player.rs), and taking the offer back. On Linux, the
  * unpacked folder's way to the app menu and "Open with" (app_menu.rs).
  *
  * Windows does not let a program make itself the default; the offer puts
- * Kinema Media in each video type's "Open with" and in Default apps, and opens
- * Kinema Media's page there for the choice. Only where the system has that
+ * Rewind:Replay Media Center in each video type's "Open with" and in Default apps, and opens
+ * Rewind:Replay Media Center's page there for the choice. Only where the system has that
  * (`offers_player`).
  */
 import { useEffect, useState } from 'react';
@@ -41,10 +41,10 @@ export default function VideoPlayerSection({ linux }: { linux: boolean }) {
     <section className="settings-section">
       <h2>Opening videos</h2>
       <p className="settings-intro">
-        Kinema Media plays any video you open with it from {linux ? 'your file manager' : 'File Explorer'},
+        Rewind:Replay Media Center plays any video you open with it from {linux ? 'your file manager' : 'File Explorer'},
         or drop on its window, whether
         or not it is in your library. One in the library plays as itself; any other is remembered
-        where you stopped. Started for a video, Kinema Media closes when the video is done.
+        where you stopped. Started for a video, Rewind:Replay Media Center closes when the video is done.
       </p>
       {offered === null && !error ? null : linux ? (
         <>
@@ -52,24 +52,24 @@ export default function VideoPlayerSection({ linux }: { linux: boolean }) {
             {offered ? (
               <ConfirmButton
                 className="btn-secondary"
-                confirmLabel="Yes, take Kinema Media out"
+                confirmLabel="Yes, take Rewind:Replay Media Center out"
                 onConfirm={() => run(removeAsPlayer)}
               >
-                Take Kinema Media out of the app menu
+                Take Rewind:Replay Media Center out of the app menu
               </ConfirmButton>
             ) : (
               <FocusButton
                 className="btn-secondary"
                 onSelect={() => run(offerAsPlayer)}
               >
-                Add Kinema Media to the app menu
+                Add Rewind:Replay Media Center to the app menu
               </FocusButton>
             )}
           </FocusGroup>
           <p className="settings-hint">
             {offered
-              ? 'Kinema Media is in the app menu and in Open with for video files, from this folder. '
-              : 'Puts this folder’s Kinema Media in the app menu and in Open with for video files. '}
+              ? 'Rewind:Replay Media Center is in the app menu and in Open with for video files, from this folder. '
+              : 'Puts this folder’s Rewind:Replay Media Center in the app menu and in Open with for video files. '}
             Your file manager is where you choose which program opens each kind of video.
           </p>
         </>
@@ -80,18 +80,18 @@ export default function VideoPlayerSection({ linux }: { linux: boolean }) {
               className="btn-secondary"
               onSelect={() => run(openDefaultApps)}
             >
-              Choose what Kinema Media opens
+              Choose what Rewind:Replay Media Center opens
             </FocusButton>
             <ConfirmButton
               className="btn-secondary"
-              confirmLabel="Yes, remove Kinema Media"
+              confirmLabel="Yes, remove Rewind:Replay Media Center"
               onConfirm={() => run(removeAsPlayer)}
             >
               Remove
             </ConfirmButton>
           </FocusGroup>
           <p className="settings-hint">
-            Kinema Media is in Open with for video files, and in Windows&rsquo; Default apps, where you
+            Rewind:Replay Media Center is in Open with for video files, and in Windows&rsquo; Default apps, where you
             choose which kinds of video it opens. Remove takes it out of both again.
           </p>
         </>
@@ -102,12 +102,12 @@ export default function VideoPlayerSection({ linux }: { linux: boolean }) {
               className="btn-secondary"
               onSelect={() => run(offerAsPlayer)}
             >
-              Offer Kinema Media as a video player
+              Offer Rewind:Replay Media Center as a video player
             </FocusButton>
           </FocusGroup>
           <p className="settings-hint">
-            Puts Kinema Media in Open with for video files and opens Windows&rsquo; Default apps, where
-            you choose which kinds of video Kinema Media opens. Windows does not let a program choose
+            Puts Rewind:Replay Media Center in Open with for video files and opens Windows&rsquo; Default apps, where
+            you choose which kinds of video Rewind:Replay Media Center opens. Windows does not let a program choose
             that for itself.
           </p>
         </>
