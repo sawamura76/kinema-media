@@ -79,7 +79,7 @@ $dlls   = @('libmpv-2.dll', 'libmpv-wrapper.dll')
 # cannot be read counts as in the way.
 $writes = @($relDir)
 if (-not $Test) { $writes += $outDir }
-$running = Get-Process kinema-media -ErrorAction SilentlyContinue | Where-Object {
+$running = Get-Process rewind-replay -ErrorAction SilentlyContinue | Where-Object {
     $exePath = $_.Path
     -not $exePath -or ($writes | Where-Object { $exePath.StartsWith($_ + '\', 'OrdinalIgnoreCase') })
 }
@@ -137,7 +137,7 @@ finally {
     Pop-Location
 }
 
-$exe = Join-Path $relDir 'kinema-media.exe'
+$exe = Join-Path $relDir 'rewind-replay.exe'
 if (-not (Test-Path $exe)) { throw "Build reported success but $exe is not there." }
 
 if ($Test) {
@@ -153,7 +153,7 @@ foreach ($dll in $dlls) { Copy-Item (Join-Path $libDir $dll) $outDir -Force }
 # The licence text and notice go with the libraries (NOTICE.md).
 foreach ($doc in @("LICENSE", "NOTICE.md")) { Copy-Item (Join-Path $root $doc) $outDir -Force }
 
-$target = Join-Path $outDir 'kinema-media.exe'
+$target = Join-Path $outDir 'rewind-replay.exe'
 
 # The app was called Personal Netflix until the rename. A stale exe beside the
 # new one is confusing at best; a stale shortcut is worse, because it still

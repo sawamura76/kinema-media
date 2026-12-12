@@ -25,7 +25,7 @@ Visualizers run inside Rewind:Replay’s full-screen music player, with controls
 
 ## Windows portable
 
-Extract the entire Windows release ZIP and run **kinema-media.exe**. Keep **libmpv-2.dll** and **libmpv-wrapper.dll** beside it. Create a desktop shortcut to the EXE; do not copy the EXE out of its folder.
+Extract the entire Windows release ZIP and run **rewind-replay.exe**. Keep **libmpv-2.dll** and **libmpv-wrapper.dll** beside it. Create a desktop shortcut to the EXE; do not copy the EXE out of its folder.
 
 Requires Windows 11 x64 and WebView2. Data lives in `%APPDATA%/local.kinema.media`, separate from Skrin. First-run setup can be skipped for music-only use.
 
